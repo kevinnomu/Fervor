@@ -3,6 +3,7 @@ import os
 import re
 from hashlib import sha256
 from pathlib import Path
+from studio_update import update_studio
 from shutil import copyfile
 from urllib.request import urlopen
 
@@ -35,6 +36,7 @@ app = app[:start] + editor + app[end:]
 
 for site in ("app", "landing"):
     (root / "dist" / site).mkdir(parents=True, exist_ok=True)
+app = update_studio(app)
 browser = app
 chat_origin = os.environ.get("FERVOR_CHAT_ORIGIN", "").strip()
 if chat_origin:

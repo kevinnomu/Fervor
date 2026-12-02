@@ -1,0 +1,56 @@
+/* Welcome actions are aligned independently of the secondary project link. */
+html body.fervor-home-open #fervor-home #fv-home-stage .fv-home-ctas{align-items:center!important;row-gap:8px!important}
+#fervor-home .fv-home-ctas .fv-home-quick-files{grid-area:1/1;align-self:center!important}
+#fervor-home .fv-home-ctas .fv-home-enter{grid-area:1/2;align-self:center!important}
+#fervor-home .fv-home-ctas .fv-home-quick-recent{grid-area:1/3;align-self:center!important}
+#fervor-home #fv-web-create{grid-area:2/2;justify-self:center;margin:0!important;text-decoration:none!important;border:0!important}
+#fervor-home #fv-web-create::after{content:none!important}
+html body #fervor-home #fv-home-stage .fv-art-mini [data-art],html body #fervor-home #fv-art-home-slot .fv-art-mini [data-art]{display:inline-flex!important}
+html body #fervor-home .fv-art-mini [data-art]:not([hidden]){display:inline-flex!important}
+html body #fervor-home #fv-art-home-progress{display:none!important}
+#stitch-lab .fv-turn-controls{display:grid;gap:6px;margin:10px 0;font-size:12px}
+#stitch-lab .fv-turn-controls>div{display:flex;flex-wrap:wrap;gap:6px}
+#stitch-lab .sl-lettering-size{align-items:center;justify-content:space-between;gap:12px}
+html body.fervor-home-open #fervor-home #fv-home-stage #fv-workspace-choice.studio-launcher{
+ box-sizing:border-box;width:min(780px,94vw)!important;padding:clamp(20px,3.6vw,38px)!important;
+ border:1px solid #948576!important;border-radius:14px!important;background:#28231f!important;
+ color:#fbf4e8!important;box-shadow:0 16px 60px #160f1738;text-align:left;max-height:82dvh;overflow:auto}
+html body #fervor-home #fv-workspace-choice.studio-launcher .fv-choice-wordmark{display:block!important;width:max-content!important;max-width:none!important;margin:0!important;padding:0!important;border:none!important;background:none!important;box-shadow:none!important}
+html body #fervor-home #fv-workspace-choice.studio-launcher .fv-choice-wordmark strong{font:800 16px/1.2 system-ui!important;letter-spacing:.09em!important;color:#e4d3bd!important;text-shadow:none!important;background:none!important;padding:0!important}
+.studio-heading{margin:8px 0 22px;color:inherit;font:600 clamp(25px,4vw,36px)/1.12 system-ui;letter-spacing:-.04em}
+.studio-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+html body #fervor-home #fv-workspace-choice .studio-card{
+ display:grid;grid-template-rows:32px auto 1fr;gap:7px;align-items:start;align-content:start;justify-items:start;
+ width:100%;min-height:132px;padding:16px;text-align:left;color:#fff5e7;background:#38312b;
+ border:1px solid #665a4e;border-radius:8px;box-shadow:none;cursor:pointer}
+html body #fervor-home #fv-workspace-choice .studio-card:hover{background:#494035;border-color:#b69d80}
+.studio-card strong{font:650 20px/1.2 system-ui}
+.studio-card .fv8-choice-caption{font:13px/1.45 system-ui;color:#d7cabc;text-align:left;margin:0}
+.studio-actions{display:flex;gap:12px;padding-top:16px;margin-top:16px;border-top:1px solid #5d5145}
+html body #fervor-home #fv-workspace-choice .studio-actions button{display:inline-flex!important;align-items:center;gap:7px;min-height:38px!important;width:auto!important;margin:0!important;padding:8px 14px!important;font:600 14px/1.3 system-ui!important;border-radius:6px!important;background:transparent!important;box-shadow:none!important;color:#fff5e7!important;border:1px solid #877461!important}
+html body #fervor-home #fv-workspace-choice .studio-actions button:first-child{background:#f2e6d4!important;color:#211c18!important}
+html body #fervor-home #fv-workspace-choice .fv-choice-back{margin:14px 0 0!important}
+html body #fv-new-project.fv-app-dialog{box-sizing:border-box;width:min(700px,94vw)!important;max-height:90dvh!important;border:1px solid #877668!important;border-radius:12px!important;padding:0!important;overflow:auto;background:#26221e!important;color:#f9f2e8!important}
+#fv-new-project form{display:grid;gap:16px;padding:clamp(16px,3vw,28px)}
+#fv-new-project form>header,#fv-new-project form>footer,.studio-template-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#fv-new-project form h2{font:600 clamp(24px,4vw,32px)/1.16 system-ui;margin:0;letter-spacing:-.035em}
+#fv-new-project form>label,.studio-template-head h3{font:600 13px/1.4 system-ui;margin:0}
+#fv-new-project .studio-templates[hidden],#fv-new-project [role=status]:empty{display:none}
+#fv-new-project .studio-templates{display:grid;gap:10px}
+#fv-new-project .studio-template-head select{width:auto;max-width:65%;min-height:32px;font:13px system-ui}
+#fv-new-project .studio-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-height:min(34dvh,370px);overflow:auto;overscroll-behavior:contain;padding:3px}
+html body #fv-new-project .studio-tiles button{display:grid;grid-template-rows:auto 1fr;gap:6px;align-content:start;border-radius:6px!important;border:1px solid #6a5c4e!important;background:#383129!important;color:#f9f2e8!important;padding:6px!important;min-width:0;min-height:0;font:13px/1.3 system-ui;text-align:left}
+#fv-new-project .studio-tiles img{width:100%;aspect-ratio:1.65;object-fit:contain;background:#e4dbcb;border-radius:3px}
+html body #fv-new-project .studio-tiles button[aria-pressed=true]{border-color:#fff0d6!important;outline:2px solid #e6c799;outline-offset:-2px}
+#fv-new-project form>footer{justify-content:flex-end;border-top:1px solid #5c5044;padding-top:14px}
+@media(max-width:600px){
+ html body.fervor-home-open #fervor-home #fv-home-stage .fv-home-ctas{grid-template-columns:1fr 1fr!important}
+ #fervor-home .fv-home-ctas .fv-home-enter{grid-area:1/1/2/3}
+ #fervor-home .fv-home-ctas .fv-home-quick-files{grid-area:2/1;justify-content:flex-end}
+ #fervor-home .fv-home-ctas .fv-home-quick-recent{grid-area:2/2;justify-content:flex-start}
+ #fervor-home #fv-web-create{grid-area:3/1/4/3}
+ .studio-cards{grid-template-columns:1fr}
+ html body #fervor-home #fv-workspace-choice .studio-card{min-height:56px;grid-template-columns:28px 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;padding:10px 12px}
+ .studio-card svg{grid-row:span 2;align-self:center}
+ #fv-new-project .studio-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
