@@ -54,3 +54,13 @@ html body #fv-new-project .studio-tiles button[aria-pressed=true]{border-color:#
  .studio-card svg{grid-row:span 2;align-self:center}
  #fv-new-project .studio-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Use the selected color for the closed swatch and names in its native menu. */
+html body.fv-app select.fv9-art-tint {
+ text-indent:-9999px!important;
+ font-size:0!important;
+}
+html body.fv-app select.fv9-art-tint option {
+ text-indent:0!important;
+ font:normal 14px system-ui!important;
+}

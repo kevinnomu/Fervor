@@ -13,6 +13,17 @@ def update_studio(data):
             raise ValueError(f"Unrecognized studio component: {old[:70]}")
         page = page.replace(old, new)
 
+    # Stitch uses the shared Mold header layout. The playback action sits
+    # beside the preview controls in both the full and compact layouts.
+    change("bar.append(preview);top.classList.add('fv9111-preview-row');",
+           """const views=root.querySelector('.view-switch');
+ const compact=root.querySelector('.compact-view');
+ (compact || views).after(preview);
+ preview.classList.add('sl-chip');item.preview=preview;""")
+    change("const previewAction=bar.querySelector('[data-shell-action=preview]');if(previewAction)bar.append(previewAction);", "")
+    change("const preview=item.top.querySelector('[data-shell-action=preview]');if(preview)preview.disabled=!!starting;",
+           "if(item.preview)item.preview.disabled=!!starting;")
+
     def turn_controls(scope, title):
         return (f'<div class="fv-turn-controls" role="group" aria-label="{title}">'
                 f'<strong>{title}</strong><div>'
