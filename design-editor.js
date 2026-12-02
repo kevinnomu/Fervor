@@ -463,12 +463,14 @@ function register(name,a){
   const imageToggle=q('[data-image-mode]');icon(imageToggle,'createImage',thread.imageMode?'Return to design chat':'Create an image from a description');imageToggle.setAttribute('aria-pressed',String(!!thread.imageMode));imageToggle.disabled=inFlight||encoding;imageToggle.hidden=!!window.FervorWebServices?.hosted;for(const b of log.querySelectorAll('[data-image-start]'))b.hidden=!!window.FervorWebServices?.hosted;
   if(blankToggle){blankToggle.hidden=domain()==='screen';blankToggle.setAttribute('aria-pressed',String(!!thread.garmentMode));blankToggle.disabled=inFlight||encoding;}
   input.placeholder=thread.garmentMode?'Front image first, optional back second. Add measurements or press Send…':thread.imageMode?'Describe the image to create…':thread.starter?'Describe the design you want to make…':'Ask about the design or describe an edit…';
-  mode.textContent=connected?'Connected':localModel?'Local model':'On device';mode.title=connected?'Connection settings':localModel?'Using '+localModel+' on this Mac':'Built-in design commands work offline. Open optional connection settings.';const tray=q('.dc-attachments');tray.replaceChildren();thumbnails(tray,thread.draftImages,true);tray.hidden=!tray.childElementCount;
+  mode.textContent=window.FervorPublicChat?(window.FervorPublicChat.active?(connected?'Online AI':'Online AI settings'):'Use online AI'):connected?'Connected':localModel?'Local model':'On device';mode.title=connected?'Connection settings':localModel?'Using '+localModel+' on this Mac':'Built-in design commands work offline. Open optional connection settings.';const tray=q('.dc-attachments');tray.replaceChildren();thumbnails(tray,thread.draftImages,true);tray.hidden=!tray.childElementCount;
   q('[type=submit]').disabled=q('[data-new]').disabled=q('[data-threads]').disabled=inFlight||encoding;
   q('[data-attach]').disabled=inFlight||encoding||(thread.draftImages?.length||0)>=3;
  }
- mode.onclick=()=>{if(window.FervorWebServices?.hosted){window.FervorWebServices.configure().then(health);return;}window.FervorArtNarration?.settings();};window.addEventListener('fervor:connection',()=>{if(!panel.hidden)health();});
- async function health(){if(!window.FervorWebServices?.hosted&&(location.protocol!=='http:'||!['localhost','127.0.0.1'].includes(location.hostname)))return;try{const status=await (await fetch('/api/chat-status',{headers:window.FervorWebServices?.headers()||{},cache:'no-store'})).json();connected=!!status.ai_ready;localModel=status.local_model||null;}catch{connected=false;localModel=null;}if(typeof document!=='undefined'&&panel.isConnected&&!panel.hidden)draw();}
+ mode.onclick=()=>{if(window.FervorPublicChat){window.FervorPublicChat.configure();return;}if(window.FervorWebServices?.hosted){window.FervorWebServices.configure().then(health);return;}window.FervorArtNarration?.settings();};window.addEventListener('fervor:connection',()=>{if(!panel.hidden)health();});
+ async function health(){const cloud=window.FervorPublicChat;
+ if(cloud&&!cloud.active){connected=false;localModel=null;if(!panel.hidden)draw();return;}
+ if(!cloud&&!window.FervorWebServices?.hosted&&(location.protocol!=='http:'||!['localhost','127.0.0.1'].includes(location.hostname)))return;try{const status=await (await (cloud?.request||fetch)('/api/chat-status',{headers:window.FervorWebServices?.headers()||{},cache:'no-store'})).json();connected=!!status.ai_ready&&(!cloud||cloud.active);localModel=status.local_model||null;}catch{connected=false;localModel=null;}if(typeof document!=='undefined'&&panel.isConnected&&!panel.hidden)draw();}
  function show(t,side=panel.hidden?false:docked){if(!t)return;if(thread!==t||panel.hidden){epoch++;inFlight=false;input.value=t.draft||'';fileStatus('');}thread=t;const b=get();identity=b?.id;if(b&&b.active!==t.id){b.active=t.id;persist();}placing=false;panel.hidden=false;stage.classList.add('dc-chat-visible');layout(side);input.placeholder=t.starter?'Describe the design you want to make…':'Ask about the design or describe an edit…';history.hidden=true;host.classList.remove('placing');button.setAttribute('aria-expanded','true');draw();position();input.focus({preventScroll:true});health();}
  function make(target=null,anchor=null){const b=get();if(!b)return null;const t={id:uid(),scope:target?'part':'all',target,anchor,messages:[]};b.threads.push(t);persist();return t;}
  function open(){a.prepare?.();const b=get();if(!b)return;
@@ -619,7 +621,7 @@ function register(name,a){
     }
    }
    const vague=/^(?:please )?(?:make (?:it|this)(?: look)? (?:better|nicer|cleaner|more refined)|clean (?:this|it) up|improve (?:this|it)|help me (?:refine|improve) (?:this|it))[.! ]*$/i.test(text.trim());
-   if(vague&&!connected&&!localModel&&!chosen&&!images.length){
+   if(vague&&!window.FervorPublicChat?.active&&!connected&&!localModel&&!chosen&&!images.length){
     const choices=name==='stitch'?(a.context(target).includes('Hoop ')?['Use brushed pile fabric','Show back','List hoop placements']:['Smoother edges','Clean up small bits','Add a satin border']):name==='vector'?['Simplify paths','Change the outline to black']:['Smooth the surface','Simulate build'];
     t.messages.push({role:'assistant',text:'Which change would you like to see first?',choices});return;
    }
@@ -632,12 +634,15 @@ function register(name,a){
    if(simulate){t.messages.push({role:'assistant',text:'Opening the orbital fabrication preview.'});persist();await a.simulate();if(get()===b&&!panel.hidden)close(false);return;}
    if(visibility){t.proposal=null;t.messages.push({role:'assistant',gallery:visibility,text:'Choose a '+(visibility==='fill'?'tatami':visibility)+' pattern to apply.'});return;}
    const scopedPart=!target&&!all&&/\b(?:only (?:the |this )?(?:ear|head|tail|leg|letter)|(?:on|to|around) (?:the |its )?(?:ear|head|tail|leg))\b/.test(normalized);
-   const direct=chosen||(!images.length&&!advisory&&!scopedPart&&candidate&&!/\b(?:and (?:then |also )?(?:add|remove|make|change|set|cut|apply|move|turn|resize|draw)|except|instead of)\b/.test(normalized));
+   const complexOnline=window.FervorPublicChat?.active && (text.trim().split(/\s+/).length>12 || /[?]|\b(?:because|except|instead|while|but|and then|without)\b/i.test(text));
+   const direct=chosen||(!complexOnline&&!images.length&&!advisory&&!scopedPart&&candidate&&!/\b(?:and (?:then |also )?(?:add|remove|make|change|set|cut|apply|move|turn|resize|draw)|except|instead of)\b/.test(normalized));
    let data=null;
-   if(!direct&&!scopedPart&&(connected||localModel)){
+   if(!direct&&!scopedPart&&(window.FervorPublicChat?.active||connected||localModel)){
     try{
      const before=editorState(commandDomain,t.scope,a.context(target));const messages=refs?await refs.turns(t.messages):t.messages.slice(-16);if(!valid())return;
-     const res=await fetch('/api/design-chat',{method:'POST',headers:{'Content-Type':'application/json',...window.FervorWebServices?.headers()},body:JSON.stringify({workspace:commandDomain,scope:t.scope,context:a.context(target),messages,proposal:prior,editor:before})});
+     const cloud=window.FervorPublicChat;const res=await (cloud?.request||fetch)('/api/design-chat',{method:'POST',headers:{'Content-Type':'application/json',...window.FervorWebServices?.headers()},body:JSON.stringify({workspace:commandDomain,scope:t.scope,context:a.context(target),messages,proposal:prior,editor:before})});
+     if(cloud && !res.ok){const detail=await res.json().catch(()=>({}));
+        throw Error(detail.error||'Online AI could not complete this request.');}
      if(res.ok){
       data=await res.json();
       if(!valid())return;
@@ -645,7 +650,7 @@ function register(name,a){
        t.proposal=null;t.messages.push({role:'assistant',text:'The design changed while I was considering the edit. Ask again using the current design.'});return;
       }
      }
-    }catch{/* The on-device conversation still works when a provider is unavailable. */}
+    }catch(error){if(window.FervorPublicChat?.active)throw error;}
     if(!valid())return;
    }
    if(direct){act=candidate;}

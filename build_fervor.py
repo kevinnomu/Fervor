@@ -1,4 +1,6 @@
 """Build separate static publish directories for usefervor.com and its app."""
+import os
+import re
 from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile
@@ -33,6 +35,14 @@ app = app[:start] + editor + app[end:]
 
 for site in ("app", "landing"):
     (root / "dist" / site).mkdir(parents=True, exist_ok=True)
-(root / "dist/app/index.html").write_bytes(app)
+browser = app
+chat_origin = os.environ.get("FERVOR_CHAT_ORIGIN", "").strip()
+if chat_origin:
+    if not re.fullmatch(r"https://[a-z0-9-]+\.onrender\.com", chat_origin):
+        raise ValueError("Invalid FERVOR chat service origin.")
+    connector = (root / "public-chat.js").read_bytes()
+    connector = connector.replace(b"__FERVOR_CHAT_ORIGIN__", chat_origin.encode("ascii"))
+    browser = app.replace(marker, b"<script>" + connector + b"</script>\n" + marker, 1)
+(root / "dist/app/index.html").write_bytes(browser)
 copyfile(root / "landing.html", root / "dist/landing/index.html")
 (root / "dist/landing" / filename).write_bytes(app)
