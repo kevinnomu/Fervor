@@ -17,7 +17,7 @@
     if (!session) throw Error('Choose Use online AI in Design Chat first.');
     if (!['/api/chat-status','/api/design-chat'].includes(path)) throw Error('Unsupported chat request.');
     return fetch(origin + path, {...init, credentials:'omit', redirect:'error', referrerPolicy:'no-referrer',
-      cache:'no-store', headers:{...init.headers, 'X-Fervor-Session':session}});
+      cache:'no-store', headers:{...(init.method==='POST'?{'Content-Type':'application/json'}:{}), 'X-Fervor-Chat-ID':session}});
   }
   function configure() {
     const dlg = document.createElement('dialog');
