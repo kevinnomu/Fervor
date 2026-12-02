@@ -1,35 +1,32 @@
 # FERVOR
 
-**Turn a drawing into something you can sew.**
+FERVOR is a local-first creative fabrication studio by Kevin Nomu. It brings embroidery and object design into one browser workspace. A textile maker can turn a drawing into a needle path and machine file. An object designer can shape a vessel, explore a finish, and prepare geometry and specifications for a manufacturer.
 
-FERVOR is a local-first vector and embroidery studio by Kevin Nomu. Trace artwork into editable paths, set the dimensions in millimeters, preview what the needle will do, and export a Janome JEF.
+## Inside the studio
 
-[Download for Mac](https://github.com/kevinnomu/Fervor/releases/download/v5.46/FERVOR_5_46_Mac.zip) · [Download the demo JEF](https://github.com/kevinnomu/Fervor/releases/download/v5.46/Gallop-90mm.jef)
+| Workspace | What you can do |
+| --- | --- |
+| **Bay** | Reopen editable projects and keep artwork and production exports in a browser-local library. |
+| **Stitch** | Trace artwork, size it in millimeters, inspect stitches and jumps, preview the sew-out, and export a Janome JEF. |
+| **Mold** | Shape homeware and tableware, inspect layers, compare finishes, and preview the fabrication steps for a material. Export geometry and specifications for supplier review. |
 
-![45-second Gallop walkthrough showing the original horse-and-rider silhouette, its traced contours, the decoded needle paths building up, and an earlier physical sew-out.](gallop-workflow.gif)
+## Try the 9.1.12 browser beta
 
-The walkthrough uses the actual vector contours and needle coordinates decoded from the downloadable JEF. The final frame is an earlier Gallop test on fabric. [View the still stitch plan](gallop-stitch-plan.png) or [see the embroidered piece](gallop-sewout.png).
+[Download the standalone app](https://github.com/kevinnomu/Fervor/raw/refs/heads/main/FERVOR_9_1_12_MVP.html) and open the downloaded HTML in desktop Chrome. Local editing works without an account or API key.
 
-## From artwork to embroidery
+1. Choose **Create new → Stitch**, then **Try the sample** to load the Gallop artwork.
+2. Choose **Set cap artwork to 90 mm**. Inspect the stitch count, stitched dimensions, and hoop-fit warning.
+3. Choose **Save**, reload, and select **Open Last Project** to resume editing.
+4. Choose **Export → Download JEF** to generate a machine file.
 
-1. Open **Vector** and choose **Try the sample** to load Gallop, or open your own image. Trace and expand it to edit the paths.
-2. Choose **Send to Stitch Lab**, set the design size, and adjust the stitch recipe.
-3. Play the sew-out to check stitch order, needle travel, and hoop fit. Export a **JEF** for the machine.
+In a local Chrome check of 9.1.12, the saved project retained its 90 mm width setting and 3,932 stitches after reload. The JEF export reported a stitched extent of 87.9 × 68.0 mm. Actual fit and stitch quality require a sew-out on the intended machine and fabric.
 
-![The Gallop design in Stitch Lab, with thread texture previewed over fabric and the artwork controls visible.](stitch-lab.jpg)
+![Earlier Gallop walkthrough showing artwork, stitch planning, and a sewn sample](gallop-workflow.gif)
 
-## How it works
+For a different workflow, start a **Mold** project with a vessel. Change its material in the right sidebar, then choose **Simulate** beside **Layers** to explore the illustrated process. A supplier must confirm material suitability, dimensions, and tolerances before production.
 
-- **Raster to geometry.** The browser segments the image, simplifies edges, and retains internal holes as editable contours.
-- **Geometry to stitch plan.** Stitch Lab works in millimeters and turns contours into ordered needle paths. Fill, satin, and outline recipes determine how those paths run. The preview uses the ordered plan that feeds export.
-- **JEF readback.** The exporter checks that its output decodes to the expected stitch and command counts. The included Gallop JEF decodes to **89.9 × 69.2 mm** and **2,242 stitches**. I also tested earlier Gallop designs on my Janome Memory Craft 500E.
+## Files and storage
 
-Core tracing, planning, and JEF export run locally in the browser. The JavaScript app builds into a single HTML file. The Mac launcher starts a small Python service for integrations that need it.
+Projects live in the current browser profile and origin. Download an editable project backup before changing browsers, moving from the offline file to a hosted copy, or clearing site data. Live AI and hosted Light sharing are disabled in this distribution.
 
-## Run on Mac
-
-1. Download and unzip the Mac package.
-2. Open `FERVOR_5_46.html` in your browser for the standalone editor, or open `Open_FERVOR.command` with Python 3 available for the local service.
-3. Select **Enter Workspace**, then **Open Vector** or **Open Stitch Lab**.
-
-**Kevin Nomu** · [kevinnomu.com](https://kevinnomu.com)
+[Kevin Nomu](https://kevinnomu.com)
