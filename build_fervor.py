@@ -20,6 +20,17 @@ else:
 if sha256(app).hexdigest() != digest:
     raise ValueError("The browser app does not match the pinned release.")
 
+# Replace the Design Chat component in the verified browser release.
+marker = b'<script data-fv-preview="fv-preview-block-56">'
+start = app.index(marker) + len(marker)
+end = app.index(b"</script>", start)
+if sha256(app[start:end]).hexdigest() != "ed61bcd7892be88c4820c916fb731dafd8c22dd814a000375ae1aa9e20fc055a":
+    raise ValueError("Unexpected editor component in browser release.")
+editor = (root / "design-editor.js").read_bytes()
+if b"</script>" in editor.lower():
+    raise ValueError("Unexpected closing script tag in editor.")
+app = app[:start] + editor + app[end:]
+
 for site in ("app", "landing"):
     (root / "dist" / site).mkdir(parents=True, exist_ok=True)
 (root / "dist/app/index.html").write_bytes(app)
