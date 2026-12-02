@@ -13,6 +13,11 @@ def update_studio(data):
             raise ValueError(f"Unrecognized studio component: {old[:70]}")
         page = page.replace(old, new)
 
+    camera_start = '<select id="ms-camera" class="md-pill" aria-label="Camera view">'
+    change(camera_start, '<span class="studio-camera-picker">' + camera_start)
+    change('<option value="back">Back</option></select>\n <button id="ms-spin"',
+           '<option value="back">Back</option></select></span>\n <button id="ms-spin"')
+
     # Stitch uses the shared Mold header layout. The playback action sits
     # beside the preview controls in both the full and compact layouts.
     change("bar.append(preview);top.classList.add('fv9111-preview-row');",
