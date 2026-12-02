@@ -94,19 +94,5 @@ function updateNumbers(){""")
     change("show(kind='stitch'){form.elements.workspace", "show(kind='mold'){form.elements.workspace")
     change("if(!dialog.open)dialog.showModal();form.elements.name.focus();",
            "loadTemplates();if(!dialog.open)dialog.showModal();form.elements.name.focus();")
-    change("secondary.hidden=true;secondary.style.setProperty", """
-const workspaceTitle=document.createElement('h2');
-workspaceTitle.className='studio-heading';workspaceTitle.textContent='Workspaces';
-const workspaceCards=document.createElement('nav');
-workspaceCards.className='fv8-choice-grid studio-cards';workspaceCards.setAttribute('aria-label','Open a workspace');
-for(const item of grid.querySelectorAll('.fv8-choice-item')){
- const button=item.querySelector('button');
- button.className='studio-card';button.append(item.querySelector('.fv8-choice-caption'));workspaceCards.append(button);
-}
-const toolbar=document.createElement('div');toolbar.className='studio-actions';toolbar.append(create,samples);
-choice.classList.add('studio-launcher');
-grid.replaceWith(workspaceTitle,workspaceCards,toolbar);
-secondary.hidden=true;secondary.style.setProperty""")
-    change("mold.focus({preventScroll:true});};", "(choice.querySelector('[data-workspace=mold]')||mold).focus({preventScroll:true});};")
     end = page.rindex('</body>')
     return (page[:end] + '<style>' + (ROOT/'studio.css').read_text() + '</style>' + page[end:]).encode()
