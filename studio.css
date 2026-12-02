@@ -64,17 +64,3 @@ html body.fv-app select.fv9-art-tint option {
  text-indent:0!important;
  font:normal 14px system-ui!important;
 }
-
-#fv-mold .studio-camera-picker {
- position:relative;display:inline-flex;align-items:center;align-self:center;flex:none;
-}
-#fv-mold #ms-strip #ms-camera {
- appearance:none!important;box-sizing:border-box;height:calc(1.2em + 14px)!important;line-height:1.2!important;padding:0 30px 0 13px!important;
- border-radius:999px!important;cursor:pointer;text-align:start!important;
- background:transparent!important;color:inherit!important;
-}
-#fv-mold .studio-camera-picker::after {
- content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;
- border:solid currentColor;border-width:0 1.5px 1.5px 0;
- transform:translateY(-70%) rotate(45deg);pointer-events:none;
-}
