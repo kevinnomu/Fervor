@@ -12,7 +12,7 @@ FERVOR is a local-first creative fabrication studio by Kevin Nomu. It brings emb
 
 ## Try the 9.1.12 browser beta
 
-[Download the standalone app](https://github.com/kevinnomu/Fervor/raw/refs/heads/main/FERVOR_9_1_12_MVP.html) and open the downloaded HTML in desktop Chrome. Local editing works without an account or API key.
+[Download the standalone app](https://github.com/kevinnomu/Fervor/releases/download/v9.1.12/FERVOR_9_1_12_MVP.html) and open the downloaded HTML in desktop Chrome. Local editing works without an account or API key.
 
 1. Choose **Create new → Stitch**, then **Try the sample** to load the Gallop artwork.
 2. Choose **Set cap artwork to 90 mm**. Inspect the stitch count, stitched dimensions, and hoop-fit warning.
