@@ -1,6 +1,7 @@
 """Build the Studio and its optional companion landing page from local files."""
 from hashlib import sha256
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
 
 from guide_update import devlog_html
 from studio_update import update_studio
@@ -52,7 +53,10 @@ def build():
         f'href="/{RELEASE}" download', 'href="./index.html" download="FERVOR_Studio.html"')
     (app_dir / 'welcome.html').write_text(welcome, encoding='utf-8')
     (home_dir / 'index.html').write_text(landing.replace(f'/{RELEASE}', './' + RELEASE), encoding='utf-8')
-    (home_dir / RELEASE).write_bytes(studio)
+    (home_dir / RELEASE).unlink(missing_ok=True)
+    for directory in (app_dir, home_dir):
+        with ZipFile(directory / 'FERVOR_Studio_Offline.zip', 'w', ZIP_DEFLATED) as archive:
+            archive.writestr('FERVOR_Studio.html', studio)
 
 
 if __name__ == '__main__':

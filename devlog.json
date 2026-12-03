@@ -4,6 +4,72 @@
     "edition": "Standalone Studio",
     "entries": [
       [
+        "Site",
+        "Separate company and Studio homes",
+        "The company site introduces FERVOR, Kevin and the tools. Open Studio navigates to app.usefervor.com. The offline edition is a ZIP download.",
+        "The company homepage renders its own grid, wordmark, art and navigation. File and project actions belong in Studio."
+      ],
+      [
+        "Site",
+        "The Studio welcome and company pages",
+        "The company homepage opens on the full Studio welcome. Use the floating navigation to read about the workspaces, radio, art, and Kevin.",
+        "Stitch and Mold each have a tool guide. The art essay credits five starting paintings from Cleveland, Chicago, and The Met, with collection records and image policies."
+      ],
+      [
+        "Mold",
+        "Sculpt symmetry and wraparound lines",
+        "Use Mirror, Cross mirror, Opposed or Radial to repeat a brush stroke. Choose a line thumbnail to add raised rings around a model part.",
+        "Set the height from the base, relief, width, count and spacing before applying. Each application is one undoable mesh edit included in model exports."
+      ],
+      [
+        "Studio",
+        "Welcome wordmark",
+        "A centered, half-width loading bar tracks the left-to-right reveal of the striped FERVOR wordmark. The finished logo holds briefly at its homepage size and position before the artwork fades in.",
+        "The transition follows the current screen size and theme. Reduced motion opens the homepage directly."
+      ],
+      [
+        "Mold",
+        "Model Output and supplier files",
+        "In Model → Output, inspect finished and compensated sizes, the assigned process, its allowance and the lowest entered or selected supplier total. Review geometry to measure material volume, surface area and sampled wall thickness.",
+        "Prepare a checked fabrication ZIP or a dimensioned specification directly from the model. Editable vessel profiles in Shape Builder provide the geometry for ceramic tooling."
+      ],
+      [
+        "Mold",
+        "Lowest-cost fabrication routes",
+        "In Mold → Output, compare supplier rates or an exact-quantity quotation for editions of 1–50. Include order minimums, setup, tooling, stock, coating, finishing and delivery. Save the chosen route in the supplier brief.",
+        "Tooling exports include separate checked STL components, assembly instructions and a dimensioned PDF. Plain round porcelain vessels support two-piece molds, a removable foot and separate tooling for a plain vertical handle."
+      ],
+      [
+        "Mold",
+        "Material trials and shared production",
+        "Compare a lower-material copy of an eligible round vessel, or group compatible designs under a supplier-confirmed shared setup.",
+        "Spin mandrels, sacrificial patterns, supplier runner layouts, relief dies and glass forming layouts are available for compatible geometry. Shop approval and physical samples are still required."
+      ],
+      [
+        "Bay",
+        "Project toolbar and photo tabs",
+        "Filter projects below the header. Upload one or more photos, switch between their filename tabs, then download an edited PNG or a traced SVG.",
+        "Photos stay open in this session while you browse your project library."
+      ],
+      [
+        "Workspace",
+        "Read the connection light",
+        "A muted hollow circle means offline. Yellow means online without a ready design API. Green means the enabled design API reported ready. Hover or focus the light for details.",
+        "Connection and project save status are available separately from the model or artwork."
+      ],
+      [
+        "Studio",
+        "Matching controls across workspaces",
+        "Inspector tabs, toolbar labels and Prompt buttons use shared typography. Existing workspace colors and layouts carry through.",
+        "Changes to a shared control can now be made in one place."
+      ],
+      [
+        "Desktop",
+        "Save the Mac edition",
+        "Unzip the Apple Silicon Mac app and open FERVOR Studio. Use a downloaded .fer to transfer work between the browser and the desktop library.",
+        "The desktop package includes its own copy of Studio and runs offline."
+      ],
+      [
         "Mold",
         "Create a model project from Output",
         "Open Output in Shape Builder and choose Create project. The model opens in its own tab. Select In Bay, On this computer, both, or neither. The computer option downloads an editable .fer file.",
