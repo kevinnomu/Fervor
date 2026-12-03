@@ -5,6 +5,18 @@
     "entries": [
       [
         "Mold",
+        "The default metal finish",
+        "Choose Metal in Shape Builder or Model to preview polished stainless steel. You can choose a different alloy or switch the steel finish to satin or matte.",
+        "Selecting the family again keeps the metal finish already on the project. Use for making assigns a fabrication process."
+      ],
+      [
+        "Site",
+        "Mold tools and the Art theme",
+        "The company site shows the floating Handles palette, Orbit, and polished stainless steel on the same spiral-ribbed vessel. The homepage uses Studio’s compact tagline and dismisses its scroll arrow after the first scroll.",
+        "The Art slideshow draws from Cleveland, Chicago and the Met. Frosted sections with larger dotted borders adjust their text to the painting."
+      ],
+      [
+        "Mold",
         "Opening a shape",
         "New Project uses the compact type and spacing from the Bay chooser. Click a shape to select it. Double-click it to create and open a project with that shape.",
         "You can still name the project before opening it, or select a shape and use Create Project."
