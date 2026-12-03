@@ -1,12 +1,30 @@
 [
   {
+    "date": "2026-12-03",
+    "edition": "Studio and company site",
+    "entries": [
+      [
+        "Mold",
+        "Opening a shape",
+        "New Project uses the compact type and spacing from the Bay chooser. Click a shape to select it. Double-click it to create and open a project with that shape.",
+        "You can still name the project before opening it, or select a shape and use Create Project."
+      ],
+      [
+        "Site",
+        "Studio images, reading layout and live radio",
+        "The company pages now show Gallop on a garment, its stitches on fabric, the Mold shape library and a ribbed cup. Text-only sections use a centered reading column.",
+        "Press Live to listen, Pause to stop, or set the sleep timer. Playback controls stay in the header while the page scrolls."
+      ]
+    ]
+  },
+  {
     "date": "2026-12-02",
     "edition": "Standalone Studio",
     "entries": [
       [
         "Site",
         "Company navigation and reading typography",
-        "The second row groups Studio and Journal at left and Company, Guide and Contact at right. Theme stays at the upper right. Open FERVOR app is the only launch action in the hero. First-time visitors use Auto, which follows their device. Art keeps the painting’s colors and places frosted surfaces behind the text. The home now uses the Studio’s ambient placement and pointer-following code. Every page uses the same native Studio wordmark export, including the Guide header. The persistent header runs Studio’s BBC player, with Hourly News, Live and a sleep timer. The dotted Theme button cycles the four appearances.",
+        "The second row groups Studio and Journal at left and Company, Guide and Contact at right. Theme stays at the upper right. Open FERVOR app is the only launch action in the hero. First-time visitors use Auto, which follows their device. Art keeps the painting’s colors and places frosted surfaces behind the text. The home now uses the Studio’s ambient placement and pointer-following code. Every page uses the same native Studio wordmark export, including the Guide header. The persistent header runs Studio’s BBC player, with Live and a sleep timer. The dotted Theme button cycles the four appearances.",
         "The striped wordmark docks beneath the radio link. The wordmark, button and guide lettering follow the rendered Studio at desktop and phone widths. Section leads and paragraphs use the Studio guide’s monospace family in different sizes and weights."
       ],
       [
@@ -251,8 +269,8 @@
       ],
       [
         "Stitch",
-        "Find project tabs and Sew-out",
-        "Use the project tabs beside Stitch in the top bar to switch designs. Find Sew-out beside the artwork and mask preview controls to check the stitch sequence.",
+        "Find project tabs and stitch preview",
+        "Use the project tabs beside Stitch in the top bar to switch designs. Find stitch preview beside the artwork and mask preview controls to check the stitch sequence.",
         "Grouping project navigation and preview actions in consistent places makes switching between Stitch and Mold easier."
       ],
       [
