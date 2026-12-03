@@ -15,6 +15,21 @@ input[type=range]{width:100%;accent-color:#dcb89c;display:block;margin:6px 0 0}o
 #profile{width:100%;max-height:142px;display:block;background:#231f1c;border:1px solid var(--line);margin-bottom:10px;touch-action:none}#profile circle{cursor:ew-resize}
 .choice,.replay,select{background:#2a2521;border:1px solid var(--line);color:var(--white);border-radius:5px;padding:8px;width:100%;text-align:left;font-size:12px}select{margin-top:5px}.choice{display:flex;align-items:center;gap:8px;margin:4px 0}.choice[aria-pressed=true]{border-color:#e5c5aa;background:#413931}.swatch{width:16px;height:16px;flex:none;border-radius:50%;background:var(--sample);border:1px solid #ffffff55}.replay{font-weight:700;width:auto;border-radius:999px;margin:9px 0 16px;color:var(--sub);font-size:11px;padding:6px 9px}.readout{font-size:11px;color:var(--sub);margin:8px 0}.fallback{position:absolute;inset:0;display:grid;place-content:center;text-align:center;margin:10px}
 @media(max-width:540px){main{grid-template-columns:57px minmax(0,1fr);grid-template-rows:minmax(210px,1fr) auto}nav{grid-row:1;padding:7px 3px;gap:2px}nav strong{margin:1px 0 5px}nav button{font-size:9px;padding:4px 0}nav svg{width:16px;height:16px}aside{grid-column:1/-1;grid-row:2;border-left:0;border-top:1px solid var(--line);padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-content:start;gap:0 12px;max-height:210px}aside header{border-bottom:0;margin-bottom:0}h1{font-size:15px}#guide{font-size:12px;line-height:1.35;margin:0}.replay{margin:7px 0 0}.choice{font-size:10px;padding:4px 5px}.swatch{width:13px;height:13px}#profile{max-height:65px}legend{margin-bottom:4px}label + label{margin-top:5px}input[type=range]{margin:4px 0}#md-plate{font-size:9px}}
+body.fv-theme-light{color-scheme:light;--white:#18191b;--sub:#44464a;--line:#b2b3b5;--fx-raise:#eeefed;background:#f6f6f4}
+.fv-theme-light nav,.fv-theme-light aside{background:rgba(255,255,255,.88)}
+.fv-theme-light nav button[aria-pressed=true]{background:#202123;color:#fff}
+.fv-theme-light #guide,.fv-theme-light #md-plate,.fv-theme-light #md-scale{color:#323438;text-shadow:none}
+.fv-theme-light :is(.choice,.replay,select){background:#fff}
+.fv-theme-light .choice[aria-pressed=true]{background:#e4e5e3;border-color:#37393b}
+.fv-theme-light input[type=range]{accent-color:#36383b}
+.fv-theme-light #profile{background:#f5f5f3}
+.fv-theme-light #profile path{stroke:#b7b7b7}
+.fv-theme-light #profile polygon{stroke:#616367;fill:#d5d6d4}
+.fv-theme-light #profile circle{stroke:#222;fill:#fff}
+.fv-theme-light #profile circle[aria-current=true]{fill:#222}
+.fv-theme-light :focus-visible{outline-color:#36383b}
+body[data-demo-theme=dark]{--white:#fafafa;--sub:#ddd;--line:#646467;background:transparent}
+[data-demo-theme=dark] nav,[data-demo-theme=dark] aside{background:rgba(18,18,20,.79)}
 </style></head><body class="fv-theme-dark"><main>
 <nav aria-label="Featured Mold tools"><strong>Tools</strong>
 <button data-tool="orbit" data-icon="rotate" aria-pressed="true">Orbit</button>
@@ -5658,7 +5673,7 @@ window.MoldViewport = function(stage) {
     const radii=state.profile, r=MoldMesh.radiusAt;
     const points=Array.from({length:49},(_,i)=>[r(radii,i/48)*1.3,92-84*i/48]);
     const side=dir=>points.map(([x,y])=>(68+dir*x).toFixed(1)+','+y.toFixed(1));
-    const dots=radii.map((value,i)=>'<circle data-node="'+i+'" cx="'+(68+1.3*value)+'" cy="'+(92-i*10.5)+'" r="'+(i===selected?4.1:3.1)+'" fill="'+(i===selected?'#ffcfa6':'#e0c4a6')+'"/>').join('');
+    const dots=radii.map((value,i)=>'<circle aria-current="'+(i===selected)+'" data-node="'+i+'" cx="'+(68+1.3*value)+'" cy="'+(92-i*10.5)+'" r="'+(i===selected?4.1:3.1)+'" fill="'+(i===selected?'#ffcfa6':'#e0c4a6')+'"/>').join('');
     profile.innerHTML='<path d="M68 4v92 M5 50h130" stroke="#544b43" stroke-dasharray="2 4"/><polygon fill="#97857838" stroke="#cfb698" stroke-width="1.1" points="'+side(1).concat(side(-1).reverse()).join(' ')+'"/>'+dots;
     by('radius').value=radii[selected];by('radius-mm').textContent=radii[selected]+' mm';by('height').value=state.height;by('height-mm').textContent=state.height+' mm';
     by('handle').value=state.handleStyle;
@@ -5739,6 +5754,19 @@ window.MoldViewport = function(stage) {
   stage.onkeydown=e=>{if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();stop();
     if(e.key==='ArrowRight'||e.key==='ArrowLeft')view.camera.yaw+=(e.key==='ArrowRight'?.15:-.15);
     else view.camera.pitch=clamp(view.camera.pitch+(e.key==='ArrowUp'?.1:-.1),.04,1.35);updateView();};
-  fit();rebuild();
+  const systemDark=matchMedia('(prefers-color-scheme: dark)');
+  let host;
+  try { host=parent.document.documentElement; } catch {}
+  function syncTheme(){
+    const mode=host?.dataset.theme;
+    const theme=(!mode || mode==='auto')?(systemDark.matches?'dark':'light'):mode;
+    document.body.dataset.demoTheme=theme;
+    document.body.classList.toggle('fv-theme-light',theme==='light');
+    document.body.classList.toggle('fv-theme-dark',theme!=='light');
+    if (faces) view.draw();
+  }
+  if(host)new MutationObserver(syncTheme).observe(host,{attributes:true,attributeFilter:['data-theme']});
+  systemDark.addEventListener('change',syncTheme);
+  syncTheme();fit();rebuild();
 })();
 </script></body></html>

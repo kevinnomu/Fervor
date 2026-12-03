@@ -481,7 +481,7 @@ window.FervorArtworkRepository=Object.freeze({
   const identities = new Set();
   const active = () => root.dataset.theme === 'art';
   const bundled = new Map([
-    [repository.featured, getComputedStyle(wall).backgroundImage.slice(5,-2)],
+    [repository.featured, getComputedStyle(wall).getPropertyValue('--bundled-landscape').trim().slice(1,-1)],
     ['aic:27992', 'seurat-grande-jatte.jpg'],
     [repository.backup, 'wheat-field-cypresses.jpg']
   ]);
@@ -637,12 +637,18 @@ window.FervorArtworkRepository=Object.freeze({
     }
     throw Error('No suitable artwork image');
   }
-  function candidates(preferred) {
+  function candidates() {
     const options=[...works.values()].filter(work=>work.id!==current &&
       !(rejected.get(work.id)>Date.now()) && (bundled.has(work.id)||quality.known(work)));
+    if (!current) {
+      const previous = read('opening', null);
+      const opening = options.filter(work => work.id !== repository.featured);
+      const shuffled = opening.map(work => ({work, rank: Math.random() + (work.id === previous ? 0 : 1)}));
+      return shuffled.sort((a,b) => b.rank-a.rank).map(item => item.work);
+    }
     const lastProvider=works.get(current)?.provider;
     const ranked=options.map(work=>({work,rank:
-      (work.id===preferred?16:0) + (!seen.has(work.id)?8:0) +
+      (!seen.has(work.id)?8:0) +
       (!seedIds.has(work.id)?4:0) + (work.provider!==lastProvider?2:0) + Math.random()}));
     return ranked.sort((a,b)=>b.rank-a.rank).map(item=>item.work);
   }
@@ -664,11 +670,11 @@ window.FervorArtworkRepository=Object.freeze({
       if (fade === transition) fade = null;
     };
   }
-  async function show(preferred) {
+  async function show() {
     const run=++serial;
     busy=true;clearTimeout(timer);
     try {
-      const options=candidates(preferred);
+      const options=candidates();
       for (const work of options) {
         if(run!==serial || !active()) return;
         try {
@@ -689,7 +695,8 @@ window.FervorArtworkRepository=Object.freeze({
           credit.href=work.source;credit.title=[work.title,work.artist,work.license].filter(Boolean).join(' · ');
           credit.querySelector('b').textContent=work.title;
           credit.querySelector('span').textContent=[work.artist,work.date,work.collection].filter(Boolean).join(' · ');
-          current=work.id;save('current',current);
+          if (!current) save('opening',work.id);
+          current=work.id;
           if(options.every(item=>seen.has(item.id))) seen.clear();
           seen.add(current);save('seen',[...seen].slice(-500));adapt();
           return;
@@ -709,7 +716,7 @@ window.FervorArtworkRepository=Object.freeze({
   play.addEventListener('click',()=>{paused=!paused;save('paused',paused);if(paused&&busy){serial++;busy=false;}schedule();});
   function sync() {
     if(!active()||document.hidden){serial++;busy=false;clearTimeout(timer);return;}
-    if(!current) show(read('current',repository.featured));
+    if(!current && !busy) show();
     else {schedule();queueAdapt();}
     discover();
   }
