@@ -4,6 +4,12 @@
     "edition": "Studio and company site",
     "entries": [
       [
+        "Prompt",
+        "Connecting to online design chat",
+        "Click the toolbar status light or open Prompt and choose Use online AI. A first question waits while the design service starts. If the connection fails, the message stays in the composer for retry.",
+        "The status distinguishes on-device editing, connecting, and a verified live connection."
+      ],
+      [
         "Mold",
         "The default metal finish",
         "Choose Metal in Shape Builder or Model to preview polished stainless steel. You can choose a different alloy or switch the steel finish to satin or matte.",
@@ -12,8 +18,8 @@
       [
         "Site",
         "Mold tools and the Art theme",
-        "The company site shows the floating Handles palette, Orbit, and polished stainless steel on the same spiral-ribbed vessel. The homepage uses Studio’s compact tagline and dismisses its scroll arrow after the first scroll.",
-        "The Art slideshow draws from Cleveland, Chicago and the Met. Frosted sections with larger dotted borders adjust their text to the painting."
+        "The company site lets you try Orbit, the shape morpher, handles, and three material finishes on a spiral-ribbed vessel. Select a tool to see its demonstration, then try its controls. The homepage uses Studio’s compact tagline and dismisses its scroll arrow after the first scroll.",
+        "The Art slideshow uses Studio’s full collection and discovery sources, including Minneapolis and Openverse. Frosted sections with larger dotted borders adjust their text to the painting."
       ],
       [
         "Mold",

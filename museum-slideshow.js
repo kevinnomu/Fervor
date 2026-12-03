@@ -35,10 +35,140 @@
  window.FervorArtQuality=quality;
 })();
 
-/* Company wallpaper. Studio supplies the museum records and open-access filters at build time. */
+/* Browsing and rotation share the same catalog identity and filters. */
 (() => {
-  'use strict';
-  const artwork=(id,title,artist,date,collection,image,source,context,topic='European painting')=>({
+ const fold=text=>String(text||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ function identity(art){
+  const title=fold(art.title),artist=fold(String(art.artist||'').split(/\s*\(|[,;]\s*\d{4}/)[0]);
+  if(title&&!/^untitled$/.test(title)&&artist&&!/^(unknown|anonymous|artist not)/.test(artist))return title+'|'+artist;
+  return art.source||art.id;
+ }
+ function unique(items){
+  const used=new Set();
+  return items.filter(art=>{const key=identity(art);if(used.has(key))return false;used.add(key);return true;});
+ }
+ const genres=[
+  ['Still life',/\bstill life\b/i],['Seascape',/seascape|marine painting|harbou?r|shipwreck|ocean view|coastal view/i],
+  ['Portrait',/\bportrait|self portrait|head study|bust length/i],['Landscape',/landscape|mountain|horizon|riverside|view of|waterfall/i],
+  ['Botanical & animals',/botanical|bird painting|flower study|animal study|wildlife/i],
+  ['Figure & everyday life',/figure|genre painting|interior|everyday life|bathers/i],
+  ['Religion & mythology',/religious|mythology|madonna|buddha|saint\b|deity|illuminated manuscript/i],
+  ['Abstract',/abstract|nonobjective|geometric abstraction/i]
+ ];
+ const styles=[
+  ['Post-Impressionism',/post[- ]impressionis/i],['Impressionism',/\bimpressionis/i],['Pointillism',/pointillis|neo[- ]impressionis/i],
+  ['Renaissance',/renaissance/i],['Baroque',/baroque/i],['Ukiyo-e',/ukiyo[- ]?e|japanese.*woodblock/i],
+  ['Mughal painting',/mughal/i],['Persian miniature',/persian miniature/i],['Ink painting',/ink painting|ink wash/i],
+  ['Romanticism',/romanticism/i],['Realism',/\brealism\b/i],['Cubism',/cubi(?:sm|st)/i],['Expressionism',/expressionis/i],['Fauvism',/fauvis|fauve/i],['Surrealism',/surrealis/i],['Modernism',/modernism|modern art/i]
+ ];
+ function labels(art){
+  const text=[art.title,art.topic,art.medium,art.context,art.culture].filter(Boolean).join(' ');
+  const names=(array,limit)=>array.filter(x=>x[1].test(text)).slice(0,limit).map(x=>x[0]);
+  const museumStyles=Array.isArray(art.styles)?art.styles.filter(x=>typeof x==='string'&&x.trim()):[];
+  const g=typeof art.genre==='string'&&art.genre?[art.genre]:
+   /\b(?:abstract|nonobjective)\b/i.test(art.title)?['Abstract']:names(genres,1);
+  return {genre:g[0]||'Other subjects',styles:museumStyles.length?museumStyles:names(styles,2)};
+ }
+ // Use creation dates only. Acquisition and image-upload years are not artwork dates.
+ function years(art){
+  const start=art.year??art.startYear,end=art.endYear??start;
+  if(start!==undefined&&start!==null&&start!==''&&Number.isFinite(Number(start))){
+   const a=Number(start),b=Number(end);return {start:Math.min(a,b),end:Math.max(a,b)};
+  }
+  const date=String(art.date||'').trim();if(!date||/^(?:n\.?\s*d\.?|undated|unknown|not dated)$/i.test(date))return null;
+  const iso=date.match(/^(\d{4})-\d{2}-\d{2}(?:[T\s]|$)/);if(iso)return {start:+iso[1],end:+iso[1]};
+  const bce=/\b(?:b\.?c\.?e?\.?|before common era)\b/i.test(date);
+  const century=date.match(/(\d{1,2})(?:st|nd|rd|th)(?:\s*[–—-]\s*(?:early\s+|mid\s+|late\s+)?(\d{1,2})(?:st|nd|rd|th))?\s+centur(?:y|ies)/i);
+  if(century){
+   const first=+century[1],last=+(century[2]||century[1]);
+   let a=(Math.min(first,last)-1)*100,b=Math.max(first,last)*100-1;
+   if(!century[2]){if(/\bearly\b/i.test(date))b=a+32;else if(/\blate\b/i.test(date))a+=67;else if(/\bmid\b/i.test(date)){a+=33;b=a+33;}}
+   return bce?{start:-b-1,end:-a-1}:{start:a,end:b};
+  }
+  const decade=date.match(/\b(\d{3,4})s\b/);if(decade){const a=+decade[1];return bce?{start:-(a+9),end:-a}:{start:a,end:a+9};}
+  const range=date.match(/(?:^|[^\d])(\d{1,4})\s*[–—\/-]\s*(\d{1,4})(?!\d)/);
+  if(range){let a=+range[1],b=+range[2];if(range[2].length<range[1].length){const power=10**range[2].length;b=Math.floor(a/power)*power+b;if(b<a&&!bce)b+=power;}
+   if(bce){a=-a;b=-b;}return {start:Math.min(a,b),end:Math.max(a,b)};}
+  const exact=date.match(/(?:^|[^\d])(\d{1,4})(?!\d)/);if(!exact)return null;
+  const year=(bce?-1:1)*+exact[1];return {start:year,end:year};
+ }
+ function inPeriod(art,period){
+  if(!period)return true;const range=years(art);if(!range)return period==='undated';
+  if(period==='2000+')return range.start>=2000;
+  if(period==='before-1900')return range.end<1900;
+  if(period==='undated')return false;
+  const bounds=period.match(/^(\d{4})-(\d{4})$/);return !!bounds&&range.start<=+bounds[2]&&range.end>=+bounds[1];
+ }
+ function matches(art,filters={}){
+  const {genre,style,query,period}=filters;
+  if(!inPeriod(art,period))return false;
+  if(!genre&&!style&&!query)return true;
+  const l=labels(art);
+  if(genre&&genre!==l.genre)return false;
+  if(style&&!l.styles.includes(style))return false;
+  return !query||fold([art.title,art.artist,art.date,art.collection,l.genre,...l.styles].join(' ')).includes(fold(query));
+ }
+ function sorted(items,order){
+  const list=items.slice();
+  if(order==='recent')return list.reverse();
+  if(order==='year-asc'||order==='year-desc')return list.sort((a,b)=>{
+   const aa=years(a),bb=years(b);if(!aa||!bb)return aa?-1:bb?1:0;
+   const ay=(aa.start+aa.end)/2,by=(bb.start+bb.end)/2;
+   return (order==='year-desc'?by-ay:ay-by)||String(a.title||'').localeCompare(String(b.title||''));
+  });
+  if(order==='title'||order==='artist')return list.sort((a,b)=>String(a[order]||'').localeCompare(String(b[order]||''))||a.title.localeCompare(b.title));
+  return list;
+ }
+ function unused(items,seen){return items.filter(art=>!seen.has(identity(art)));}
+ function similarity(art,reference){
+  if(!reference||identity(art)===identity(reference))return 0;
+  const a=labels(art),b=labels(reference),same=(left,right)=>fold(left)&&fold(left)===fold(right);
+  let points=0;
+  if(same(art.artist,reference.artist)&&!/^(unknown|anonymous|artist not)/.test(fold(art.artist)))points+=8;
+  if(a.genre!=='Other subjects'&&a.genre===b.genre)points+=3;
+  if(a.styles.some(style=>b.styles.some(other=>same(style,other))))points+=5;
+  else if(a.styles.length&&b.styles.length)points-=3;
+  if(same(art.topic,reference.topic)&&fold(art.topic)!=='collection discovery')points+=2;
+  if(same(art.medium,reference.medium))points+=1;
+  if(same(art.culture,reference.culture))points+=1;
+  return points;
+ }
+ function rank(items,references){
+  const watched=new Set(references.map(identity));
+  const scored=[];
+  for(const art of items){
+   if(watched.has(identity(art)))continue;
+   let score=0,anchor=null,matches=0;
+   for(const reference of references){
+    const value=similarity(art,reference);if(value>=3)matches++;
+    if(value>score){score=value;anchor=reference;}
+   }
+   if(score>=3)scored.push({art,anchor,score:score+Math.min(3,matches-1)*.6});
+  }
+  return scored.sort((a,b)=>b.score-a.score||a.art.title.localeCompare(b.art.title));
+ }
+ function diversify(results){
+  const seen=new Map(),first=[],later=[];
+  for(const item of results){
+   const artist=fold(item.art.artist),count=seen.get(artist)||0;
+   (count<2?first:later).push(item);
+   seen.set(artist,count+1);
+  }
+  return first.concat(later);
+ }
+ const api={identity,unique,labels,years,inPeriod,matches,sorted,unused,similarity,rank,diversify};
+ if(typeof module==='object')module.exports=api;else window.FervorArtIndex=api;
+})();
+
+/* Contemporary works are discovered from the retained museum providers.
+   No external repository seed is eligible after its provider is removed. */
+(()=>{const works=Object.freeze([]);if(typeof module==='object'&&module.exports)module.exports=works;else window.FervorContemporaryArt=works;})();
+
+/* Shared by the Studio wallpaper browser and the company slideshow. */
+(() => {
+'use strict';
+const quality=window.FervorArtQuality;
+const artwork=(id,title,artist,date,collection,image,source,context,topic='European painting')=>({
  id:'aic:'+id,title,artist,date,collection,src:`https://www.artic.edu/iiif/2/${image}/full/1686,/0/default.jpg`,
  full:`https://www.artic.edu/iiif/2/${image}/full/1686,/0/default.jpg`,
  fallback:`https://www.artic.edu/iiif/2/${image}/full/1200,/0/default.jpg`,maxServedWidth:1686,source:source,context:context,topic:topic,
@@ -63,7 +193,40 @@ const SEEDS=[
   context:'Van Gogh painted this landscape in Saint-Rémy; its cypress, sky, and wheat field are rendered with directional brushwork.',
   topic:'European painting',genre:'Landscape',styles:['Post-Impressionism'],medium:'Oil painting',provider:'The Metropolitan Museum of Art',license:'Public domain (Met Open Access)'}
 ];
-
+/* Searches cover regions and forms, rather than simply expanding European names.
+ * Result provenance is sourced from Cleveland's live catalog, never inferred from search terms.
+ * Queries are discovery prompts, not automatic assertions about an object's origin. */
+const TOPICS=[
+ ['Japanese landscape prints','Japanese landscape woodblock'],['Japanese painting','Japanese painting'],
+ ['Chinese landscape painting','Chinese landscape painting'],['Korean painting','Korean landscape'],
+ ['Indian court painting','Indian painting'],['Mughal paintings','Mughal painting'],
+ ['Persian miniature paintings','Persian painting'],['Ottoman illuminated pages','Ottoman manuscript painting'],
+ ['African textile design','African textile'],['Ethiopian paintings','Ethiopian painting'],
+ ['Egyptian wall painting','Egyptian wall painting'],['Andean tapestry','Peruvian textile'],
+ ['Southeast Asian painting','Thai painting'],['Indonesian textiles','Indonesian textile'],
+ ['South Asian paintings','Indian landscape'],['North American landscapes','American landscape painting'],
+ ['European landscapes','landscape painting'],['European Baroque','Baroque landscape painting'],
+ ['European Renaissance','Italian Renaissance painting'],['Dutch painting','Dutch landscape painting'],
+ ['Seascapes','seascape painting'],['French landscape','French landscape painting'],
+ ['Himalayan painting','Tibetan painting'],['East Asian folding screens','Japanese folding screen'],
+ ['African woven art','woven textile'],['Oceanic textile','Oceanic textile'],
+ ['American painting','American painting'],['Impressionist landscapes','Impressionist landscape'],
+ ['Post-Impressionism','Post-Impressionism'],['Still life painting','still life with flowers painting'],
+ ['Botanical drawing','botanical drawing'],['Romantic landscape','Romanticism landscape'],
+ ['Contemporary abstract painting','contemporary abstract painting CC0'],['Modern abstract painting','abstract modernist painting'],['Italian figure study','Italian figure drawing']
+];
+const MOBILE_TOPICS=[
+ ['Portrait paintings','portrait painting'],['Japanese vertical prints','Japanese portrait woodblock print'],
+ ['Chinese figure scrolls','Chinese figure painting scroll'],['Indian miniature paintings','Indian court portrait painting'],
+ ['Mughal illustrated pages','Mughal manuscript painting'],['Persian miniature pages','Persian miniature painting'],
+ ['Korean ink paintings','Korean hanging scroll painting'],['Ethiopian icon paintings','Ethiopian painted icon'],
+ ['African portrait paintings','African portrait painting'],['Mexican portrait paintings','Mexican portrait painting'],
+ ['Illuminated manuscripts','illuminated manuscript page'],['Figure drawings','figure drawing art'],
+ ['Japanese bird paintings','Japanese bird painting scroll'],['Baroque portraits','Baroque portrait painting'],
+ ['Indian watercolor','Indian watercolor painting'],['Renaissance portrait','Renaissance portrait painting'],
+ ['Andean paintings','Andean painting portrait'],['North American portraits','American portrait painting']
+];
+// A catalog result isn't wallpaper. Require positive evidence of a flat artwork.
 const FLAT_MEDIUM=/\b(?:paintings?|painted canvas|oil on|acrylic on|tempera|gouache|watercolou?rs?|pastel drawing|drawings?|sketch(?:es)?|etchings?|engravings?|lithographs?|woodblock|woodcuts?|screenprints?|screen print|printmaking|intaglio|fresco(?:es)?|illuminat(?:ed|ion)|manuscript page|graphic art|ink on paper|hanging scroll|screen painting|photogravure|linocut|monotype|aquatint|fine art print|prints?)\b/i;
 const OBJECT_MEDIUM=/\b(?:sculptur(?:es?|al)|statues?|statuettes?|figurines?|ceramics?|pottery|vases?|vessels?|bowls?|jars?|jugs?|teapots?|earthenware|porcelain|stoneware|bronze|metalwork|jewell?ery|necklace|mask|coin|armor|armour|weapon|bust|carvings?|reliefs?|furniture|costume|garment|dress|rug|carpet|tapestry|fabric|textile|photographs?|photography|installation|decorative arts|plate|ornament|figurative object|object\b)\b/i;
 function excludedArtwork(item){
@@ -76,6 +239,16 @@ function paintingEvidence(item){
  if(item?.wallpaperSafe===true)return true; // Explicitly curated seeds only.
  const fields=[item?.medium,item?.type,item?.classification].filter(Boolean).join(' ');
  return Boolean(FLAT_MEDIUM.test(fields)&&!OBJECT_MEDIUM.test(fields));
+}
+function paintingTitle(title){
+ // Open indexes describe uploaded images, not curated object classifications.
+ // For wallpaper they must explicitly identify a painted work.
+ return /\b(?:painting|painted|watercolou?r|gouache|fresco|tempera|oil on canvas|acrylic on|ink painting|mural painting)\b/i.test(String(title||''));
+}
+function flatTitle(title){
+ const t=String(title||'').replace(/^File:/i,'');
+ if(/(?:sculptur|statu(?:e|ette)|figurine|ceramic|vase|bowl|pottery|vessel|carving|museum gallery|exhibit|artist at work|photo of|poster mockup)/i.test(t))return false;
+ return /\b(?:painting|watercolou?r|gouache|drawing|etching|engraving|lithograph|woodblock|woodcut|fresco|printmaking|illustration|illuminated manuscript|art print|oil on canvas)\b/i.test(t);
 }
 
 function safeUrl(str){try{const u=new URL(str);return u.protocol==='https:'&&!excludedArtworkURL(u.href)?u.href:'';}catch(_){return '';}}
@@ -141,7 +314,48 @@ function fromChicago(item,topic,iiif){
   sourceDescription:sourceText(item.description||item.short_description),dimensions:workDimensions(item),topic,culture:plain(item.place_of_origin||''),medium:plain(item.artwork_type_title||item.medium_display||''),type:plain(item.artwork_type_title||''),
   styles:Array.isArray(item.style_titles)?item.style_titles.map(plain).filter(Boolean):[],provider:'Art Institute of Chicago',license:'Public-domain artwork; museum image terms apply.'};
 }
+function fromMinneapolis(item){
+ if(!item||item.rights_type!=='Public Domain'||item.image!=='valid'||item.Rights_Image_Display!=='Full')return null;
+ const year=String(item.dated||''),id=Number(item.id),sourceDescription=sourceText(item.text);
+ if(!Number.isSafeInteger(id)||!sourceDescription||
+   !/\b(?:19\d\d|20\d\d|20th|21st)\b/.test(year+' '+(item.style||'')))return null;
+ const type=plain(item.object_name||item.classification),classification=plain(item.classification),medium=plain(item.medium);
+ if(!paintingEvidence({type,classification,medium}))return null;
+ const folder=String(item.Cache_Location||'').split(/[/\\]/),rendition=String(item.Primary_RenditionNumber||'');
+ if(folder.length!==4||!folder.every(part=>/^\d+$/.test(part))||Number(folder.at(-1))!==id||!/^mia_\d+\.jpe?g$/i.test(rendition))return null;
+ const width=Number(item.image_width),height=Number(item.image_height);
+ if(!(Math.min(width,height)>=900&&Math.max(width,height)>=1500))return null;
+ const image='https://img.artsmia.org/web_objects_cache/'+folder.join('/')+'/'+rendition.replace(/\.jpe?g$/i,'');
+ return {id:'mia:'+id,title:plain(item.title)||'Untitled',artist:plain(item.artist)||'Artist not identified',date:plain(year),
+  collection:'Minneapolis Institute of Art',provider:'Minneapolis Institute of Art',source:'https://collections.artsmia.org/art/'+id,
+  src:image+'_full.jpg',full:image+'_full.jpg',thumb:image+'_800.jpg',license:'Public Domain · Mia',
+  context:sourceDescription,sourceDescription,dimensions:workDimensions({dimensions:item.dimension}),
+  culture:plain(item.country||item.culture),medium,type,classification,topic:'Modern art',
+  imageWidth:width,imageHeight:height,aspect:width/height};
+}
+function normalize(item){if(!item||typeof item.id!=='string'||!item.title||!safeUrl(item.src)||!paintingEvidence(item))return null;
+ return {...item,src:safeUrl(item.src),full:safeUrl(item.full)||safeUrl(item.src),fallback:safeUrl(item.fallback)||safeUrl(item.src),thumb:safeUrl(item.thumb)||safeUrl(item.src),source:safeUrl(item.source)||'',topic:item.topic||'Collection discovery'};}
+SEEDS.push(...(window.FervorContemporaryArt||[]));
+function uniqueUrls(art,fullscreen=false){
+ const urls=[];
+ const chicago=(art.full||art.src||'').match(/^(https:\/\/[^/]+\/iiif\/2\/[^/]+)\/full\/[^/]+\/0\/default\.jpg/i);
+ if(chicago){/* Chicago permits 1686px, 1200px and smaller fixed sizes, not arbitrary 3–5K requests. */
+  urls.push(`${chicago[1]}/full/1686,/0/default.jpg`);}
+ // The Met's web-large preview is not wallpaper quality. Ask for the original.
+ if(art.provider==='The Metropolitan Museum of Art'){urls.push(art.full);if(fullscreen)urls.push(art.src,art.fallback);}
+ else if(art.provider==='Cleveland Museum of Art'){
+  urls.push(art.full,art.src,art.fallback);
+ }else urls.push(fullscreen?art.full:art.src,art.full,art.src,art.fallback);
+ return [...new Set(urls.map(safeUrl).filter(Boolean))];
+}
+async function getJSON(url,timeout=5200){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
+ try{const response=await fetch(url,{signal:controller.signal,headers:{Accept:'application/json'}});
+  if(!response.ok)throw new Error(`Museum HTTP ${response.status}`);return await response.json();
+ }finally{clearTimeout(timer);}
+}
 
+function sources(getJSON, scanRound) {
 async function fetchCleveland(topic,q){
  const params=new URLSearchParams({q,has_image:'1',limit:'100',skip:String(((scanRound-1)%8)*35)});
  const data=await getJSON(`https://openaccess-api.clevelandart.org/api/artworks/?${params.toString()}&cc0`);
@@ -175,7 +389,78 @@ async function fetchMet(topic,q){
  }
  return works;
 }
+/* Openverse searches open-license artwork across many independent collections.
+   Only CC0 and Public Domain Mark records are eligible for wallpaper. */
+async function fetchOpenverse(topic,q){
+ const params=new URLSearchParams({q:q+' artwork',license:'cc0,pdm',page_size:'20',page:String(1+((scanRound-1)%6)),mature:'false'});
+ const data=await getJSON(`https://api.openverse.org/v1/images/?${params}`);const output=[];
+ for(const x of data.results||[]){
+  if(!['cc0','pdm'].includes(String(x.license||'').toLowerCase()))continue;
+  if(excludedArtwork({src:x.url,source:x.foreign_landing_url||x.detail_url,provider:[x.source,x.provider].filter(Boolean).join(' ')}))continue;
+  const title=plain(x.title||'');const url=safeUrl(x.url),land=safeUrl(x.foreign_landing_url),width=Number(x.width),height=Number(x.height);
+  if(!url||width<1800||height<900||!/\.(jpg|jpeg|png|webp)(?:\?|$)/i.test(url))continue;
+  if(!flatTitle(title)||!paintingTitle(title)||/\b(?:photograph|photo|snapshot|reproduction|museum visit|copy of painting|after the painting)\b/i.test(title))continue;
+  if(x.mature||/sculptur|statu(?:e|ette)|figurine|ceramic|vase|bust|3d render|AI generated|mockup|stock photo|vector icon/i.test(title))continue;
+  if(String(x.category||'').toLowerCase()==='photograph'&&!/painting|drawing|fresco|artwork|woodblock|print|tapestry|textile/i.test(title))continue;
+  if(!/paint|art|drawing|landscape|print|woodblock|engraving|tapestry|textile|fresco|manuscript|etching|watercolor/i.test(title+' '+q))continue;
+  const art={id:'ov:'+x.id,title:title||'Untitled',artist:plain(x.creator)||'Artist not recorded',date:'',collection:plain(x.source||x.provider)||'Openverse source',src:url,full:url,fallback:url,source:land||safeUrl(x.detail_url),topic,medium:'Painting / print',type:'Image of painting or print',wallpaperSafe:true,imageWidth:width,imageHeight:height,aspect:width/height,provider:'Openverse · '+plain(x.source||x.provider),license:x.license==='pdm'?'Public Domain Mark':'CC0',context:'Openly licensed artwork indexed through Openverse. Follow the source record for full metadata.'};
+  if(paintingEvidence(art)&&quality.known(art))output.push(art);if(output.length>=14)break;
+ }
+ return output;
+}
+const modernQuery='rights_type:"Public Domain" AND image:valid AND (dated:19* OR dated:20* OR style:"20th century" OR style:"21st century") AND (classification:Paintings OR classification:Drawings OR classification:Prints) AND _exists_:text';
+async function fetchMinneapolis(_topic,_query,count=32,scan=true){
+ const search=new URLSearchParams({q:modernQuery,size:String(count)});
+ const rows=await getJSON('https://search.artsmia.org/random/art?'+search,6500,scan);
+ return (Array.isArray(rows)?rows:rows.hits?.hits||[]).map(row=>fromMinneapolis(row._source||row)).filter(Boolean);
+}
+const PROVIDERS=[{name:'Minneapolis Institute of Art',search:fetchMinneapolis},
+ {name:'Art Institute of Chicago',search:fetchChicago},
+ {name:'Cleveland Museum of Art',search:fetchCleveland},
+ {name:'The Metropolitan Museum of Art',search:fetchMet},
+ {name:'Openverse public-domain index',search:fetchOpenverse}];
 
+ return {providers:PROVIDERS, fetchCleveland, fetchMinneapolis};
+}
+
+async function scan({round,limit,onBatch,active=()=>true}){
+ let requests=0, allowance=0, errors=0, successes=0;
+ const attempted=new Set();
+ const batchSources=sources(async (url,timeout)=>{
+  if(!active()||requests>=limit||allowance<1)throw Error('Artwork scan paused');
+  requests++;allowance--;return getJSON(url,timeout);
+ },round).providers;
+ const topicBank=innerWidth<700?MOBILE_TOPICS:TOPICS;
+ const stats=()=>({requests,errors,successes,sources:attempted.size});
+ // On the first pass reserve a request for every source and a second for Met detail.
+ const rounds=Math.ceil(limit/batchSources.length);
+ for(let pass=0;pass<rounds&&requests<limit&&active();pass++){
+  for(const [i,src] of batchSources.entries()){
+   if(!active()||requests>=limit)break;
+   const isMet=item=>item.name==='The Metropolitan Museum of Art';
+   const reserve=pass===0?batchSources.length-i-1+Number(limit>batchSources.length&&batchSources.slice(i+1).some(isMet)):0;
+   allowance=Math.min(isMet(src)?(pass===0?2:4):1,limit-requests-reserve);
+   if(allowance<1)continue;
+   attempted.add(src.name);
+   const [topic,query]=topicBank[(round*7+pass*batchSources.length+i)%topicBank.length];
+   let works=[];
+   try{works=await src.search(topic,query);successes++;}catch{errors++;}
+   if(active())onBatch(works,stats());
+  }
+  if(!successes)break;
+ }
+ return stats();
+}
+window.FervorArtworkRepository=Object.freeze({
+ seeds:SEEDS, featured:FEATURED_ID, backup:FEATURED_BACKUP, sourceCount:sources(getJSON,1).providers.length,
+ normalize, paintingEvidence, safeUrl, plain, sourceText, workDimensions, uniqueUrls, getJSON, sources, scan
+});
+})();
+
+/* The company player uses the same artwork repository and search as Studio. */
+(() => {
+  'use strict';
+  const repository = window.FervorArtworkRepository;
   const quality = window.FervorArtQuality;
   const root = document.documentElement;
   const wall = document.getElementById('wallpaper');
@@ -184,7 +469,7 @@ async function fetchMet(topic,q){
   const play = caption.querySelector('[data-art-play]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const interval = 15000;
-  const storageKey = 'fv-company-art-v1';
+  const storageKey = 'fv-company-art-v2';
   function read(key, fallback) {
     try { return JSON.parse(sessionStorage.getItem(storageKey + key)) ?? fallback; }
     catch { return fallback; }
@@ -192,44 +477,48 @@ async function fetchMet(topic,q){
   function save(key, value) {
     try { sessionStorage.setItem(storageKey + key, JSON.stringify(value)); } catch {}
   }
-  const curated = [SEEDS[0], SEEDS[1], SEEDS.find(work => work.id === FEATURED_BACKUP), ...SEEDS.slice(2,4)];
-  const works = [...curated];
+  const works = new Map();
+  const identities = new Set();
+  const active = () => root.dataset.theme === 'art';
   const bundled = new Map([
-    [FEATURED_ID, getComputedStyle(wall).backgroundImage.slice(5,-2)],
+    [repository.featured, getComputedStyle(wall).backgroundImage.slice(5,-2)],
     ['aic:27992', 'seurat-grande-jatte.jpg'],
-    [FEATURED_BACKUP, 'wheat-field-cypresses.jpg']
+    [repository.backup, 'wheat-field-cypresses.jpg']
   ]);
-  const cached = read('catalog', []);
-  const allowed = work => /^(cma|aic|met):/.test(work?.id) && safeUrl(work.source) && safeUrl(work.src);
-  function addWorks(items) {
-    const ids = new Set(works.map(work => work.id));
-    for (const work of items) {
-      if (!allowed(work) || ids.has(work.id)) continue;
-      works.push(work);
-      ids.add(work.id);
+  function addWorks(records) {
+    for (const record of records) {
+      const work = repository.normalize(record);
+      if (!work || !work.source || works.has(work.id)) continue;
+      const identity = window.FervorArtIndex.identity(work);
+      if (identities.has(identity)) continue;
+      works.set(work.id, work);
+      identities.add(identity);
     }
   }
+  addWorks(repository.seeds);
+  const seedIds = new Set(works.keys());
+  const cached = read('catalog', []);
   if (Array.isArray(cached)) addWorks(cached);
-  let remainingRequests = 10;
-  const scanRound = 1 + Math.floor(Math.random()*6);
-  const active = () => root.dataset.theme === 'art';
-  async function getJSON(url, timeout=5000) {
-    if (!active() || !remainingRequests) throw Error('Discovery paused');
-    remainingRequests--;
-    const result = await fetch(url, {signal:AbortSignal.timeout(timeout),headers:{Accept:'application/json'}});
-    if (!result.ok) throw Error('Museum request unavailable');
-    return result.json();
-  }
+  const savedSeen = read('seen', []);
+  const seen = new Set(Array.isArray(savedSeen) ? savedSeen : []);
+  let lastScan = Number(read('lastScan', 0)) || 0;
   let discovering = false;
   async function discover() {
-    if (discovering || cached.length || !remainingRequests) return;
+    if (!active() || document.hidden || discovering || Date.now()-lastScan<60000) return;
     discovering = true;
-    const topic = innerWidth < 700 ? 'portrait painting' : 'landscape painting';
-    const results = await Promise.allSettled([fetchCleveland(topic,topic),fetchChicago(topic,topic),fetchMet(topic,topic)]);
-    // Interleave providers so a long response from one museum does not dominate playback.
-    const lists = results.map(result => result.status === 'fulfilled' ? result.value : []);
-    for (let i=0; lists.some(list => i<list.length); i++) addWorks(lists.flatMap(list => list.slice(i,i+1)));
-    save('catalog', works.slice(curated.length));
+    lastScan = Date.now();
+    save('lastScan', lastScan);
+    const round = (Number(read('round',0))||0)+1;
+    save('round',round);
+    try {
+      await repository.scan({
+        round, limit: 12, active: () => active() && !document.hidden,
+        onBatch(items) {
+          addWorks(items);
+          if(items.length) save('catalog',[...works.values()].filter(work=>!seedIds.has(work.id)).slice(-500));
+        }
+      });
+    } finally { discovering = false; }
   }
 
   const panels = [...document.querySelectorAll('.section > .wrap')];
@@ -307,9 +596,9 @@ async function fetchMet(topic,q){
   }
   function queueAdapt() { if(active()&&!frame) frame=requestAnimationFrame(adapt); }
 
-  let current=-1, serial=0, timer=0, busy=false;
+  let current=null, serial=0, timer=0, busy=false;
   let paused=read('paused',motion.matches);
-  const rejected=new Set();
+  const rejected=new Map();
   function schedule() {
     clearTimeout(timer);
     const label=paused?'Play artwork slideshow':'Pause artwork slideshow';
@@ -318,7 +607,7 @@ async function fetchMet(topic,q){
     play.querySelector('path').setAttribute('d',paused?'m5 3 7 5-7 5z':'M5 3v10M11 3v10');
     if (active() && !document.hidden && !paused && !busy) timer=setTimeout(next,interval);
   }
-  function loadImage(url) {
+  function loadImage(url, samplePixels=true) {
     return new Promise((resolve,reject)=>{
       const image=new Image();
       let timeout;
@@ -328,49 +617,81 @@ async function fetchMet(topic,q){
         else {image.removeAttribute('src');reject(Error('Artwork unavailable'));}
       };
       image.alt='';image.decoding='async';
-      if (/^https?:/.test(url)) image.crossOrigin='anonymous';
+      if (samplePixels && /^https?:/.test(url)) image.crossOrigin='anonymous';
       image.onload=()=>done(true);image.onerror=()=>done(false);
       timeout=setTimeout(()=>done(false),5000);
       image.src=url;
     });
   }
-  async function show(start) {
+  async function imageFor(work) {
+    const local=bundled.get(work.id);
+    if (local) return loadImage(local);
+    for (const url of repository.uniqueUrls(work)) {
+      let image;
+      try { image=await loadImage(url); }
+      catch {
+        // Some providers allow images to display but do not allow canvas sampling.
+        try { image=await loadImage(url,false); } catch { continue; }
+      }
+      if (quality.check(work,image.naturalWidth,image.naturalHeight).ok) return image;
+    }
+    throw Error('No suitable artwork image');
+  }
+  function candidates(preferred) {
+    const options=[...works.values()].filter(work=>work.id!==current &&
+      !(rejected.get(work.id)>Date.now()) && (bundled.has(work.id)||quality.known(work)));
+    const lastProvider=works.get(current)?.provider;
+    const ranked=options.map(work=>({work,rank:
+      (work.id===preferred?16:0) + (!seen.has(work.id)?8:0) +
+      (!seedIds.has(work.id)?4:0) + (work.provider!==lastProvider?2:0) + Math.random()}));
+    return ranked.sort((a,b)=>b.rank-a.rank).map(item=>item.work);
+  }
+  async function show(preferred) {
     const run=++serial;
     busy=true;clearTimeout(timer);
     try {
-      for (let i=0;i<works.length;i++) {
-        const index=(start+i)%works.length, work=works[index];
-        if (rejected.has(work.id) || (index===current&&works.length>1)) continue;
+      const options=candidates(preferred);
+      for (const work of options) {
+        if(run!==serial || !active()) return;
         try {
-          const image=await loadImage(bundled.get(work.id)||work.src);
-          if(run!==serial||!active()) return;
-          if(!bundled.has(work.id)&&!quality.check(work,image.naturalWidth,image.naturalHeight).ok) continue;
+          const image=await imageFor(work);
+          if(run!==serial || !active()) return;
           ctx.drawImage(image,0,0,96,96);
-          let nextPixels;
-          try { nextPixels=ctx.getImageData(0,0,96,96).data; }
-          catch(error) {canvas.width=96; if(location.protocol!=='file:') throw error;}
-          pixels=nextPixels;imageRatio=image.naturalWidth/image.naturalHeight;
+          try { pixels=ctx.getImageData(0,0,96,96).data; }
+          catch {
+            canvas.width=96; pixels=null;
+            for(const el of [...panels,...labels]) {
+              const target=el.matches('.summary b')?el.parentElement:el;
+              setInk(target,true);
+              if(panels.includes(el))target.style.setProperty('--art-glass','rgba(0,0,0,.68)');
+            }
+          }
+          imageRatio=image.naturalWidth/image.naturalHeight;
           wall.replaceChildren(image);wall.dataset.artId=work.id;
           credit.href=work.source;credit.title=[work.title,work.artist,work.license].filter(Boolean).join(' · ');
           credit.querySelector('b').textContent=work.title;
           credit.querySelector('span').textContent=[work.artist,work.date,work.collection].filter(Boolean).join(' · ');
-          current=index;save('current',work.id);adapt();
+          current=work.id;save('current',current);
+          if(options.every(item=>seen.has(item.id))) seen.clear();
+          seen.add(current);save('seen',[...seen].slice(-500));adapt();
           return;
         } catch {
           if(run!==serial || !active()) return;
-          rejected.add(work.id);
+          rejected.set(work.id,Date.now()+90000);
         }
       }
     } finally {
       if(run===serial) {busy=false;schedule();}
     }
   }
-  function next() { if(!busy && active()) show((current+1)%works.length); }
+  function next() {
+    if(!busy && active()) { discover(); show(); }
+  }
   caption.querySelector('[data-art-next]').addEventListener('click',next);
   play.addEventListener('click',()=>{paused=!paused;save('paused',paused);if(paused&&busy){serial++;busy=false;}schedule();});
   function sync() {
     if(!active()||document.hidden){serial++;busy=false;clearTimeout(timer);return;}
-    if(current<0) show(Math.max(0,works.findIndex(w=>w.id===read('current',FEATURED_ID))));
+    if(!current) show(read('current',repository.featured));
     else {schedule();queueAdapt();}
     discover();
   }

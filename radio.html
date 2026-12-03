@@ -274,16 +274,13 @@
       .fv-radio-timer {min-width:22px;height:22px}
       .radio-fallback {font-size:10px}
     }
-    .tool-preview {min-inline-size:0;width:min(100%,790px);margin:clamp(30px,5vw,64px) auto 0;padding:0;border:0;text-align:center}
-    .tool-preview legend {width:100%;margin:0 0 14px;padding:0;font:600 clamp(21px,2.2vw,30px)/1.2 var(--display)}
-    .tool-preview input {position:absolute;width:1px;height:1px;padding:0;margin:0;clip-path:inset(50%);overflow:hidden}
-    .tool-preview label {display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border:1px solid var(--line);border-radius:30px;font:700 12px/1 var(--mono);cursor:pointer}
-    .tool-preview input:checked + label {background:var(--ink);border-color:var(--ink);color:var(--art-button-ink,#fff)}
-    .tool-preview input:focus-visible + label {outline:2px solid var(--ink);outline-offset:3px}
-    .tool-preview figure {display:none;margin:16px auto 0}
-    #view-handles:checked ~ .handles-view,#view-orbit:checked ~ .orbit-view,#view-metal:checked ~ .metal-view {display:block}
-    .tool-preview img {width:100%;height:auto;aspect-ratio:1380/1003;object-fit:contain;border:0}
-    .tool-preview figcaption {max-width:58ch;margin:12px auto 0;color:var(--ink);font:400 clamp(15px,1.2vw,17px)/1.48 var(--reading);text-wrap:pretty}
+    .tool-preview {scroll-margin-top:100px;width:min(100%,790px);margin:clamp(30px,5vw,64px) auto 0;text-align:center}
+    .tool-preview .demo-kicker {font:700 11px/1.4 var(--mono);letter-spacing:.045em;margin:0 0 6px}
+    .tool-preview h3 {font:700 clamp(20px,2vw,26px)/1.25 var(--mono);margin:0}
+    .tool-preview .demo-intro {font:400 14px/1.55 var(--mono);margin:9px auto 16px;max-width:48ch}
+    .tool-preview iframe {display:block;width:100%;aspect-ratio:1380/1003;background:#25211d;border:1px solid var(--line)}
+    .tool-preview>a {display:inline-block;margin:12px 0 0}
+    @media(max-width:600px){.tool-preview iframe{height:430px}}
     .art-caption {display:none}
     :root[data-theme="art"] .art-caption {display:flex;gap:8px;align-items:center;justify-content:flex-end;max-width:36vw}
     .art-caption .art-credit {display:grid;gap:2px;text-align:end;font-size:11px;line-height:1.35;text-decoration:none}

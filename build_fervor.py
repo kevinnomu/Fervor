@@ -25,7 +25,7 @@ def build():
     home_dir = ROOT / 'dist/landing'
     for path in (app_dir, home_dir):
         path.mkdir(parents=True, exist_ok=True)
-        for name in ('museum-slideshow.js', 'seurat-grande-jatte.jpg', 'wheat-field-cypresses.jpg'):
+        for name in ('mold-demo.html', 'museum-slideshow.js', 'seurat-grande-jatte.jpg', 'wheat-field-cypresses.jpg'):
             copyfile(ROOT / name, path / name)
         for filename in ('art.html', 'radio.html', 'stitch.html', 'mold.html', 'guide.html'):
             content = (ROOT / filename).read_text(encoding='utf-8')
