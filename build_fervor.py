@@ -42,7 +42,7 @@ def build():
     home_dir = ROOT / 'dist/landing'
     for path in (app_dir, home_dir):
         path.mkdir(parents=True, exist_ok=True)
-        for filename in ('art.html', 'radio.html', 'stitch.html', 'mold.html'):
+        for filename in ('art.html', 'radio.html', 'stitch.html', 'mold.html', 'guide.html'):
             content = (ROOT / filename).read_text(encoding='utf-8')
             if path == app_dir:
                 content = content.replace('href="index.html', 'href="welcome.html')
