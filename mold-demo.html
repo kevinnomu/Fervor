@@ -5113,8 +5113,8 @@ window.MoldMaterialGuide=(()=>{'use strict';
  const ceramicIds=new Set(['earthenware','stoneware','porcelain','ceramicResin']);
  const glassIds=new Set(['glassKiln','glassLostWax','glassBlown','glassSlump','glassPate','glassPrint']);
  const bodyPalette=Object.freeze({natural:{name:'Natural / uncolored body',color:null},ivory:{name:'Ivory',color:'#eee0c4'},sage:{name:'Sage',color:'#a9b9a0'},celadon:{name:'Pale jade',color:'#bfd3c6'},cobalt:{name:'Cobalt blue',color:'#46649a'},indigo:{name:'Indigo',color:'#44516c'},blush:{name:'Dusty rose',color:'#d5aaa7'},ochre:{name:'Warm ochre',color:'#c29b65'},charcoal:{name:'Charcoal',color:'#535455'},terracotta:{name:'Terracotta',color:'#c37a5b'},lavender:{name:'Muted lavender',color:'#b6a9c5'}});
- const glazePalette=Object.freeze({none:{name:'Unglazed / fired body',color:null,mix:0,roughness:.76},clearGloss:{name:'Clear gloss glaze',color:null,mix:0,roughness:.14},clearSatin:{name:'Clear satin glaze',color:null,mix:0,roughness:.36},clearMatte:{name:'Clear matte glaze',color:null,mix:0,roughness:.66},white:{name:'Opaque white glaze',color:'#f4f0e8',mix:1,roughness:.18},celadon:{name:'Celadon green glaze',color:'#9fbba7',mix:.76,roughness:.22},cobalt:{name:'Cobalt blue glaze',color:'#264b91',mix:.94,roughness:.2},iron:{name:'Iron oxide / rust glaze',color:'#a36246',mix:.9,roughness:.43},ash:{name:'Ash glaze · tone preview',color:'#9f9e80',mix:.78,roughness:.4},honey:{name:'Honey amber glaze',color:'#b87937',mix:.82,roughness:.23},black:{name:'Black gloss glaze',color:'#323331',mix:1,roughness:.15},speckled:{name:'Speckled glaze · tone preview',color:'#c0ae94',mix:.9,roughness:.43},reactive:{name:'Reactive glaze · tone preview',color:'#557e80',mix:.86,roughness:.31}});
- const glassPalette=Object.freeze({clear:{name:'Clear polished glass',color:'#dceeed',roughness:.08,opacity:.36},smoke:{name:'Smoke grey glass',color:'#65737d',roughness:.1,opacity:.53},sea:{name:'Sea-green glass',color:'#78b6a2',roughness:.1,opacity:.48},amber:{name:'Amber glass',color:'#c38a45',roughness:.1,opacity:.57},cobalt:{name:'Cobalt blue glass',color:'#3866a6',roughness:.1,opacity:.59},rose:{name:'Rose glass',color:'#d59fae',roughness:.1,opacity:.46},frosted:{name:'Frosted translucent glass',color:'#d5e2e1',roughness:.58,opacity:.71},opal:{name:'Opalescent white glass',color:'#f1ebe1',roughness:.28,opacity:.9},black:{name:'Opaque black glass',color:'#282d30',roughness:.11,opacity:1},jade:{name:'Opaque jade glass',color:'#779c87',roughness:.18,opacity:1}});
+ const glazePalette=Object.freeze({plum:{name:'Plum glaze',color:'#653f57',mix:.9,roughness:.24},juniper:{name:'Juniper glaze',color:'#416354',mix:.9,roughness:.25},teal:{name:'Turquoise glaze',color:'#348e91',mix:.84,roughness:.23},none:{name:'Unglazed / fired body',color:null,mix:0,roughness:.76},clearGloss:{name:'Clear gloss glaze',color:null,mix:0,roughness:.14},clearSatin:{name:'Clear satin glaze',color:null,mix:0,roughness:.36},clearMatte:{name:'Clear matte glaze',color:null,mix:0,roughness:.66},white:{name:'Opaque white glaze',color:'#f4f0e8',mix:1,roughness:.18},celadon:{name:'Celadon green glaze',color:'#9fbba7',mix:.76,roughness:.22},cobalt:{name:'Cobalt blue glaze',color:'#264b91',mix:.94,roughness:.2},iron:{name:'Iron oxide / rust glaze',color:'#a36246',mix:.9,roughness:.43},ash:{name:'Ash glaze · tone preview',color:'#9f9e80',mix:.78,roughness:.4},honey:{name:'Honey amber glaze',color:'#b87937',mix:.82,roughness:.23},black:{name:'Black gloss glaze',color:'#323331',mix:1,roughness:.15},speckled:{name:'Speckled glaze · tone preview',color:'#c0ae94',mix:.9,roughness:.43},reactive:{name:'Reactive glaze · tone preview',color:'#557e80',mix:.86,roughness:.31}});
+ const glassPalette=Object.freeze({ruby:{name:'Ruby glass',color:'#a02c45',roughness:.1,opacity:.6},amethyst:{name:'Amethyst glass',color:'#896796',roughness:.1,opacity:.52},lemon:{name:'Lemon glass',color:'#e4ce67',roughness:.1,opacity:.45},clear:{name:'Clear polished glass',color:'#dceeed',roughness:.08,opacity:.36},smoke:{name:'Smoke grey glass',color:'#65737d',roughness:.1,opacity:.53},sea:{name:'Sea-green glass',color:'#78b6a2',roughness:.1,opacity:.48},amber:{name:'Amber glass',color:'#c38a45',roughness:.1,opacity:.57},cobalt:{name:'Cobalt blue glass',color:'#3866a6',roughness:.1,opacity:.59},rose:{name:'Rose glass',color:'#d59fae',roughness:.1,opacity:.46},frosted:{name:'Frosted translucent glass',color:'#d5e2e1',roughness:.58,opacity:.71},opal:{name:'Opalescent white glass',color:'#f1ebe1',roughness:.28,opacity:.9},black:{name:'Opaque black glass',color:'#282d30',roughness:.11,opacity:1},jade:{name:'Opaque jade glass',color:'#779c87',roughness:.18,opacity:1}});
  const bodyKeys=id=>id==='ceramicResin'?['natural']:id==='earthenware'?['natural','ochre','terracotta','charcoal']:Object.keys(bodyPalette);
  const glazeKeys=id=>id==='ceramicResin'?['none','clearGloss','clearSatin']:Object.keys(glazePalette);
  const glassKeys=id=>id==='glassPate'?['frosted','opal','sea','amber','cobalt','rose','jade']:Object.keys(glassPalette);
@@ -5200,7 +5200,50 @@ window.MoldLook=(()=>{
  const ceramics=MoldMaterialGuide.ceramicIds,glass=MoldMaterialGuide.glassIds;
  const surfaceKeys=new Map();
  function addFinish(id,suffix,label,color,roughness,metalness,extra={}){const k='fp_'+id+'_'+suffix;names[k]=label;presets[k]={color,roughness,metalness,...extra};MoldMaterialGuide.registerFinish(k,id);MoldBuilderDetails.finishes[k]={color:[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255),roughness,metalness,...extra};return k;}
+ // Screen swatches from the Bambu Lab PLA Basic filament hex chart.
+ const filamentColors = [
+   ["Jade White", "#FFFFFF"],
+   ["Beige", "#F7E6DE"],
+   ["Light Gray", "#D1D3D5"],
+   ["Silver", "#A6A9AA"],
+   ["Gray", "#8E9089"],
+   ["Dark Gray", "#545454"],
+   ["Black", "#000000"],
+   ["Cocoa Brown", "#6F5034"],
+   ["Brown", "#9D432C"],
+   ["Bronze", "#847D48"],
+   ["Gold", "#E4BD68"],
+   ["Yellow", "#F4EE2A"],
+   ["Sunflower Yellow", "#FEC600"],
+   ["Pumpkin Orange", "#FF9016"],
+   ["Orange", "#FF6A13"],
+   ["Red", "#C12E1F"],
+   ["Maroon Red", "#9D2235"],
+   ["Pink", "#F55A74"],
+   ["Hot Pink", "#F5547C"],
+   ["Magenta", "#EC008C"],
+   ["Purple", "#5E43B7"],
+   ["Indigo Purple", "#482960"],
+   ["Blue", "#0A2989"],
+   ["Cobalt Blue", "#0056B8"],
+   ["Cyan", "#0086D6"],
+   ["Blue Grey", "#5B6579"],
+   ["Turquoise", "#00B1B7"],
+   ["Bright Green", "#BECF00"],
+   ["Bambu Green", "#00AE42"],
+   ["Mistletoe Green", "#3F8E43"],
+ ];
+ const generalPigments = new Set(['Black','Jade White','Gray','Red','Orange','Yellow','Blue','Mistletoe Green']);
+ const pigments = {};
  for(const p of Object.values(window.MoldMaterialGuide?.profiles||{})){
+   if(tintable.has(p.id)){
+     pigments[p.id]={};
+     for(const [name,color] of filamentColors){
+       if(p.id!=='pla'&&!generalPigments.has(name))continue;
+       const key=addFinish(p.id,'pigment_'+name.toLowerCase().replaceAll(' ','_'),name,color,.55,0);
+       pigments[p.id][key]={name,color};
+     }
+   }
    if(realMetals.has(p.id)){for(const [k,label,r] of [['matte','Matte / blasted',.7],['satin','Satin / brushed',.35],['polished','Polished',.13]])addFinish(p.id,k,label,p.color,r,1);}
    else if(ceramics.has(p.id)){addFinish(p.id,'unglazed','Unglazed / natural',p.color,.76,0);addFinish(p.id,'satin','Satin glaze',p.color,.42,0);addFinish(p.id,'gloss','Clear glossy glaze',p.color,.17,0);}
    else if(tintable.has(p.id)){addFinish(p.id,'matte','Matte finish',p.color,.72,0);addFinish(p.id,'satin','Satin finish',p.color,.44,0);}
@@ -5260,7 +5303,7 @@ window.MoldLook=(()=>{
   rail.addEventListener('click',e=>{if(!e.target.closest('#'+prefix+'-light-tool,#'+prefix+'-material-tool'))close();});document.getElementById('fv-mold').addEventListener('click',e=>{if(e.target.closest('#ms-tabs,#md-home,#ms-back-edit'))close();});
   const api={close,refresh(){if(open)render(open);if(prefix==='ms'&&lightViews.has(document.getElementById('ms-inline-light')))lightViews.get(document.getElementById('ms-inline-light'))(opts.getLight());},inlineLight(host){render('light',host);}};mounted.set(prefix,api);return api;
  }
- return {inlineLight(prefix,host){mounted.get(prefix)?.inlineLight(host);},defaults,light,direction,material,changes,finishKey,selectFinish,setOptics,mount,closeAll,presets,names,policy,fillSelect,allowedPatch,builderFinish,syncInspector,refresh(prefix){mounted.get(prefix)?.refresh();}};
+ return {inlineLight(prefix,host){mounted.get(prefix)?.inlineLight(host);},defaults,light,direction,material,changes,finishKey,selectFinish,setOptics,mount,closeAll,presets,names,pigments,policy,fillSelect,allowedPatch,builderFinish,syncInspector,refresh(prefix){mounted.get(prefix)?.refresh();}};
 })();
 /* One camera projects both the drafting grid and the exported mesh. */
 // Sample the stock in object space. A cut through the ends shows rings while a

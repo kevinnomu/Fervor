@@ -646,6 +646,24 @@ window.FervorArtworkRepository=Object.freeze({
       (!seedIds.has(work.id)?4:0) + (work.provider!==lastProvider?2:0) + Math.random()}));
     return ranked.sort((a,b)=>b.rank-a.rank).map(item=>item.work);
   }
+  let fade;
+  function displayPainting(image) {
+    fade?.finish();
+    const previous = wall.lastElementChild;
+    wall.append(image);
+    if (!previous || motion.matches) {
+      previous?.remove();
+      return;
+    }
+    const transition = image.animate([{opacity:0},{opacity:1}], {
+      duration:1100, easing:'ease-in-out'
+    });
+    fade = transition;
+    transition.onfinish = () => {
+      previous.remove();
+      if (fade === transition) fade = null;
+    };
+  }
   async function show(preferred) {
     const run=++serial;
     busy=true;clearTimeout(timer);
@@ -667,7 +685,7 @@ window.FervorArtworkRepository=Object.freeze({
             }
           }
           imageRatio=image.naturalWidth/image.naturalHeight;
-          wall.replaceChildren(image);wall.dataset.artId=work.id;
+          displayPainting(image);wall.dataset.artId=work.id;
           credit.href=work.source;credit.title=[work.title,work.artist,work.license].filter(Boolean).join(' · ');
           credit.querySelector('b').textContent=work.title;
           credit.querySelector('span').textContent=[work.artist,work.date,work.collection].filter(Boolean).join(' · ');
@@ -695,7 +713,7 @@ window.FervorArtworkRepository=Object.freeze({
     else {schedule();queueAdapt();}
     discover();
   }
-  motion.addEventListener('change',e=>{paused=e.matches;save('paused',paused);sync();});
+  motion.addEventListener('change',e=>{if(e.matches)fade?.finish();paused=e.matches;save('paused',paused);sync();});
   window.addEventListener('scroll',queueAdapt,{passive:true});
   window.addEventListener('resize',queueAdapt);
   document.fonts.ready.then(queueAdapt);
