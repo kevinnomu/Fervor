@@ -24,6 +24,10 @@ def build():
     if b'</script>' in editor.lower():
         raise ValueError('Editor contains a closing script tag.')
     studio = update_studio(base[:start] + editor + base[end:])
+    # Keep the shared parts clipboard within the Studio's own origin.
+    clipboard_host = b'function partsClipboardHost(){\n let host=window;\n while(host!==host.parent){\n  try { if(!host.parent.document) break; } catch { break; }\n  host=host.parent;\n }\n return host;\n}\n'
+    studio = studio.replace(b'function copySelectedParts()', clipboard_host + b'function copySelectedParts()')
+    studio = studio.replace(b'window.top.fervorPartsClipboard', b'partsClipboardHost().fervorPartsClipboard')
     bridge = (ROOT / 'company-theme.js').read_bytes()
     before, closing, after = studio.rpartition(b'</body>')
     if not closing:
