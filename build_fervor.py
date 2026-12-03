@@ -48,6 +48,7 @@ def build():
                 content = content.replace('href="index.html', 'href="welcome.html')
             (path / filename).write_text(content, encoding='utf-8')
         (path / 'devlog.html').write_text(guide_page, encoding='utf-8')
+    (home_dir / 'devlog.html').write_bytes((home_dir / 'guide.html').read_bytes())
     (home_dir / 'fervor-share.png').write_bytes((ROOT / 'fervor-share.png').read_bytes())
     (app_dir / 'index.html').write_bytes(studio)
     welcome = landing.replace('https://app.usefervor.com', './index.html').replace(

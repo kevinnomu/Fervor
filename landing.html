@@ -236,12 +236,36 @@
     #wordmark-slot .mark {width:100%;height:100%}
     #wordmark-dock {width:148px;height:30px}
     @media(max-width:760px){#wordmark-dock {width:108px;height:21px}}
+    .theme-switch {border:1px dotted currentColor;border-radius:0;padding:7px 10px;cursor:pointer;background:transparent}
+    .station {position:relative;grid-template-columns:minmax(0,1fr);min-width:0}
+    #fv-radio {position:relative;justify-self:center;width:max-content;pointer-events:auto;font:500 11px/1.45 var(--mono)}
+    #fv-radio [hidden] {display:none!important}
+    .fv-radio-line,.fv-radio-actions,.fv-radio-station,.fv-radio-timer {display:flex;align-items:center;justify-content:center;gap:clamp(3px,.7vw,9px)}
+    .fv-radio-station {font-weight:700}
+    .fv-radio-line button {appearance:none;border:0;background:transparent;padding:3px 2px;min-height:26px;cursor:pointer;font:inherit;white-space:nowrap}
+    .fv-radio-line :is(a,button):is(:hover,:focus-visible,[aria-pressed="true"]) {text-decoration:underline;text-underline-offset:4px}
+    .fv-radio-timer {position:relative;min-width:31px;height:31px;border:1px dotted currentColor;border-radius:50%;cursor:pointer}
+    .fv-radio-timer select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+    .fv-radio-timer output:empty {display:none}
+    .fv-radio-meta {position:absolute;top:calc(100% + 30px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(335px,92vw);font:500 11px/1.5 var(--mono);text-align:left}
+    .fv-radio-meta:has(.fv-radio-status:not(:empty)),.fv-radio-meta:has(.fv-radio-guide:not([hidden])) {padding:9px 14px;border:1px dotted var(--line);background:var(--frost);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+    .fv-radio-list {padding-left:16px;max-height:12em;overflow:auto}
+    .fv-radio-meta a {text-decoration:underline}
+    @media(max-width:760px){
+      .masthead {grid-template-rows:34px 22px 32px}
+      .station {grid-template-rows:34px 22px;width:100%}
+      #fv-radio {justify-self:start;font-size:clamp(9px,2.55vw,11px)}
+      .theme-switch {font-size:9px;padding:6px 4px}
+      .fv-radio-line,.fv-radio-actions,.fv-radio-station {gap:3px}
+      .fv-radio-timer {min-width:22px;height:22px}
+      .fv-radio-meta {left:0;transform:none}
+    }
   </style>
 </head>
 <body class="fervor-home-open">
 <div id="wallpaper" aria-hidden="true"></div>
 <header class="masthead">
-  <label class="theme-switch">Theme <select id="theme" aria-label="Theme"><option value="auto">Auto</option><option value="dark">Dark</option><option value="light">Light</option><option value="art">Art</option></select></label>
+  <button type="button" id="theme" class="theme-switch" aria-label="Theme Auto. Change appearance">THEME · AUTO</button>
   <nav class="nav-start" aria-label="Explore">
     <details name="company-navigation"><summary>Studio</summary><div class="nav-panel">
       <a href="#workspaces">Studio overview</a><a href="stitch.html">Stitch</a><a href="mold.html">Mold</a>
@@ -250,7 +274,36 @@
       <a href="art.html">Art and collections</a><a href="radio.html">A radio in the studio</a>
     </div></details>
   </nav>
-  <div class="station"><a href="radio.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9h18v12H3zM4 8l14-6M13 13h5m-5 3h5"/><circle cx="8" cy="15" r="2"/></svg><span>BBC World Service</span></a><a id="wordmark-dock" href="#home" aria-label="FERVOR home"></a></div>
+  <div class="station"><div id="fv-radio" class="fv-radio" role="group" aria-label="BBC World Service radio">
+    <div class="fv-radio-line">
+     <a class="fv-radio-station" href="radio.html">BBC World Service</a>
+     <div class="fv-radio-actions">
+      <button type="button" data-radio-mode="bulletin" aria-pressed="false">Hourly News</button>
+      <button type="button" data-radio-mode="live" aria-pressed="false">Live</button>
+      <label class="fv-radio-timer" title="Sleep timer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg><output data-radio-left></output><select aria-label="Radio sleep timer" data-radio-sleep><option value="0">Sleep timer off</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option></select></label>
+      <button type="button" class="fv-radio-pause" aria-label="Pause BBC audio" title="Pause BBC audio" hidden>
+       <svg class="fv-radio-glyph" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5v14m6-14v14"/></svg>
+      </button>
+     </div>
+    </div>
+    <div class="fv-radio-meta">
+
+     <p class="fv-radio-status" role="status"></p>
+     <div class="fv-radio-guide" hidden>
+      <p class="fv-radio-now" aria-live="polite"></p>
+      <details class="fv-radio-schedule">
+       <summary>Schedule · next 5 hours</summary>
+       <div class="fv-radio-schedule-body">
+        <small>Local time</small>
+        <ol class="fv-radio-list" tabindex="0" aria-label="Upcoming BBC World Service programmes"></ol>
+        <p class="fv-radio-schedule-status"></p>
+        <a href="https://www.bbc.co.uk/sounds/schedules/bbc_world_service" target="_blank" rel="noopener noreferrer">Full schedule on BBC ↗</a>
+       </div>
+      </details>
+     </div>
+     <a class="fv-radio-fallback" href="https://www.bbc.com/audio/play/live/bbc_world_service" target="_blank" rel="noopener noreferrer" hidden>Open BBC ↗</a>
+    </div>
+   </div><a id="wordmark-dock" href="#home" aria-label="FERVOR home"></a></div>
   <nav class="nav-end" aria-label="Company and help">
     <details name="company-navigation"><summary>Company</summary><div class="nav-panel">
       <a href="#about">About Kevin</a><a href="#fabrication">Working with makers</a>
@@ -521,10 +574,18 @@
     for (const menu of menus) if (!menu.contains(event.target)) menu.open = false;
   });
   const themePicker = document.querySelector('#theme');
-  themePicker.value = document.documentElement.dataset.theme;
-  themePicker.addEventListener('change', () => {
-    document.documentElement.dataset.theme = themePicker.value;
-    try {localStorage.setItem('fervor_theme_mode_v1',themePicker.value);} catch {}
+  function applyTheme(value) {
+    document.documentElement.dataset.theme = value;
+    themePicker.textContent = 'THEME · ' + value.toUpperCase();
+    themePicker.setAttribute('aria-label', 'Theme ' + value + '. Change appearance');
+    themePicker.dataset.value = value;
+  }
+  const themes = ['auto','dark','light','art'];
+  applyTheme(document.documentElement.dataset.theme);
+  themePicker.addEventListener('click', () => {
+    const next = themes[(themes.indexOf(themePicker.dataset.value) + 1) % themes.length];
+    applyTheme(next);
+    try {localStorage.setItem('fervor_theme_mode_v1',next);} catch {}
   });
   const cue = document.querySelector('.scroll-cue');
   function syncCue() {
@@ -541,6 +602,383 @@
   window.addEventListener('resize',syncCue);
   new ResizeObserver(syncCue).observe(document.body);
   syncCue();
+</script>
+<script>/* One opt-in BBC player shared by the home page and workspaces. */
+(() => {
+'use strict';
+
+const liveStream = 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service';
+const liveHls = 'https://a.files.bbci.co.uk/media/live/manifesto/audio/simulcast/hls/nonuk/sbr_low/ak/bbc_world_service.m3u8';
+const bbcPages = {
+ live: 'https://www.bbc.com/audio/play/live/bbc_world_service',
+ bulletin: 'https://www.bbc.com/audio/brand/p002vsmz',
+};
+// The BBC News programme publishes this subscription URL in podcast directories.
+const bulletinFeed = 'https://podcast.voice.api.bbci.co.uk/rss/audio/p002vsmz?api_key=JqAy8fGqi8lpxLsr3WaGxyG31AZ5URMr';
+const syndicationFeed = "https://ws-syndication.api.bbci.co.uk/feeds/bbc-news?api-key=qxX8syharb4dGvPmc9OSvXbh1gy1EAHh&template=podcast";
+const fromLauncher = !window.FervorMVP?.enabled && (window.FervorProfiles ? !!window.FervorProfiles.identity.native || !!document.querySelector('meta[name="fervor-project-sharing"]') : ['http:', 'https:'].includes(location.protocol) && (['127.0.0.1', 'localhost'].includes(location.hostname) || !!document.querySelector('meta[name="fervor-project-sharing"]')));
+const root = document.getElementById('fv-radio');
+const views=[root];
+const switches=[];
+const radioIcon='<svg class="fv-radio-glyph" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9h16v10H4zM5 9l13-5M13 13h4m-4 3h4"/><circle cx="8" cy="14" r="2"/></svg>';
+const homeStation=root.querySelector('.fv-radio-station');
+homeStation.insertAdjacentHTML('afterbegin',radioIcon);
+let openPanel=null;
+function fitPanel(){
+ if(!openPanel)return;
+ const {panel}=openPanel;
+ panel.style.removeProperty('--fv-radio-shift');
+ const {left,right}=panel.getBoundingClientRect();
+ const edge=12,limit=document.documentElement.clientWidth-edge;
+ const shift=Math.max(edge-left,Math.min(0,limit-right));
+ if(shift)panel.style.setProperty('--fv-radio-shift',shift+'px');
+}
+function closePanel(focus=false){
+ if(!openPanel)return;
+ const {button,panel}=openPanel;
+ openPanel=null;panel.hidden=true;button.setAttribute('aria-expanded','false');
+ if(focus&&button.getClientRects().length)button.focus({preventScroll:true});
+}
+window.addEventListener('resize',fitPanel);
+document.addEventListener('pointerdown',event=>{if(openPanel&&!openPanel.wrap.contains(event.target))closePanel();},true);
+document.addEventListener('focusin',event=>{if(openPanel&&!openPanel.wrap.contains(event.target))closePanel();});
+// Give the popover first access to Escape before editor shortcuts run.
+window.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&openPanel){event.preventDefault();event.stopImmediatePropagation();closePanel(true);}
+},true);
+new MutationObserver(()=>{if(openPanel&&!openPanel.button.getClientRects().length)closePanel();})
+ .observe(document.body,{attributes:true,attributeFilter:['class'],subtree:false});
+const modeButtons=views.flatMap(view=>[...view.querySelectorAll('[data-radio-mode]')]);
+const statuses=views.map(view=>view.querySelector('.fv-radio-status'));
+const fallbacks=views.map(view=>view.querySelector('.fv-radio-fallback'));
+const pauseButtons=views.map(view=>view.querySelector('.fv-radio-pause'));
+const guides=views.map(view=>({
+ panel:view.querySelector('.fv-radio-guide'),
+ now:view.querySelector('.fv-radio-now'),
+ details:view.querySelector('.fv-radio-schedule'),
+ list:view.querySelector('.fv-radio-list'),
+ status:view.querySelector('.fv-radio-schedule-status'),
+}));
+const programmeTime=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+
+function showProgrammeGuide(show){
+ for(const guide of guides){
+  guide.panel.hidden=!show;
+  if(!show)guide.details.open=false;
+ }
+}
+function renderProgrammeGuide(nowText,programmes=[],message=''){
+ const signature=JSON.stringify(programmes);
+ for(const {now,list,status} of guides){
+  if(now.textContent!==nowText)now.textContent=nowText;
+  status.textContent=message;
+  if(list.dataset.programmes===signature)continue;
+  list.dataset.programmes=signature;
+  list.replaceChildren(...programmes.map(programme=>{
+   const row=document.createElement('li'),time=document.createElement('time'),title=document.createElement('span');
+   time.dateTime=programme.start;
+   time.textContent=programmeTime.format(new Date(programme.start));
+   title.textContent=programme.title;
+   row.append(time,title);
+   return row;
+  }));
+  list.hidden=!programmes.length;
+ }
+}
+async function refreshProgrammeGuide(session){
+ let refreshAfter=60_000;
+ try{
+  const response=await fetch('/api/radio/schedule',{signal:session.abort.signal,cache:'no-store'});
+  if(!response.ok)throw new Error('BBC schedule unavailable');
+  const {programmes,partial}=await response.json();
+  if(active!==session)return;
+  const now=Date.now(),horizon=now+5*60*60*1000;
+  const current=programmes.findLast(programme=>Date.parse(programme.start)<=now&&now<Date.parse(programme.end));
+  const next=programmes.filter(programme=>now<Date.parse(programme.start)&&Date.parse(programme.start)<horizon);
+  const boundary=Date.parse(current?.end??next[0]?.start);
+  if(Number.isFinite(boundary))refreshAfter=Math.min(refreshAfter,Math.max(2000,boundary-now+500));
+  session.programmeTitle=current?.title||'';
+  updateNowPlaying();
+  renderProgrammeGuide(current?'On BBC now · '+current.title:'Current programme unavailable',
+   next,partial?'Some listings are unavailable.':next.length?'':'No upcoming listings.');
+ }catch(_){
+  if(active!==session)return;
+  session.programmeTitle='';updateNowPlaying();
+  renderProgrammeGuide('Current programme unavailable',[],'Schedule temporarily unavailable.');
+ }
+ if(active===session)session.guideTimer=setTimeout(()=>refreshProgrammeGuide(session),refreshAfter);
+}
+function startProgrammeGuide(session){
+ showProgrammeGuide(true);
+ if(!fromLauncher){
+  renderProgrammeGuide('BBC World Service',[],'Open the BBC schedule for programme times.');
+  return;
+ }
+ renderProgrammeGuide('Checking the current programme…',[],'Loading schedule…');
+ void refreshProgrammeGuide(session);
+}
+function publishStatus(message){for(const status of statuses)status.textContent=message;}
+let active = null;
+let narrating = false;
+const sleepers=views.map(v=>({input:v.querySelector('[data-radio-sleep]'),left:v.querySelector('[data-radio-left]')})).filter(v=>v.input);
+let until=0,sleepMinutes=0,sleepTick=0;
+function refreshSleep(){
+ clearTimeout(sleepTick);
+ const ms=until-Date.now();
+ if(until&&ms<=0){until=0;sleepMinutes=0;stop();publishStatus('Sleep timer ended');return;}
+ for(const {input,left} of sleepers){input.value=String(sleepMinutes);left.textContent=until?Math.ceil(ms/60000)+'m':'';input.title=until?'Sleep timer · '+Math.ceil(ms/60000)+' min left':'Set sleep timer';}
+ if(until)sleepTick=setTimeout(refreshSleep,Math.max(1,Math.min(ms,ms%60000||60000)));
+}
+function setSleep(minutes){sleepMinutes=minutes;until=minutes?Date.now()+minutes*60000:0;refreshSleep();}
+for(const {input} of sleepers)input.addEventListener('change',()=>setSleep(Number(input.value)));
+document.addEventListener('visibilitychange',refreshSleep);
+window.addEventListener('pageshow',refreshSleep);
+
+// Supply station artwork rather than the app icon to system playback controls.
+let stationArtwork;
+function bbcArtwork(){
+ if(stationArtwork)return stationArtwork;
+ try{
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#000';ctx.fillRect(0,0,512,512);
+  ctx.font='bold 112px Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let i=0;i<3;i++){
+   const x=30+i*154;ctx.fillStyle='#fff';ctx.fillRect(x,189,144,134);
+   ctx.fillStyle='#000';ctx.fillText('BBC'[i],x+72,261);
+  }
+  stationArtwork=canvas.toDataURL('image/png');
+ }catch(_){return null;}
+ return stationArtwork;
+}
+function updateNowPlaying(){
+ const media=typeof navigator!=='undefined'&&navigator.mediaSession;
+ if(!media)return;
+ try{
+  if(!active||active.failed){media.metadata=null;media.playbackState='none';return;}
+  const logo=bbcArtwork();
+  const Metadata=window.MediaMetadata||(typeof MediaMetadata!=='undefined'&&MediaMetadata);
+  if(Metadata)media.metadata=new Metadata({
+   title:active.mode==='live'?(active.programmeTitle||'Live radio'):'Hourly News',
+   artist:'BBC World Service',album:active.mode==='live'?'Live broadcast':'BBC News · '+(active.bulletinDate||'Latest bulletin'),
+   artwork:logo?[{src:logo,sizes:'512x512',type:'image/png'}]:[]
+  });
+  media.playbackState=active.paused||narrating?'paused':'playing';
+ }catch(_){} // Radio still works in webviews without Media Session support.
+}
+function setPaused(paused){
+ if(!active||active.failed||active.paused===paused)return;
+ togglePause();
+}
+if(typeof navigator!=='undefined'&&navigator.mediaSession){
+ for(const [action,handler] of Object.entries({play:()=>setPaused(false),pause:()=>setPaused(true),stop})){
+  try{navigator.mediaSession.setActionHandler(action,handler);}catch(_){}
+ }
+}
+
+function updateControls() {
+ updateNowPlaying();
+ for (const button of modeButtons) {
+  button.setAttribute('aria-pressed', String(button.dataset.radioMode === active?.mode));
+ }
+ for (const button of pauseButtons) {
+  button.hidden=!active||active.failed===true;
+  const label=active?.paused?'Resume BBC audio':'Pause BBC audio';
+  button.title=label;button.setAttribute('aria-label',label);
+  button.querySelector('path').setAttribute('d',active?.paused?'m9 5 10 7-10 7z':'M9 5v14m6-14v14');
+ }
+ for (const button of switches) {
+  button.dataset.active=active?.mode||'';
+  button.setAttribute('aria-label',active?'BBC radio · '+(active.mode==='live'?'Live':'Hourly News')+(active.paused?' · paused':''):'BBC radio');
+ }
+}
+
+function clearMedia(session) {
+ const {audio} = session;
+ session.attempt++;
+ clearTimeout(session.timer);
+ audio.pause();
+ audio.removeAttribute('src');
+ audio.load();
+}
+
+function stop(keepSleep=false) {
+ if(keepSleep!==true)setSleep(0);
+ if (active) {
+  const session = active;
+  active = null;
+  session.abort.abort();
+  clearTimeout(session.guideTimer);
+  clearMedia(session);
+ }
+ showProgrammeGuide(false);
+ publishStatus('');
+ for(const link of fallbacks)link.hidden=true;
+ updateControls();
+}
+
+function fail(session, message) {
+ if (active !== session) return;
+ if(session.mode==='live'){session.failed=true;clearMedia(session);updateControls();}
+ else stop();
+ publishStatus(message);
+ for(const link of fallbacks){link.href=bbcPages[session.mode];link.hidden=false;}
+}
+
+function play(session) {
+ if (active !== session || narrating || session.paused || !session.sources.length) return;
+ const {audio} = session;
+ // Bulletin media can resume at its current position. Live always reconnects at the broadcast edge.
+ const source = session.sources[session.sourceIndex];
+ if (audio.getAttribute('src') !== source) audio.src = source;
+ const attempt = ++session.attempt;
+ const onFailure = () => {
+  if (active !== session || narrating || session.paused || attempt !== session.attempt) return;
+  clearMedia(session);
+  session.sourceIndex++;
+  if (session.sourceIndex < session.sources.length) play(session);
+  else fail(session, session.mode === 'live' ? 'Live stream unavailable.' : 'Bulletin could not play.');
+ };
+ session.onFailure = onFailure;
+ publishStatus(session.mode === 'live' ? 'Connecting to live radio…' : 'Loading bulletin…');
+ clearTimeout(session.timer);
+ session.timer = setTimeout(onFailure, session.mode==='bulletin'?22000:10000);
+ audio.play().catch(error=>{
+  if(active!==session || attempt!==session.attempt)return;
+  if(error?.name==='NotAllowedError'){
+   clearTimeout(session.timer);session.paused=true;updateControls();
+   publishStatus('Press Resume to play BBC audio.');
+  }else onFailure();
+ });
+}
+
+async function fetchBulletin(signal) {
+ if (fromLauncher) {
+  const result = await fetch('/api/radio/bulletin', {signal, cache:'no-store'});
+  if (!result.ok) throw new Error('Bulletin feed unavailable');
+  return await result.json();
+ }
+ return Promise.any([syndicationFeed,bulletinFeed].map(async feedURL=>{
+  const result=await fetch(feedURL,{signal,cache:'no-store'});
+  if(!result.ok)throw Error('Feed unavailable');
+  const feed=new DOMParser().parseFromString(await result.text(),'text/xml');
+  const items=[...feed.querySelectorAll('channel > item')].flatMap(item=>{
+   const published=item.querySelector('pubDate')?.textContent;
+   if(!Number.isFinite(Date.parse(published)))return [];
+   try{return [{url:bulletinSource(item.querySelector('enclosure[type^="audio/"]')?.getAttribute('url')),published}];}
+   catch{return [];}
+  }).sort((a,b)=>Date.parse(b.published)-Date.parse(a.published));
+  if(!items.length)throw Error('No playable bulletin');
+  return items[0];
+ }));
+}
+
+function bulletinSource(url) {
+ const source = new URL(url);
+ const bbcHost = /(?:^|\.)(bbc\.co\.uk|bbc\.com|bbci\.co\.uk|bbcmedia\.co\.uk)$/i;
+ if (source.protocol !== 'https:' || !bbcHost.test(source.hostname) || source.username || source.password) {
+  throw new Error('Invalid bulletin source');
+ }
+ return source.href;
+}
+
+async function select(mode) {
+ const sameMode = active?.mode === mode&&!active.failed;
+ stop(!sameMode);
+ if (sameMode) return;
+ const session = {
+  mode, audio: new Audio(), sources: [], sourceIndex: 0, attempt: 0, paused:false, abort: new AbortController(),
+ };
+ active = session;
+ session.audio.addEventListener('playing', () => {
+  if (active !== session || narrating || session.paused) return;
+  clearTimeout(session.timer);
+  session.hasPlayed=true;
+  updateNowPlaying();
+  publishStatus(session.mode === 'live' ? 'On air' : session.bulletinDate);
+ });
+ session.audio.addEventListener('error', () => {
+  if (session.audio.error) session.onFailure?.();
+ });
+ session.audio.addEventListener('ended', () => {
+  if (active === session) stop();
+ });
+ updateControls();
+ if (mode === 'live') {
+  startProgrammeGuide(session);
+  session.sources = [liveStream];
+  if (session.audio.canPlayType('application/vnd.apple.mpegurl')) session.sources.push(liveHls);
+ } else {
+  if(fromLauncher && !document.querySelector('meta[name="fervor-project-sharing"]')){
+   session.bulletinDate='BBC News bulletin';
+   session.sources=['/api/radio/bulletin/play','/api/radio/bulletin/play?source=voice'];
+   play(session);
+   try{
+    const info=await fetchBulletin(session.abort.signal);
+    if(active===session && Number.isFinite(Date.parse(info.published))){
+     session.bulletinDate=new Date(info.published).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+     if(session.hasPlayed&&!session.paused&&!narrating)publishStatus(session.bulletinDate);
+     updateNowPlaying();
+    }
+   }catch{/* Media loading can succeed independently of episode information. */}
+   return;
+  }
+  publishStatus('Finding latest bulletin…');
+  if(!fromLauncher)for(const link of fallbacks){link.href=bbcPages.bulletin;link.hidden=false;}
+  const unavailable = fromLauncher ? 'Latest bulletin unavailable.' : 'The BBC bulletin feed is unavailable in this browser. Open BBC to listen.';
+  session.timer = setTimeout(() => fail(session, unavailable), 16000);
+  try {
+   const bulletin = await fetchBulletin(session.abort.signal);
+   if (active !== session) return;
+   session.sources = [bulletinSource(bulletin?.url)];
+   const date = new Date(bulletin.published);
+   session.bulletinDate = Number.isFinite(date.getTime())
+    ? date.toLocaleString(undefined, {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+    : 'BBC News bulletin';
+   clearTimeout(session.timer);
+  } catch (_) {
+   fail(session, unavailable);
+   return;
+  }
+ }
+ if(session.paused)publishStatus('Paused');
+ else if(narrating)publishStatus('Paused for artwork narration');
+ else play(session);
+}
+
+function pauseMedia(session){
+ if(session.mode==='live')clearMedia(session);
+ else{
+  session.attempt++;
+  if(session.sources.length)clearTimeout(session.timer);
+  session.audio.pause();
+ }
+}
+
+function togglePause(){
+ if(!active)return;
+ active.paused=!active.paused;
+ if(active.paused){pauseMedia(active);publishStatus('Paused');}
+ else if(narrating)publishStatus('Paused for artwork narration');
+ else if(active.sources.length)play(active);
+ else publishStatus('Finding latest bulletin…');
+ updateControls();
+}
+
+function setNarrating(on) {
+ if(narrating===on)return;
+ narrating=on;
+ updateNowPlaying();
+ if(!active||active.paused||active.failed)return;
+ if(on){pauseMedia(active);publishStatus('Paused for artwork narration');}
+ else if(active.sources.length)play(active);
+ else publishStatus('Finding latest bulletin…');
+}
+
+for (const button of modeButtons) button.addEventListener('click', () => select(button.dataset.radioMode));
+for (const button of pauseButtons) button.addEventListener('click',togglePause);
+window.FervorRadio = {setNarrating};
+})();
 </script>
 </body>
 </html>
