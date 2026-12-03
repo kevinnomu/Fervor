@@ -24,6 +24,11 @@ def build():
     if b'</script>' in editor.lower():
         raise ValueError('Editor contains a closing script tag.')
     studio = update_studio(base[:start] + editor + base[end:])
+    bridge = (ROOT / 'company-theme.js').read_bytes()
+    before, closing, after = studio.rpartition(b'</body>')
+    if not closing:
+        raise ValueError('Missing Studio document body.')
+    studio = before + b'<script>' + bridge + b'</script>' + closing + after
     landing = (ROOT / 'landing.html').read_text(encoding='utf-8')
     guide = devlog_html().replace('<h2>Studio devlog and guide</h2>',
                                   '<h1>FERVOR Studio devlog and guide</h1>')
@@ -32,6 +37,11 @@ def build():
     home_dir = ROOT / 'dist/landing'
     for path in (app_dir, home_dir):
         path.mkdir(parents=True, exist_ok=True)
+        for filename in ('art.html', 'radio.html', 'stitch.html', 'mold.html'):
+            content = (ROOT / filename).read_text(encoding='utf-8')
+            if path == app_dir:
+                content = content.replace('href="index.html', 'href="welcome.html')
+            (path / filename).write_text(content, encoding='utf-8')
         (path / 'devlog.html').write_text(guide_page, encoding='utf-8')
     (app_dir / 'index.html').write_bytes(studio)
     welcome = landing.replace('https://app.usefervor.com', './index.html').replace(
