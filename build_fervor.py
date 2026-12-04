@@ -64,7 +64,9 @@ def build():
     # Render the real Studio gate with the same hero artwork and responsive wordmark.
     styles = re.search(r'<style>.*?</style>', landing, re.S).group()
     signature = re.search(r'<div class="signature">.*?</h1>\s*<p class="summary">.*?</p></div>', landing, re.S).group()
+    handoff = (ROOT / 'studio-hero.html').read_text(encoding='utf-8')
     gate_page = entrance.read_text(encoding='utf-8').replace('<!-- HOMEPAGE_STYLES -->', styles)
+    gate_page = gate_page.replace('</head>', handoff + '</head>', 1)
     (app_dir / 'index.html').write_text(gate_page.replace('<!-- HOMEPAGE_SIGNATURE -->', signature), encoding='utf-8')
     # Old sign-in bookmarks use the same entrance as the company site.
     redirect = '<meta charset="utf-8"><title>FERVOR</title><script>location.replace("./" + location.search + location.hash)</script><a href="./">Open FERVOR</a>'
@@ -99,7 +101,17 @@ def build():
     studio = studio.replace(b"localStorage.setItem(KEY,'art');localStorage.setItem(MIGRATION,'1');",
                             b"if (!localStorage.getItem(KEY)) localStorage.setItem(KEY,'art');localStorage.setItem(MIGRATION,'1');")
     studio = studio.replace(b'Opening your workspace', b'Opening Studio')
-    studio = studio.replace(b'</head>', studio_styles + b'</head>', 1)
+    # The entrance and Studio use the same framed wordmark as the company hero.
+    marks = re.findall(r'--native-logo:(url\(data:image/png;base64,[^)]+\))', styles)
+    logo_vars = '<style>:root{' + ''.join('--handoff-' + theme + ':' + image + ';'
+                 for theme, image in zip(('light', 'dark', 'art'), marks[:3])) + '}</style>'
+    vector = re.search(r'<svg class="mobile-wordmark".*?</svg>', signature, re.S).group()
+    vector = vector.replace('class="mobile-wordmark"', 'class="handoff-vector"').encode()
+    for marker in (b'<h1 id="fv-startup-title">', b'<div class="fv-home-wordmark" role="img" aria-label="FERVOR">'):
+        studio = studio.replace(marker, marker + vector, 1)
+    studio = studio.replace(b'function alignOpening(curtain) {',
+                            b'function alignOpening(curtain) { window.alignStudioHero?.();', 1)
+    studio = studio.replace(b'</head>', studio_styles + (logo_vars + handoff).encode() + b'</head>', 1)
     (app_dir / 'studio.html').write_bytes(studio.replace(b'<head>', b'<head>' + guard, 1))
     welcome = landing.replace('https://app.usefervor.com', './index.html').replace(
         f'href="/{RELEASE}" download', 'href="./index.html" download="FERVOR_Studio.html"')
