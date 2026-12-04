@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="auto">
+<html lang="en" data-theme="art">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,15 +12,6 @@
   <meta property="og:image" content="https://usefervor-landing.onrender.com/fervor-share.png">
   <meta property="og:image:alt" content="FERVOR by NOMU — creative software">
   <meta name="twitter:card" content="summary_large_image">
-  <script>
-    try {
-      const theme = localStorage.getItem('fervor_theme_mode_v1');
-      if (['auto','art','art-light','light','dark'].includes(theme)) {
-        document.documentElement.dataset.theme = theme === 'art-light' ? 'art' : theme;
-        document.documentElement.toggleAttribute('data-art-light', theme === 'art-light');
-      }
-    } catch {}
-  </script>
   <style>
     :root {--paper:#fff;--ink:#141414;--muted:#555;--line:#b4b4b4;--grid:rgba(20,20,20,.11);--step:25px;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono","Courier New",monospace;--display:var(--mono);--gutter:clamp(25px,5vw,75px);--columns-gap:25px;color-scheme:light}
     :root[data-theme="art"] {--paper:#211b17;--ink:#fff3e9;--muted:#d8c9bc;--line:#827467;--grid:rgba(255,241,212,.07);color-scheme:dark}
@@ -629,7 +620,10 @@
     .entering-studio .company-intro .launch::after {content:"→";position:absolute;right:7px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:36px;height:36px;border:1px dotted currentColor;border-radius:50%}
     @media(max-width:760px){.entering-studio .company-intro .launch{--gate-width:285px}}
     @media(prefers-reduced-motion:reduce){body.entering-studio *{animation-duration:.001ms!important;transition-duration:.001ms!important}}
-</style>
+    #workspaces .workspace-overview h3 {display:flex;align-items:center;gap:8px}
+    .workspace-symbol {display:block;flex:none;width:1.2em;height:1.2em}
+    @media(max-width:700px){#workspaces .workspace-overview .workspaces article{grid-template-columns:minmax(92px,24%) minmax(0,1fr)}}
+  </style>
 <style id="mold-and-chat-guide">
     #mold-demo .studio-controls {margin:0 auto 18px;width:100%}
     .studio-controls summary,.chat-choices button,.chat-replay {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 15px;font:600 14px/1.3 var(--mono);color:inherit;cursor:pointer}
@@ -806,9 +800,9 @@
 <div class="wrap workspace-overview">
     <div class="split"><h2>Keep the decisions behind the design.</h2><p class="lead">A first sample usually raises a question. Would this mark read better a little larger? Would the cup feel better with a wider base? Reopen your project, change that detail, and export the next version.</p></div>
     <div class="workspaces">
-      <article><h3>Bay</h3><p>Bring in your sketch or logo. Keep the editable project in Bay so you can pick it up again after a test stitch or a workshop visit.</p></article>
-      <article><h3><a href="#gallop-demo">Stitch <span aria-hidden="true">↗</span></a></h3><p>Size the artwork to your hoop, choose thread colors, and watch the sewing order. Export a JEF file for a test run on your Janome.</p></article>
-      <article><h3><a href="#mold-demo">Mold <span aria-hidden="true">↗</span></a></h3><p>Shape a cup, bowl, or vase in millimetres. Export an STL to check in your slicer or send the model and its dimensions to a fabricator.</p></article>
+      <article><h3><svg class="workspace-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8" cy="10" r="1.5"/><path d="m4 18 5-5 3 3 4-6 4 6"/></svg>Bay</h3><p>Bring in your sketch or logo. Keep the editable project in Bay so you can pick it up again after a test stitch or a workshop visit.</p></article>
+      <article><h3><a href="#gallop-demo"><svg class="workspace-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 15.6 4.6c1.5-2 3.1-2.6 4.2-1.5s.5 2.7-1.4 4.2L4 20Zm13-14 1-1M4 20c2.1 1.5 4 .7 6-.9s4.1-3 6.1-.7"/></svg>Stitch <span aria-hidden="true">↗</span></a></h3><p>Size the artwork to your hoop, choose thread colors, and watch the sewing order. Export a JEF file for a test run on your Janome.</p></article>
+      <article><h3><a href="#mold-demo"><svg class="workspace-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="4" ry="1.5"/><path d="M8 5c1.4 4.6-.4 5.7-2.4 8.7C3.5 17 5.8 21 12 21s8.5-4 6.4-7.3C16.4 10.7 14.6 9.6 16 5"/></svg>Mold <span aria-hidden="true">↗</span></a></h3><p>Shape a cup, bowl, or vase in millimetres. Export an STL to check in your slicer or send the model and its dimensions to a fabricator.</p></article>
     </div>
     </div>
     <section id="gallop-demo" class="wrap tool-preview" aria-labelledby="gallop-title">
@@ -1104,12 +1098,7 @@
     themePicker.dataset.value = value;
   }
   const themes = ['auto','dark','light','art','art-light'];
-  let initial = document.documentElement.dataset.theme;
-  try {
-    const saved = localStorage.getItem('fervor_theme_mode_v1');
-    if (themes.includes(saved)) initial = saved;
-  } catch {}
-  applyTheme(initial);
+  applyTheme('art');
   let requestedTheme = themePicker.dataset.value;
   themePicker.addEventListener('click', () => {
     const next = themes[(themes.indexOf(requestedTheme) + 1) % themes.length];
@@ -1119,7 +1108,6 @@
     } else {
       applyTheme(next);
     }
-    try {localStorage.setItem('fervor_theme_mode_v1',next);} catch {}
   });
   const demoLink = document.querySelector('.company-hero a.scroll-cue');
   demoLink?.addEventListener('click', event => {
