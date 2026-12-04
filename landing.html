@@ -503,6 +503,18 @@
       }
       :root[data-theme="art"] .byline img {transition:filter 1.1s ease-in-out}
     }
+    .section :is(h1,h2,h3) {text-wrap:balance}
+    @media(max-width:680px){
+      .section .lead,.section .body-copy,.section article p {
+        text-align:start;text-wrap:pretty;letter-spacing:normal;margin-inline:auto;
+        max-width:42ch;font-size:clamp(15px,3.7vw,17px);line-height:1.55;
+      }
+      .section .lead {font-size:clamp(17px,4.2vw,20px);line-height:1.45}
+      .section .workspaces {gap:22px;margin-top:30px}
+      .workspaces article h3 {margin:0 0 6px}
+      .workspaces article p {margin:0}
+      .workspaces article a {margin-top:9px}
+    }
   </style>
 </head>
 <body class="fervor-home-open">
@@ -578,11 +590,11 @@
       </div>
   </section>
   <section class="section" id="workspaces"><div class="wrap">
-    <div class="split"><h2>From drawing to object.</h2><p class="lead">FERVOR takes a design from its first outline to a file you can hand to a maker. Bring artwork into Bay, preview the needle path in Stitch, or shape a vessel in Mold and prepare its fabrication brief.</p></div>
+    <div class="split"><h2>From drawing to object.</h2><p class="lead">Start with a drawing. Turn it into a stitch file for your embroidery machine or a vessel design and fabrication brief for your maker.</p></div>
     <div class="workspaces">
-      <article><h3>Bay</h3><p>Bring in a photo, prepare vector artwork, or reopen a project. Save an editable .fer file to pick up the work on another device.</p></article>
-      <article><h3>Stitch</h3><p>Choose thread colors, size the design to your hoop, and follow the needle path before exporting a Janome JEF for a stitched sample.</p><a href="stitch.html">Explore Stitch →</a></article>
-      <article><h3>Mold</h3><p>Pull a point to widen a rim. Turn the vessel with Orbit to see its silhouette, then use the floating toolbar to try a handle or sculpt the surface.</p><a href="mold.html">Explore Mold →</a></article>
+      <article><h3>Bay</h3><p>Import a photo or prepare vector artwork. Save your project as a .fer file to keep working on another device.</p></article>
+      <article><h3>Stitch</h3><p>Choose your thread colors and fit the design to your hoop. Preview the needle path, then export a Janome JEF file.</p><a href="stitch.html">Explore Stitch →</a></article>
+      <article><h3>Mold</h3><p>Pull the rim wider, add a handle, or sculpt the surface. Rotate the vessel to check its silhouette.</p><a href="mold.html">Explore Mold →</a></article>
     </div>
     <section id="mold-demo" class="tool-preview" aria-label="Interactive Mold demo">
   <p class="demo-kicker">Interactive Mold demo</p>
