@@ -90,6 +90,8 @@
     .section .split :is(.lead,.body-copy),.section.split :is(.lead,.body-copy) {margin-inline:auto}
     .split .body-copy {text-align:start}
     .split .actions {justify-content:center}
+    .section .pill[download] {background:transparent;color:inherit;border-color:currentColor}
+    .section .pill[download]:is(:hover,:focus-visible) {text-decoration:underline}
     .section .wrap > h2 {margin-inline:auto;text-align:center}
     .split .lead,.section .wrap > h2 {text-wrap:balance}
     .guide > .wrap {max-width:820px}
@@ -1523,7 +1525,7 @@ window.FervorGarmentShapes = (() => {
   }).observe(canvas);
 })();</script>
   <section class="section" id="about"><div class="wrap split"><h2>About Kevin Nomu</h2><div><p class="lead">I’m Kevin Nomu. I built FERVOR because I wanted to take a drawing from my sketchbook to my embroidery machine and still have a say in how the line was sewn.</p><p class="body-copy">Stitch began with the movement of a needle. Mold came from a question that followed it. If a line could tell a needle where to go, could a line also describe the curve of a cup?</p><p class="body-copy">I use these tools to develop my own limited editions. I want another artist to be able to sew a sample at home, sit down with a maker about a more ambitious piece, and keep shaping the work in both places.</p><div class="actions"><a href="https://kevinnomu.com">My portfolio ↗</a><a href="devlog.html">Studio devlog →</a></div></div></div></section>
-  <section class="section"><div class="wrap split"><h2>Start with one piece.</h2><div><p class="lead">Bring a drawing to Studio or start with a vessel shape. For a workshop without reliable internet, download the offline edition and keep designing and exporting on your computer.</p><div class="actions"><a class="pill primary" data-studio-entry href="https://app.usefervor.com">Open FERVOR app ↗</a><a class="pill" href="FERVOR_Studio_Offline.zip" download>Download offline Studio ↓</a></div></div></div></section>
+  <section class="section" id="start"><div class="wrap split"><h2>Start with one piece.</h2><div><p class="lead">Bring a drawing to Studio or start with a vessel shape. For a workshop without reliable internet, download the offline edition and keep designing and exporting on your computer.</p><div class="actions"><a class="pill primary" data-studio-entry href="https://app.usefervor.com">Open FERVOR app ↗</a><a class="pill" href="FERVOR_Studio_Offline.zip" download>Download offline Studio ↓</a></div></div></div></section>
 </main>
 <footer class="grid"><div class="wrap"><b>FERVOR™ by NOMU</b><a href="art.html">Art sources</a><a href="radio.html">BBC World Service</a><a href="#about">About</a><a href="devlog.html">Devlog</a><a href="mailto:kevin.nomu@gmail.com">Contact ↗</a><a href="https://github.com/login?return_to=%2Fkevinnomu%2FFervor-Owner">Owner sign-in ↗</a></div></footer>
 <script>
