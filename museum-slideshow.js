@@ -186,7 +186,7 @@ const SEEDS=[
   imageWidth:3400,imageHeight:1910,aspect:3400/1910,dimensions:'Unframed: 76.8 × 135.7 cm',license:'CC0',wallpaperSafe:true},
  artwork(27992,'A Sunday on La Grande Jatte — 1884','Georges Seurat','1884–1886','Art Institute of Chicago','2d484387-2509-5e8e-2c43-22f9981972eb','https://www.artic.edu/artworks/27992/a-sunday-on-la-grande-jatte-1884','Seurat arranged individual touches of color into a measured riverside composition.','European painting'),
  artwork(28560,'The Bedroom','Vincent van Gogh','1889','Art Institute of Chicago','6644829f-f292-c5c4-a73c-0356a6fdbf0d','https://www.artic.edu/artworks/28560/the-bedroom','The artist represents the bedroom in his Yellow House at Arles through forceful contours and expressive color.','European painting'),
- artwork(111442,'The Child’s Bath','Mary Cassatt','1893','Art Institute of Chicago','c418c213-c246-1883-cd09-ca8496c69c9a','https://www.artic.edu/artworks/111442/the-childs-bath','Cassatt depicts the intimate act of bathing a child from an elevated viewpoint.','North American painting'),
+ artwork(111442,'The Child’s Bath','Mary Cassatt','1893','Art Institute of Chicago','3b885ae0-4d46-5fe4-d70a-00474827f02c','https://www.artic.edu/artworks/111442/the-childs-bath','Cassatt depicts the intimate act of bathing a child from an elevated viewpoint.','North American painting'),
  {id:'met:436535',title:'Wheat Field with Cypresses',artist:'Vincent van Gogh',date:'1889',collection:'The Metropolitan Museum of Art',
   src:'https://images.metmuseum.org/CRDImages/ep/web-large/DT1567.jpg',full:'https://images.metmuseum.org/CRDImages/ep/original/DT1567.jpg',
   fallback:'https://images.metmuseum.org/CRDImages/ep/web-large/DT1567.jpg',source:'https://www.metmuseum.org/art/collection/search/436535',
