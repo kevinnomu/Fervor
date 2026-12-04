@@ -58,7 +58,11 @@ def build():
     (home_dir / 'devlog.html').write_bytes((home_dir / 'guide.html').read_bytes())
     (home_dir / 'fervor-share.png').write_bytes((ROOT / 'fervor-share.png').read_bytes())
     entrance = ROOT / 'studio-entrance.html'
-    copyfile(entrance, app_dir / 'index.html')
+    # Render the real Studio gate with the same hero artwork and responsive wordmark.
+    styles = re.search(r'<style>.*?</style>', landing, re.S).group()
+    signature = re.search(r'<div class="signature">.*?</h1>\s*<p class="summary">.*?</p></div>', landing, re.S).group()
+    gate_page = entrance.read_text(encoding='utf-8').replace('<!-- HOMEPAGE_STYLES -->', styles)
+    (app_dir / 'index.html').write_text(gate_page.replace('<!-- HOMEPAGE_SIGNATURE -->', signature), encoding='utf-8')
     # Old sign-in bookmarks use the same entrance as the company site.
     redirect = '<meta charset="utf-8"><title>FERVOR</title><script>location.replace("./" + location.search + location.hash)</script><a href="./">Open FERVOR</a>'
     for alias in ('signin.html', 'account-studio.html'):
