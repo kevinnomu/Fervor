@@ -27,6 +27,8 @@
   .studio-entry #accounts {display:grid;gap:12px;justify-items:center;padding:16px 20px;border-radius:20px;background:color-mix(in srgb,var(--paper) 83%,transparent);border:1px dotted var(--line);backdrop-filter:blur(16px)}
   .studio-entry #accounts h2 {font:700 18px/1.4 var(--mono);margin:0}
   .studio-entry .links {display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+  #request-form {display:grid;gap:8px;width:min(340px,100%);padding:14px;border-radius:14px;background:var(--paper);color:var(--ink)}
+  #request-form textarea {box-sizing:border-box;width:100%;padding:8px;color:inherit;background:var(--paper);font:inherit}
   .studio-entry .link,.studio-entry .action {min-height:44px;padding:4px 8px;border:0;background:transparent;text-decoration:underline;cursor:pointer;font-size:14px}
   .studio-entry #notice {margin:8px auto 0;max-width:42ch;padding:6px 12px;color:var(--ink);background:var(--paper);border-radius:10px;font:500 14px/1.5 var(--mono)}
   :root[data-theme="art"] .studio-entry .password-pill {background:rgba(35,27,24,.76);color:#fff7ee}
@@ -89,6 +91,10 @@
 <div class="entry-progress" role="status"><i aria-hidden="true"></i><span>Opening Studio…</span></div>
 <div class="actions">
 <form id="gate"><div class="password-pill"><input id="pin" data-entrance-password type="password" inputmode="numeric" aria-label="Studio password" placeholder="Studio password" autocomplete="current-password" required><button class="submit" aria-label="Continue" title="Continue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></form>
+<button id="returning" class="link return-link" type="button">Already have an account? Sign in</button>
+<form id="request-form" hidden><label for="request-note">What would you like to make? (optional)</label>
+<textarea id="request-note" maxlength="500" rows="3"></textarea><button class="action" type="submit">Send request</button></form>
+<button id="access-option" class="link return-link" type="button" hidden></button>
 <section id="accounts" hidden aria-labelledby="heading"><h2 id="heading">Sign in to FERVOR</h2>
 <div id="google"></div><button id="oauth" class="action" hidden>Sign in with Google</button>
 <button id="retry" class="action" hidden>Try Google again</button>
@@ -102,6 +108,35 @@
   const el = id => document.getElementById(id);
   const gate = el('gate'), choices = el('accounts'), notice = el('notice');
   const sessionStore = window.sessionStorage, key = '__fervor_profile__:hosted-session';
+  const knownKey = '__fervor_profile__:known-account';
+  const entry = new URLSearchParams(location.search).get('entry');
+  let pendingAccount;
+  const requestForm=el('request-form'), accessOption=el('access-option');
+  let requested=false;
+  function showAdmission(writeNote) {
+    gate.hidden=writeNote; el('returning').hidden=true;
+    requestForm.hidden=!writeNote || requested;
+    accessOption.hidden=requested && !writeNote;
+    accessOption.textContent=writeNote?'I have the Studio password':'Request access instead';
+    notice.textContent=writeNote?(requested?'Access request received.':''):'Enter the Studio password once to finish signing in.';
+    if(writeNote && !requested) el('request-note').focus();
+    if(!writeNote) el('pin').focus();
+  }
+  accessOption.onclick=()=>showAdmission(!gate.hidden);
+  requestForm.onsubmit=async event=>{
+    event.preventDefault();
+    const button=requestForm.querySelector('button');button.disabled=true;accessOption.disabled=true;
+    try {
+      await request('request-access','',{admission:pendingAccount.admission,note:el('request-note').value});
+      requested=true;el('request-note').value='';showAdmission(true);
+    } catch(error) {
+      if(error.status===410) await showAccount('returning-signin');
+      notice.textContent=error.message;
+    } finally {button.disabled=false;accessOption.disabled=false;}
+  };
+  function knownAccount() {
+    try { return localStorage.getItem(knownKey) === 'yes'; } catch { return false; }
+  }
   const rawFetch = window.fetch.bind(window);
   let ticket, clientId, googleReady, studioDownload, identityButton, mode, generation=0, entering=false;
 
@@ -137,6 +172,8 @@
   }
   function resetGate(message='') {
     busy(false); generation++; entering=false; ticket=''; mode='signin'; gate.hidden=false; choices.hidden=true;
+    requestForm.hidden=true;accessOption.hidden=true;
+    el('returning').hidden=false; el('returning').disabled=false;
     el('heading').textContent='Studio password'; notice.textContent=message; el('pin').focus();
   }
   function busy(value) {
@@ -151,6 +188,7 @@
       const studio=await studioHTML();
       const until = Date.now() + Number(account.expiresIn || 0) * 1000;
       if (account.session) sessionStore.setItem(key, account.session);
+      if (account.id) { try { localStorage.setItem(knownKey,'yes'); } catch {} }
       Object.defineProperty(window, 'FervorHostedSession', {value:Object.freeze({
         id:account.id || '', email:account.email || '',
         driveAccess:() => Date.now() < until - 15000 ? account.driveToken : '',
@@ -172,19 +210,42 @@
   }
   async function finish(action, authorization) {
     busy(true);
-    try {await enter(await request(action,ticket,authorization));}
-    catch(error) {fail(error);}
+    try {
+      const result=await request(action,ticket,authorization);
+      if(result.admission) {
+        pendingAccount={...result,driveUntil:Date.now()+Number(result.expiresIn||0)*1000};
+        resetGate();
+        showAdmission(entry==='request');
+        return;
+      }
+      await enter(result);
+    }
+    catch(error) {
+      if (action === 'returning-signin' && error.status === 403) resetGate(error.message);
+      else if (action === 'returning-signin') {busy(false);notice.textContent=error.message;}
+      else fail(error);
+    }
   }
   async function showAccount(action) {
     const version=++generation;
     mode=action;
     const create=mode==='create';
+    const returning=mode==='returning-signin';
+    pendingAccount=null;
+    requested=false;requestForm.hidden=true;accessOption.hidden=true;el('request-note').value='';
+    el('returning').hidden=true;
+    el('guest').hidden=returning;
     gate.hidden=true;choices.hidden=false;busy(false);
-    el('heading').textContent=create?'Create a FERVOR account':'Sign in to FERVOR';
-    el('switch').textContent=create?'Sign in to account':'Create account';
+    el('heading').textContent=create?'Create a FERVOR account':returning&&entry==='request'?'Request access to FERVOR':'Sign in to FERVOR';
+    el('switch').textContent=returning?'Use Studio password':create?'Sign in to account':'Create account';
     el('google').replaceChildren();el('oauth').hidden=true;el('retry').hidden=true;
     notice.textContent='Loading Google sign-in…';
     try {
+      if(returning) {
+        const config=await request('signin-config','');
+        if(version!==generation) return;
+        clientId=config.clientId;identityButton=config.identityButton;
+      }
       if(!clientId) throw Error('Google sign-in is unavailable. You can enter as a guest.');
       await loadGoogle();
       if(version!==generation || entering) return;
@@ -208,16 +269,28 @@
   }
   gate.onsubmit=async event=>{
     event.preventDefault();const submit=gate.querySelector('button');
-    submit.disabled=true;notice.textContent='Checking password…';
+    submit.disabled=true;el('returning').disabled=true;notice.textContent='Checking password…';
     try {
+      if(pendingAccount) {
+        const account=await request('complete-access','',{password:el('pin').value,admission:pendingAccount.admission});
+        el('pin').value='';
+        await enter({...account,driveToken:pendingAccount.driveToken,expiresIn:Math.max(0,(pendingAccount.driveUntil-Date.now())/1000)});
+        pendingAccount=null;
+        return;
+      }
       const result=await request('unlock','',{password:el('pin').value});
       el('pin').value='';clientId=result.clientId;identityButton=result.identityButton;
       studioHTML().catch(()=>{});showAccount('signin');
-    } catch(error) {resetGate(error.message);}
-    finally {submit.disabled=false;}
+    } catch(error) {
+      if(error.status===410) {await showAccount('returning-signin');notice.textContent=error.message;}
+      else if(pendingAccount) {showAdmission(false);notice.textContent=error.message;}
+      else resetGate(error.message);
+    }
+    finally {submit.disabled=false;el('returning').disabled=false;}
   };
   el('guest').onclick=()=>enter().catch(fail);
-  el('switch').onclick=()=>showAccount(mode==='signin'?'create':'signin');
+  el('returning').onclick=()=>showAccount('returning-signin');
+  el('switch').onclick=()=>mode==='returning-signin'?resetGate():showAccount(mode==='signin'?'create':'signin');
   el('retry').onclick=()=>showAccount(mode);
   if (new URLSearchParams(location.hash.slice(1)).has('theme')) {
     el('open-demo').hidden = true;
@@ -229,13 +302,15 @@
     }
   }
   const saved=sessionStore.getItem(key);
-  if (!saved && new URLSearchParams(location.hash.slice(1)).has('theme')) el('pin').focus({preventScroll:true});
+  if (!saved && !knownAccount() && new URLSearchParams(location.hash.slice(1)).has('theme')) el('pin').focus({preventScroll:true});
   if(saved){
     gate.hidden=true;busy(true);
     request('session',saved).then(enter).catch(error=>{
-      if(error.status===401)sessionStore.removeItem(key);
-      resetGate(error.status===401?'':error.message);
+      if(error.status===401) {
+        sessionStore.removeItem(key);
+        showAccount('returning-signin');
+      } else resetGate(error.message);
     });
-  }
+  } else if(knownAccount() || entry==='request' || entry==='signin') showAccount('returning-signin');
 })();
 </script></body></html>
