@@ -74,10 +74,24 @@ def build():
     if b'window.FervorHostedSession' not in studio:
         raise ValueError('The browser edition needs account support.')
     # Keep the caption attached to the native progress line as it aligns to the Studio logo.
-    boot_caption = b'''<style>
+    studio_styles = b'''<style>
     html[data-fv-boot="loading"] #fv-startup .fv-opening::after {
       content:"Opening Studio...";position:absolute;top:calc(100% + 22px);left:0;width:100%;
       text-align:center;font:600 13px/1.4 ui-monospace,Menlo,monospace;color:inherit;
+    }
+    body.fv-theme-art {
+      --studio-grid-line:rgba(255,255,255,.2);
+      --studio-grid-x:linear-gradient(90deg,var(--studio-grid-line) 1px,transparent 1px);
+      --studio-grid-y:linear-gradient(var(--studio-grid-line) 1px,transparent 1px);
+    }
+    body.fv-theme-art.fv-theme-art-light {--studio-grid-line:rgba(28,22,17,.19)}
+    html body.fv-theme-art #fv-art-wall::after {
+      content:""!important;z-index:1;pointer-events:none;opacity:1;
+      background:var(--studio-grid-x) 0 0 / 25px 25px,var(--studio-grid-y) 0 0 / 25px 25px;
+    }
+    html body.fv-app.fv-theme-art #fervor-bay:has(#mvp-bay-library):not([hidden]) {
+      background:var(--studio-grid-x) 0 0 / 25px 25px,var(--studio-grid-y) 0 0 / 25px 25px,
+        var(--fx-bg) var(--bay-wallpaper,none) center / cover no-repeat!important;
     }
     </style>'''
     # A returning account can already have a mode from before the Art-default migration.
@@ -85,7 +99,7 @@ def build():
     studio = studio.replace(b"localStorage.setItem(KEY,'art');localStorage.setItem(MIGRATION,'1');",
                             b"if (!localStorage.getItem(KEY)) localStorage.setItem(KEY,'art');localStorage.setItem(MIGRATION,'1');")
     studio = studio.replace(b'Opening your workspace', b'Opening Studio')
-    studio = studio.replace(b'</head>', boot_caption + b'</head>', 1)
+    studio = studio.replace(b'</head>', studio_styles + b'</head>', 1)
     (app_dir / 'studio.html').write_bytes(studio.replace(b'<head>', b'<head>' + guard, 1))
     welcome = landing.replace('https://app.usefervor.com', './index.html').replace(
         f'href="/{RELEASE}" download', 'href="./index.html" download="FERVOR_Studio.html"')
