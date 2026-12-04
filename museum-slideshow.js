@@ -571,7 +571,9 @@ window.FervorArtworkRepository=Object.freeze({
     const srgb = l => l<=.0031308 ? 12.92*l : 1.055*l**(1/2.4)-.055;
     const whiteTint=Math.max(.18,(srgb(.35)-srgb(low))/Math.max(.001,1-srgb(low)));
     const blackTint=Math.max(.18,1-srgb(.098)/Math.max(.001,srgb(high)));
-    const lightText=blackTint+(panel.dataset.artInk==='light'?-.08:.02)<whiteTint;
+    // Avoid reversing the panel tone for small changes in the visible crop.
+    const margin = panel.dataset.artInk === 'light' ? .12 : panel.dataset.artInk === 'dark' ? -.12 : 0;
+    const lightText = blackTint < whiteTint + margin;
     setInk(panel,lightText);
     const alpha=Math.min(.73,Math.max(.18,lightText?blackTint:whiteTint)).toFixed(2);
     panel.style.setProperty('--art-glass','rgba('+(lightText?'0,0,0,':'255,255,255,')+alpha+')');
@@ -592,14 +594,18 @@ window.FervorArtworkRepository=Object.freeze({
       if(!rect.width || rect.bottom<=0 || rect.top>=innerHeight) continue;
       const x=(rect.left+rect.right)/2, y=(rect.top+rect.bottom)/2;
       const over=el.closest('header') && visiblePanels.find(({rect:r})=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom);
+      const target=el.matches('.summary b') ? el.parentElement : el;
       let lightText;
       if (over) lightText=over.panel.dataset.artInk==='light';
       else if (y>=footerTop) lightText=true;
       else {
         const l=brightness(rect);
-        lightText=1.05/(l[60]+.05)>(l[11]+.05)/(.0052+.05);
+        const whiteContrast=1.05/(l[60]+.05);
+        const darkContrast=(l[11]+.05)/(.0052+.05);
+        const threshold=target.dataset.artInk==='light' ? .83 : target.dataset.artInk==='dark' ? 1.2 : 1;
+        lightText=whiteContrast > darkContrast*threshold;
       }
-      setInk(el.matches('.summary b')?el.parentElement:el,lightText);
+      setInk(target,lightText);
     }
   }
   function queueAdapt() { if(active()&&!frame) frame=requestAnimationFrame(adapt); }
@@ -666,9 +672,8 @@ window.FervorArtworkRepository=Object.freeze({
       (!seedIds.has(work.id)?4:0) + (work.provider!==lastProvider?2:0) + Math.random()}));
     return ranked.sort((a,b)=>b.rank-a.rank).map(item=>item.work);
   }
-  let fade;
+  const fades = new Set();
   function displayPainting(image) {
-    fade?.finish();
     const previous = wall.lastElementChild;
     wall.append(image);
     if (motion.matches) {
@@ -678,10 +683,10 @@ window.FervorArtworkRepository=Object.freeze({
     const transition = image.animate([{opacity:0},{opacity:1}], {
       duration:previous ? 1450 : 550, easing:'cubic-bezier(.42,0,.25,1)'
     });
-    fade = transition;
+    fades.add(transition);
     transition.onfinish = () => {
       previous?.remove();
-      if (fade === transition) fade = null;
+      fades.delete(transition);
     };
   }
   async function show() {
@@ -734,7 +739,7 @@ window.FervorArtworkRepository=Object.freeze({
     else {schedule();queueAdapt();}
     discover();
   }
-  motion.addEventListener('change',e=>{if(e.matches)fade?.finish();paused=e.matches;save('paused',paused);sync();});
+  motion.addEventListener('change',e=>{if(e.matches)for(const fade of fades)fade.finish();paused=e.matches;save('paused',paused);sync();});
   window.addEventListener('scroll',queueAdapt,{passive:true});
   window.addEventListener('resize',queueAdapt);
   document.fonts.ready.then(queueAdapt);

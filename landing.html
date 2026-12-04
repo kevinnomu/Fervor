@@ -464,6 +464,19 @@
         margin-inline:auto;padding:9px 20px;font-size:14px;
       }
     }
+    /* Animated inherited colors keep section headings, navigation and dividers in step. */
+    @property --art-ink {syntax:"<color>";inherits:true;initial-value:#fff}
+    @property --art-halo {syntax:"<color>";inherits:true;initial-value:#17130f}
+    @property --art-glass {syntax:"<color>";inherits:true;initial-value:rgba(20,18,16,.54)}
+    @property --art-button-ink {syntax:"<color>";inherits:true;initial-value:#101010}
+    @media(prefers-reduced-motion:no-preference) {
+      :root[data-theme="art"] :is(.masthead summary,.masthead nav > a,#theme,#fv-radio,.company-intro .summary,.byline,.hero-base .art-caption,.section > .wrap) {
+        transition:--art-ink 1.1s ease-in-out,--art-halo 1.1s ease-in-out,
+          --art-glass 1.3s ease-in-out,--art-button-ink 1.1s ease-in-out,
+          background-color .8s ease-in-out,border-color .8s ease-in-out;
+      }
+      :root[data-theme="art"] .byline img {transition:filter 1.1s ease-in-out}
+    }
   </style>
 </head>
 <body class="fervor-home-open">
@@ -849,7 +862,7 @@
       if (loaded || document.documentElement.dataset.theme !== 'art') return;
       loaded = true;
       const script = document.createElement('script');
-      script.src = 'museum-slideshow.js?v=art-dissolve';
+      script.src = 'museum-slideshow.js?v=adaptive-fade';
       script.onerror = () => { loaded = false; };
       document.head.append(script);
     }
