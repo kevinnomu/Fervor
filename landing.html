@@ -437,7 +437,8 @@
     }
     :root[data-theme="art"] .customer-signin {color:var(--art-ink,#fff);text-shadow:0 1px 2px var(--art-halo,#17130f)}
     ::view-transition {pointer-events:none}
-    .dock-monogram {display:none}
+    .flight-icon,.dock-monogram {display:none}
+    @media(max-width:760px){.moving-mark .flight-icon{display:block}}
     @media(max-width:760px) {
       .masthead {
         grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);
@@ -449,7 +450,10 @@
       .masthead .station {grid-area:2 / 2;min-width:0}
       .masthead #wordmark-dock {display:grid;place-items:center;width:36px;height:36px;min-height:0}
       .station .dock-monogram {display:block;width:32px;height:32px;color:var(--mark-frame);border-radius:50%}
-      .moving-mark {opacity:var(--mobile-wordmark-opacity,1)}
+      .moving-mark {overflow:hidden;clip-path:inset(0 var(--crop,0%) round var(--radius,0px))}
+      .moving-mark .mobile-wordmark {opacity:var(--word-opacity,1)}
+      .moving-mark .flight-icon {position:absolute;inset:0;margin:auto;height:100%;width:auto;aspect-ratio:1;color:var(--mark-frame);opacity:var(--icon-opacity,0)}
+      .mark-ready .station .dock-monogram {visibility:hidden}
       .masthead :is(.nav-start,.nav-end) details > summary,.masthead .nav-end > a {padding-inline:clamp(4px,1.5vw,10px)}
       .masthead .nav-start {grid-area:2 / 1;justify-self:end;justify-content:end}
       .masthead .nav-end {grid-area:2 / 3;justify-self:start;justify-content:start}
@@ -595,6 +599,11 @@
   const slot = document.getElementById('wordmark-slot');
   const dock = document.getElementById('wordmark-dock');
   const floating = slot.firstElementChild.cloneNode(true);
+  const icon = dock.querySelector('.dock-monogram').cloneNode(true);
+  icon.setAttribute('class','flight-icon');
+  icon.querySelector('clipPath').id = 'flight-circle';
+  icon.querySelector('[clip-path]').setAttribute('clip-path','url(#flight-circle)');
+  floating.append(icon);
   floating.classList.add('moving-mark');
   floating.setAttribute('aria-hidden','true');
   document.body.append(floating);
@@ -602,7 +611,8 @@
   let geometry, queued = false;
   function measure() {
     const start = slot.getBoundingClientRect(), end = dock.getBoundingClientRect();
-    const scale = Math.min(end.width / start.width, end.height / start.height);
+    const compact = matchMedia('(max-width:760px)').matches;
+    const scale = compact ? dock.querySelector('svg').getBoundingClientRect().height / start.height : Math.min(end.width / start.width, end.height / start.height);
     geometry = {x:start.left, y:start.top + scrollY, endX:end.left + (end.width-start.width*scale)/2,
       endY:end.top + (end.height-start.height*scale)/2, scale};
     floating.style.width = start.width + 'px';
@@ -617,7 +627,12 @@
     const t = reduceMotion.matches ? Number(progress >= 0.95) : progress;
     const y = reduceMotion.matches && !t ? g.y - scrollY : g.y + (g.endY-g.y)*t;
     floating.style.transform = 'translate3d('+(g.x+(g.endX-g.x)*t)+'px,'+y+'px,0) scale('+(1+(g.scale-1)*t)+')';
-    floating.style.setProperty('--mobile-wordmark-opacity', Math.min(1,(1-t)/.24));
+    const phase = Math.max(0, Math.min(1,(t-.35)/.65));
+    const morph = phase*phase*(3-2*phase);
+    floating.style.setProperty('--crop', (50*(1-slot.offsetHeight/slot.offsetWidth)*morph)+'%');
+    floating.style.setProperty('--radius', (slot.offsetHeight*morph/2)+'px');
+    floating.style.setProperty('--word-opacity', 1-morph);
+    floating.style.setProperty('--icon-opacity', morph);
     markSection();
   }
   window.addEventListener('scroll',() => {
