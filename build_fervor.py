@@ -66,7 +66,8 @@ def build():
     home_dir = ROOT / 'dist/landing'
     for path in (app_dir, home_dir):
         path.mkdir(parents=True, exist_ok=True)
-        for name in ('mold-demo.html', 'gallop-demo.html', 'gallop-sample.webp', 'museum-slideshow.js', 'seurat-grande-jatte.jpg', 'wheat-field-cypresses.jpg'):
+        for name in ('mold-demo.html', 'gallop-demo.html', 'gallop-sample.webp', 'museum-slideshow.js', 'seurat-grande-jatte.jpg', 'wheat-field-cypresses.jpg',
+                     'journal-art-viewer.webp', 'journal-about-artwork.webp', 'journal-puzzle.webp'):
             copyfile(ROOT / name, path / name)
         sample_dir = path / 'gallop-samples'
         sample_dir.mkdir(exist_ok=True)
