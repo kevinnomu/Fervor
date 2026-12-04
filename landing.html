@@ -807,9 +807,9 @@
     </div>
     <section id="gallop-demo" class="wrap tool-preview" aria-labelledby="gallop-title">
   <p class="demo-kicker">Interactive Stitch demo</p>
-  <h3 id="gallop-title">Turn a horse drawing into a Janome stitch file.</h3>
-  <p class="demo-intro">Choose a width and thread for Gallop, Kevin’s horse-and-rider drawing. Watch the needle path, then download that sequence as a JEF file for a test sew on your Janome.</p>
-  <iframe loading="lazy" title="Gallop embroidery walkthrough" src="gallop-demo.html?v=jef-export"></iframe>
+  <h3 id="gallop-title">Gallop, from drawing to thread.</h3>
+  <p class="demo-intro">Fit Kevin’s horse and rider to the hoop, follow the needle, and inspect the sewn sample. Export your version as a Janome JEF.</p>
+  <iframe loading="lazy" title="Gallop embroidery walkthrough" src="gallop-demo.html?v=thread-study"></iframe>
 </section>
 
   </section>
@@ -1332,6 +1332,12 @@
     const root = document.documentElement;
     const theme = root.hasAttribute('data-art-light') ? 'art-light' : root.dataset.theme;
     const params = new URLSearchParams({theme});
+    const mark = document.getElementById('wordmark-slot').getBoundingClientRect();
+    if (mark.width && mark.height) {
+      const center = (mark.top + scrollY + mark.height / 2) / innerHeight;
+      params.set('logo', [mark.width, mark.height, center, document.documentElement.clientWidth]
+        .map(value => Number(value.toFixed(4))).join(','));
+    }
     let painting;
     if (theme.startsWith('art')) {
       const layers = [...wall.querySelectorAll('img')].filter(img => img.complete && img.naturalWidth).reverse();
