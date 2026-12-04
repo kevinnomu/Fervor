@@ -437,18 +437,22 @@
     }
     :root[data-theme="art"] .customer-signin {color:var(--art-ink,#fff);text-shadow:0 1px 2px var(--art-halo,#17130f)}
     ::view-transition {pointer-events:none}
+    .dock-monogram {display:none}
     @media(max-width:760px) {
       .masthead {
-        grid-template-columns:minmax(0,1fr) clamp(54px,18vw,108px) minmax(0,1fr);
+        grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);
         grid-template-rows:auto minmax(32px,auto);align-items:center;gap:4px;
         padding-inline:clamp(6px,2vw,14px);
       }
       .masthead #fv-radio {grid-area:1 / 1 / 2 / -1;justify-self:stretch;padding-right:34px}
       .masthead #theme {grid-area:1 / 3;align-self:center;width:32px;height:32px;padding:4px}
       .masthead .station {grid-area:2 / 2;min-width:0}
-      .masthead #wordmark-dock {width:100%;height:21px;min-height:0}
-      .masthead .nav-start {grid-area:2 / 1;justify-self:start;justify-content:start}
-      .masthead .nav-end {grid-area:2 / 3;justify-self:end;justify-content:end}
+      .masthead #wordmark-dock {display:grid;place-items:center;width:36px;height:36px;min-height:0}
+      .station .dock-monogram {display:block;width:32px;height:32px;color:var(--mark-frame);border-radius:50%}
+      .moving-mark {opacity:var(--mobile-wordmark-opacity,1)}
+      .masthead nav details > summary,.masthead .nav-end > a {padding-inline:clamp(4px,1.5vw,10px)}
+      .masthead .nav-start {grid-area:2 / 1;justify-self:end;justify-content:end}
+      .masthead .nav-end {grid-area:2 / 3;justify-self:start;justify-content:start}
       .masthead .nav-end .nav-panel {left:auto;right:0;justify-items:end}
       .masthead .radio-state {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
       .masthead .radio-fallback {position:absolute;top:100%;background:var(--paper)}
@@ -511,7 +515,15 @@
     <g fill="currentColor"><circle cx="7.4" cy="11.6" r="1.2"/><circle cx="9.2" cy="7.9" r="1.2"/><circle cx="13.3" cy="7.0" r="1.2"/><circle cx="16.9" cy="9.2" r="1.2"/></g>
   </svg></button>
   <div class="station">
-    <a id="wordmark-dock" href="#home" aria-label="FERVOR home"></a></div>
+    <a id="wordmark-dock" href="#home" aria-label="FERVOR home">
+      <svg class="dock-monogram" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+        <defs><clipPath id="dock-circle"><circle cx="18" cy="18" r="16"/></clipPath></defs>
+        <circle cx="18" cy="18" r="16" fill="var(--mark-base)"/>
+        <path clip-path="url(#dock-circle)" d="M3 1v34m3-34v34m3-34v34m3-34v34m3-34v34m3-34v34m3-34v34m3-34v34m3-34v34m3-34v34m3-34v34" stroke="var(--mark-stripe)" stroke-width=".8"/>
+        <path d="M12 9h14v4.5h-8.5V17h7v4h-7v6H12Z" fill="#fff" stroke="#171717" stroke-width="1.7" paint-order="stroke fill"/>
+        <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+    </a></div>
   <nav class="nav-end" aria-label="Company and help">
     <details name="company-navigation"><summary>Company</summary><div class="nav-panel">
       <a href="#about">About Kevin</a><a href="#fabrication">Working with makers</a>
@@ -605,6 +617,7 @@
     const t = reduceMotion.matches ? Number(progress >= 0.95) : progress;
     const y = reduceMotion.matches && !t ? g.y - scrollY : g.y + (g.endY-g.y)*t;
     floating.style.transform = 'translate3d('+(g.x+(g.endX-g.x)*t)+'px,'+y+'px,0) scale('+(1+(g.scale-1)*t)+')';
+    floating.style.setProperty('--mobile-wordmark-opacity', Math.min(1,(1-t)/.24));
     markSection();
   }
   window.addEventListener('scroll',() => {
