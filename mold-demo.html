@@ -5917,7 +5917,11 @@ window.MoldViewport = function(stage) {
     };
     if(!reduced.matches){
       const observer=new IntersectionObserver(entries=>{
-        if(entries.some(e=>e.isIntersecting)){observer.disconnect();run();}
+        if(entries.some(e=>e.isIntersecting)){
+          observer.disconnect();
+          view.camera.yaw=.38-Math.PI*.42;
+          run();
+        }
       },{threshold:.55});
       observer.observe(stage);
     }
