@@ -482,6 +482,13 @@
       .masthead .fv-radio-line,.masthead .fv-radio-station{gap:3px}
       .masthead .fv-radio-timer{min-width:18px}
     }
+    @media(max-width:760px){
+      .masthead .fv-radio-station span,.masthead .fv-radio-timer,.masthead [data-transport]{display:none}
+      .masthead #fv-radio{font-size:12px}
+      .masthead .fv-radio-line{gap:10px}
+      .masthead .fv-radio-station,.masthead .fv-radio-line button[data-mode]{min-height:32px}
+      .masthead .fv-radio-station{min-width:32px}
+    }
     /* Animated inherited colors keep section headings, navigation and dividers in step. */
     @property --art-ink {syntax:"<color>";inherits:true;initial-value:#fff}
     @property --art-halo {syntax:"<color>";inherits:true;initial-value:#17130f}
@@ -511,7 +518,7 @@
   </nav>
   <div id="fv-radio" role="region" aria-label="BBC World Service radio">
     <div class="fv-radio-line">
-      <a class="fv-radio-station" href="radio.html"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9h16v10H4zM5 9l13-5M13 13h4m-4 3h4"/><circle cx="8" cy="14" r="2"/></svg> BBC World Service</a>
+      <a class="fv-radio-station" href="radio.html" aria-label="BBC World Service"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9h16v10H4zM5 9l13-5M13 13h4m-4 3h4"/><circle cx="8" cy="14" r="2"/></svg><span>BBC World Service</span></a>
       <button type="button" data-mode="bulletin" aria-pressed="false">Hourly News</button>
       <button type="button" data-mode="live" aria-pressed="false">Live</button>
       <label class="fv-radio-timer" title="Set sleep timer">
@@ -932,7 +939,7 @@
     state = next;
     const active = next === 'playing' || next === 'loading';
     for (const button of modes) {
-      button.setAttribute('aria-pressed', String(next !== 'idle' && mode === button.dataset.mode));
+      button.setAttribute('aria-pressed', String(active && mode === button.dataset.mode));
     }
     transport.textContent = active ? 'Ⅱ' : '▶';
     transport.title = (active ? 'Pause ' : 'Play ') + names[mode];
