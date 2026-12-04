@@ -671,16 +671,16 @@ window.FervorArtworkRepository=Object.freeze({
     fade?.finish();
     const previous = wall.lastElementChild;
     wall.append(image);
-    if (!previous || motion.matches) {
+    if (motion.matches) {
       previous?.remove();
       return;
     }
     const transition = image.animate([{opacity:0},{opacity:1}], {
-      duration:1100, easing:'ease-in-out'
+      duration:previous ? 1450 : 550, easing:'cubic-bezier(.42,0,.25,1)'
     });
     fade = transition;
     transition.onfinish = () => {
-      previous.remove();
+      previous?.remove();
       if (fade === transition) fade = null;
     };
   }
