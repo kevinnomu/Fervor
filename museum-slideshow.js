@@ -640,6 +640,18 @@ window.FervorArtworkRepository=Object.freeze({
   function candidates() {
     const options=[...works.values()].filter(work=>work.id!==current &&
       !(rejected.get(work.id)>Date.now()) && (bundled.has(work.id)||quality.known(work)));
+    if (!current && document.getElementById('wordmark-slot')) {
+      // Start with a local image so museum response times cannot bias the opening.
+      const previous = read('opening', null);
+      const local = options.filter(work => bundled.get(work.id));
+      const choices = local.filter(work => work.id !== previous);
+      if (local.length) {
+        const pool = choices.length ? choices : local;
+        const first = pool[Math.floor(Math.random() * pool.length)];
+        return [first, ...local.filter(work => work !== first),
+          ...options.filter(work => !bundled.get(work.id))];
+      }
+    }
     if (!current) {
       const previous = read('opening', null);
       const opening = options.filter(work => work.id !== repository.featured);
