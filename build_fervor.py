@@ -51,6 +51,10 @@ def build():
         path.mkdir(parents=True, exist_ok=True)
         for name in ('mold-demo.html', 'gallop-demo.html', 'gallop-sample.webp', 'museum-slideshow.js', 'seurat-grande-jatte.jpg', 'wheat-field-cypresses.jpg'):
             copyfile(ROOT / name, path / name)
+        sample_dir = path / 'gallop-samples'
+        sample_dir.mkdir(exist_ok=True)
+        for sample in (ROOT / 'gallop-samples').glob('*.webp'):
+            copyfile(sample, sample_dir / sample.name)
         for filename in ('art.html', 'radio.html', 'stitch.html', 'mold.html', 'guide.html'):
             content = (ROOT / filename).read_text(encoding='utf-8')
             content = apply_site_template(content, landing, filename)
