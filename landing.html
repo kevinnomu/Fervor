@@ -329,21 +329,61 @@
       :root[data-theme="art"] .hero-base .art-credit {width:auto}
     }
       .section .wrap {overflow-wrap:break-word}
+
+    .site-controls {
+      position:fixed;
+      left:max(var(--gutter),env(safe-area-inset-left));
+      bottom:calc(62px + env(safe-area-inset-bottom));
+      z-index:7;
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:5px 12px;
+      max-width:calc(100vw - var(--gutter) * 2);
+    }
+    .site-controls a {color:inherit;text-decoration:none}
+    .site-controls svg {width:15px;height:15px}
+    .site-controls .fv-radio-line {flex-wrap:wrap;justify-content:flex-start}
+    .site-controls #fv-radio {max-width:100%}
+    .reading .site-controls {
+      bottom:calc(10px + env(safe-area-inset-bottom));
+      background:var(--frost);
+      backdrop-filter:blur(16px);
+    }
+    .station {grid-row:2;grid-template-rows:1fr}
+    @media(max-width:760px) {
+      .masthead {grid-template-rows:0 22px 32px}
+      .site-controls {gap:4px 8px}
+      .scroll-cue {bottom:max(108px,12svh)}
+    }
+    @media(max-width:360px) {
+      .site-controls {left:max(12px,env(safe-area-inset-left));max-width:calc(100vw - 24px)}
+    }
   </style>
 </head>
 <body class="fervor-home-open">
 <div id="wallpaper" aria-hidden="true"></div>
 <header class="masthead">
-  <button type="button" id="theme" class="theme-switch" aria-label="Theme Auto. Change appearance">THEME · AUTO</button>
   <nav class="nav-start" aria-label="Explore">
-    <details name="company-navigation"><summary>Studio</summary><div class="nav-panel">
-      <a href="#workspaces">Studio overview</a><a href="stitch.html">Stitch</a><a href="mold.html">Mold</a>
+    <details name="company-navigation"><summary>Product</summary><div class="nav-panel">
+      <a href="#workspaces">Product overview</a><a href="stitch.html">Stitch</a><a href="mold.html">Mold</a>
     </div></details>
     <details name="company-navigation"><summary>Journal</summary><div class="nav-panel">
       <a href="art.html">Art and collections</a><a href="radio.html">A radio in the studio</a>
     </div></details>
   </nav>
-  <div class="station"><div id="fv-radio" class="fv-radio" role="group" aria-label="BBC World Service radio">
+  <div class="station"><a id="wordmark-dock" href="#home" aria-label="FERVOR home"></a></div>
+  <nav class="nav-end" aria-label="Company and help">
+    <details name="company-navigation"><summary>Company</summary><div class="nav-panel">
+      <a href="#about">About Kevin</a><a href="#fabrication">Working with makers</a>
+    </div></details>
+    <a href="guide.html"><span>Guide</span></a>
+    <a href="https://www.instagram.com/kevin.nomu/"><span>Contact ↗</span></a>
+  </nav>
+</header>
+<div class="site-controls">
+  <button type="button" id="theme" class="theme-switch" aria-label="Theme Auto. Change appearance">THEME · AUTO</button>
+  <div id="fv-radio" class="fv-radio" role="group" aria-label="BBC World Service radio">
   <div class="fv-radio-line">
     <a class="fv-radio-station" href="radio.html"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9h16v10H4zM5 9l13-5M13 13h4m-4 3h4"/><circle cx="8" cy="14" r="2"/></svg>BBC World Service</a>
     <button type="button" data-live aria-label="Play BBC World Service live">▶ Live</button>
@@ -356,15 +396,7 @@
   </div>
   <span class="radio-status" role="status"></span>
 </div>
-<a id="wordmark-dock" href="#home" aria-label="FERVOR home"></a></div>
-  <nav class="nav-end" aria-label="Company and help">
-    <details name="company-navigation"><summary>Company</summary><div class="nav-panel">
-      <a href="#about">About Kevin</a><a href="#fabrication">Working with makers</a>
-    </div></details>
-    <a href="guide.html"><span>Guide</span></a>
-    <a href="https://www.instagram.com/kevin.nomu/"><span>Contact ↗</span></a>
-  </nav>
-</header>
+</div>
 <main>
   <section id="home" class="company-hero" aria-label="FERVOR by NOMU">
     <div class="fv-home-ambient" aria-hidden="true"><i class="fv-home-color fv-c1"></i><i class="fv-home-color fv-c2"></i><i class="fv-home-color fv-c3"></i><i class="fv-home-color fv-c4"></i><i class="fv-home-color fv-c5"></i><i class="fv-home-color fv-c6"></i><i class="fv-home-color fv-c7"></i><i class="fv-home-color fv-c8"></i><i class="fv-home-color fv-c9"></i><i class="fv-home-color fv-c10"></i></div>
