@@ -71,7 +71,7 @@ def build():
         sample_dir.mkdir(exist_ok=True)
         for sample in (ROOT / 'gallop-samples').glob('*.webp'):
             copyfile(sample, sample_dir / sample.name)
-        for filename in ('art.html', 'radio.html', 'stitch.html', 'mold.html', 'guide.html'):
+        for filename in ('art.html', 'radio.html', 'stitch.html', 'mold.html', 'guide.html', 'fer.html'):
             content = (ROOT / filename).read_text(encoding='utf-8')
             content = apply_site_template(content, landing, filename)
             if path == app_dir:
