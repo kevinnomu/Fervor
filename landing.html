@@ -586,6 +586,42 @@
     :root[data-art-light] .masthead .header-backdrop::after {background:rgba(246,237,226,.60)}
     :root[data-art-light] .scroll-cue svg {stroke:#28251f}
   </style>
+<style id="mold-and-chat-guide">
+    #mold-demo .studio-controls {margin:0 auto 18px;width:100%}
+    .studio-controls summary,.chat-choices button,.chat-replay {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 15px;font:600 14px/1.3 var(--mono);color:inherit;cursor:pointer}
+    .studio-controls summary {list-style:none;border:1px dotted currentColor;border-radius:24px}
+    .studio-controls summary::-webkit-details-marker {display:none}
+    .studio-controls[open] summary svg:last-child {transform:rotate(180deg)}
+    .control-guide {max-width:920px;margin:20px auto 26px;text-align:start}
+    .control-guide > p,.chat-context,.chat-view figcaption,.chat-view > p {font:600 13px/1.4 var(--mono)}
+    .control-guide dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px 24px;margin:12px 0}
+    .control-guide dl > div {border-top:1px dotted var(--line);padding-top:10px}
+    .control-guide dt,.chat-request span {display:flex;align-items:center;gap:8px}
+    .control-guide dt {font-weight:700}
+    .control-guide dd {margin:6px 0 0;font:400 15px/1.5 var(--reading,var(--mono))}
+    #workspaces > .chat-examples {margin:clamp(20px,3vw,40px) auto 0;text-align:center}
+    .chat-examples .demo-kicker {margin:0 0 6px;font:700 12px/1.5 var(--mono)}
+    #chat-title {margin:0 auto 12px}
+    .chat-intro {max-width:58ch;margin:0 auto 20px;font:400 16px/1.55 var(--reading,var(--mono));text-wrap:pretty}
+    .chat-choices {display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+    .chat-choices button,.chat-replay {border-radius:24px;border:1px dotted currentColor;background:transparent}
+    .chat-choices button[aria-pressed="true"] {background:var(--ink);color:var(--paper);border-style:solid}
+    :root[data-theme="art"] .chat-choices button[aria-pressed="true"] {color:var(--art-button-ink,#171717)}
+    .chat-player {display:grid;grid-template-columns:1fr 1fr;align-items:stretch;max-width:860px;margin:18px auto 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:start}
+    .chat-transcript {padding:clamp(18px,3vw,34px);display:flex;flex-direction:column;align-items:start}
+    .chat-context {margin:0 0 18px}
+    .chat-exchange p {margin:0 0 16px}
+    .chat-exchange span {display:flex;align-items:center;gap:6px;font:600 12px/1.6 var(--mono);margin:0 0 4px}
+    .chat-exchange q,.chat-exchange strong {font:500 clamp(16px,1.6vw,20px)/1.35 var(--mono);text-wrap:pretty}
+    .chat-result {border-inline-start:2px solid var(--line);padding-inline-start:12px}
+    .chat-replay {margin-top:auto}
+    .chat-view {display:grid;align-content:center;position:relative;min-width:0;margin:0;padding:18px;background:#242928;color:#f7ede0}
+    .chat-view figcaption,.chat-view > p {margin:0}
+    .chat-view > p {text-align:end;color:#ffcea4}
+    .chat-view svg {display:block;width:100%;max-height:230px}
+    .studio-controls summary:focus-visible,.chat-examples button:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+    @media(max-width:640px){.chat-player{grid-template-columns:1fr}.chat-view{padding:12px 18px}.chat-view svg{max-height:176px}.chat-choices button{padding-inline:10px}.chat-transcript{padding:16px}.chat-exchange p{margin-bottom:12px}}
+</style>
 </head>
 <body class="fervor-home-open">
 <div id="wallpaper" aria-hidden="true"></div>
@@ -646,7 +682,7 @@
         <path class="mark-fine-stripes" fill="none" stroke="var(--mark-stripe)" stroke-width="2" d="M6 3v134M18 3v134M30 3v134M42 3v134M54 3v134M66 3v134M78 3v134M90 3v134M102 3v134M114 3v134M126 3v134M138 3v134M150 3v134M162 3v134M174 3v134M186 3v134M198 3v134M210 3v134M222 3v134M234 3v134M246 3v134M258 3v134M270 3v134M282 3v134M294 3v134M306 3v134M318 3v134M330 3v134M342 3v134M354 3v134M366 3v134M378 3v134M390 3v134M402 3v134M414 3v134M426 3v134M438 3v134M450 3v134M462 3v134M474 3v134M486 3v134M498 3v134M510 3v134M522 3v134M534 3v134M546 3v134M558 3v134M570 3v134M582 3v134M594 3v134M606 3v134M618 3v134M630 3v134M642 3v134M654 3v134M666 3v134"/>
         <path fill="#fff" stroke="var(--mark-outline)" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill" fill-rule="evenodd" d="M419.53,105.40C410.25,102.43 403.03,95.13 399.89,85.50C398.09,80.00 398.32,66.67 400.33,59.86C402.49,52.55 409.05,45.13 416.22,41.89C420.76,39.84 423.05,39.50 432.50,39.50C442.26,39.50 444.12,39.79 449.00,42.09C459.26,46.93 464.35,54.18 466.04,66.36C468.51,84.07 462.04,98.54 449.09,104.29C442.86,107.06 426.63,107.67 419.53,105.40ZM439.13,89.43C447.07,85.32 448.19,65.39 440.86,58.37C438.33,55.94 437.05,55.50 432.50,55.50C427.95,55.50 426.67,55.94 424.14,58.37C418.84,63.44 417.49,77.25 421.53,85.06C424.40,90.60 432.82,92.70 439.13,89.43ZM137.00,73.00L137.00,40.00 162.54,40.00L188.09,40.00 187.79,47.25L187.50,54.50 172.75,54.78L158.00,55.05 158.00,60.00L158.00,64.94 170.25,65.22L182.50,65.50 182.80,72.25L183.09,79.00 170.55,79.00L158.00,79.00 158.00,92.50L158.00,106.00 147.50,106.00L137.00,106.00 137.00,73.00ZM198.00,73.00L198.00,40.00 225.00,40.00L252.00,40.00 252.00,47.50L252.00,55.00 235.00,55.00L218.00,55.00 218.00,59.50L218.00,64.00 234.00,64.00L250.00,64.00 250.00,70.97L250.00,77.95 234.25,78.22L218.50,78.50 218.50,84.50L218.50,90.50 235.75,90.77L253.00,91.05 253.00,98.52L253.00,106.00 225.50,106.00L198.00,106.00 198.00,73.00ZM264.00,72.92L264.00,39.84 287.25,40.19C313.69,40.60 315.66,41.08 320.35,48.31C326.01,57.04 322.75,70.64 314.03,74.66C309.61,76.70 309.10,77.58 311.84,78.45C314.40,79.26 318.92,85.85 324.38,96.75L329.02,106.00 317.10,106.00L305.18,106.00 299.47,95.25C292.95,82.95 290.60,80.00 287.33,80.00C285.01,80.00 285.00,80.06 285.00,93.00L285.00,106.00 274.50,106.00L264.00,106.00 264.00,72.92ZM299.75,64.38C301.25,63.43 302.00,61.97 302.00,60.03C302.00,55.77 298.85,54.00 291.28,54.00L285.00,54.00 285.00,60.31L285.00,66.63 291.25,66.21C294.69,65.98 298.51,65.16 299.75,64.38ZM339.13,73.75C332.44,56.01 326.97,41.16 326.98,40.75C326.99,40.34 331.84,40.00 337.76,40.00L348.51,40.00 355.46,62.47C359.28,74.82 362.63,84.70 362.91,84.43C363.19,84.15 366.42,74.15 370.09,62.21L376.76,40.50 387.38,40.22C393.22,40.06 398.00,40.16 398.00,40.44C398.00,40.86 376.83,98.28 374.48,104.25C373.88,105.77 372.32,106.00 362.54,106.00L351.29,106.00 339.13,73.75ZM477.00,72.92L477.00,39.84 500.25,40.17C522.90,40.49 523.62,40.56 527.95,43.00C534.04,46.43 536.38,50.73 536.38,58.58C536.38,66.34 533.21,71.82 527.08,74.64C524.87,75.66 523.06,76.72 523.06,77.00C523.07,77.28 524.49,78.40 526.22,79.50C528.36,80.87 531.34,85.14 535.64,93.00C539.10,99.33 541.95,104.84 541.97,105.25C541.98,105.66 536.71,106.00 530.24,106.00L518.49,106.00 512.49,94.77C505.71,82.06 504.04,80.00 500.50,80.00L498.00,80.00 498.00,93.00L498.00,106.00 487.50,106.00L477.00,106.00 477.00,72.92ZM511.72,65.45C515.00,64.75 516.44,61.47 515.00,58.00C513.65,54.74 511.66,54.03 503.75,54.01L498.00,54.00 498.00,59.83C498.00,63.04 498.19,65.85 498.42,66.08C498.92,66.58 508.58,66.12 511.72,65.45Z"/>
       </svg></span></h1>
-      <p class="summary"><b>Turn a drawing into embroidery. Shape a vessel for a first prototype.</b></p></div>
+      <p class="summary"><b>A workspace for making ideas tangible.</b></p></div>
       <div class="actions"><a class="pill primary launch" href="https://app.usefervor.com">Open FERVOR app ↗</a>
         <a class="customer-signin" href="https://app.usefervor.com/signin.html">Sign in</a></div>
     </div>
@@ -664,8 +700,51 @@
   <p class="demo-kicker">Mold · Interactive demo</p>
   <h2>Shape a Vessel</h2>
   <p class="demo-intro">Try a selection of FERVOR’s Mold tools. Shape the profile, explore finishes, and download a design brief. Open the full Studio for the complete toolset.</p>
+  <details class="studio-controls">
+    <summary><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h7m4 0h7M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="12" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg> Additional controls <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="control-guide"><p>In the full Mold workspace</p><dl><div><dt><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 15 12-12 6 6L9 21Zm9-9 3 3m-6 0 2 2m-5 1 3 3"/></svg>Measure</dt><dd>Pick two points on the surface to measure the straight-line distance in millimetres.</dd></div>
+<div><dt><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 9-5 9 5-9 5Zm0 5 9 5 9-5M3 17l9 5 9-5"/></svg>Section</dt><dd>Slide a cut plane through the vessel to inspect the cavity and the floor.</dd></div>
+<div><dt><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 14 9-11 3 3-10 10M9 14c-5-1-3 6-7 6 7 3 12-1 9-4z"/></svg>Sculpt</dt><dd>Brush the surface, cut into the form, or emboss lettering on the model.</dd></div>
+<div><dt><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V3m-3 4 3-4 3 4m-3 13h17m-4-3 4 3-4 3M4 20 17 7m-5 0h5v5"/></svg>Transform</dt><dd>Move, rotate, or scale a part along an axis. Enter exact values in the inspector.</dd></div>
+<div><dt><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>Light</dt><dd>Turn the light or change its brightness to see how a finish catches on an edge.</dd></div>
+<div><dt><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-5 9 5v10l-9 5-9-5Zm0 0 9 5 9-5m-9 5v10"/></svg>Mesh check</dt><dd>Inspect the current mesh, then check clearance against the selected machine’s build volume.</dd></div></dl></div>
+  </details>
   <iframe loading="lazy" title="Mold tool showcase with an editable 3D vessel" src="mold-demo.html?v=steel-preview"></iframe>
   <a class="text-link" href="https://app.usefervor.com/">Open full Studio ↗</a>
+</section>
+<section class="wrap chat-examples" id="design-chat" aria-labelledby="chat-title">
+  <p class="demo-kicker">Design chat · Animated examples</p>
+  <h2 id="chat-title">Edit a design in words.</h2>
+  <p class="chat-intro">Open Prompt in the online Studio and describe one change. Give it a dimension, a stitch angle, or a part to edit, then inspect the result in your workspace.</p>
+  <div class="chat-choices" role="group" aria-label="Choose a chat example">
+    <button type="button" data-example="rim" aria-pressed="true">Widen the rim</button>
+    <button type="button" data-example="base" aria-pressed="false">Thicken the base</button>
+    <button type="button" data-example="fill" aria-pressed="false">Turn the stitches</button>
+  </div>
+  <div class="chat-player">
+    <div class="chat-transcript">
+      <p class="chat-context" id="chat-context">Mold / Shape Builder</p>
+      <div class="chat-exchange" aria-live="polite" aria-atomic="true">
+        <p class="chat-request"><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8"/></svg> Prompt</span><q id="chat-prompt">Set the rim radius to 30 mm.</q></p>
+        <p class="chat-result"><span>Result</span><strong id="chat-result">The opening widens from 40 to 60 mm across.</strong></p>
+      </div>
+      <button type="button" class="chat-replay"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg> Replay example</button>
+    </div>
+    <figure class="chat-view">
+      <figcaption id="chat-caption">Vessel profile</figcaption>
+      <svg id="chat-drawing" aria-hidden="true" viewBox="0 0 320 200">
+        <defs>
+          <pattern id="chat-grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#b5b0a4" stroke-opacity=".12"/></pattern>
+          <linearGradient id="chat-steel"><stop stop-color="#5f6b6b"/><stop offset=".18" stop-color="#b5c0bc"/><stop offset=".36" stop-color="#626d70"/><stop offset=".66" stop-color="#d0d4c9"/><stop offset=".86" stop-color="#929e9c"/><stop offset="1" stop-color="#526060"/></linearGradient>
+          <pattern id="chat-thread" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45 160 100)"><path d="M0 0v6" stroke="#e6c09b" stroke-width="3"/></pattern>
+        </defs>
+        <rect width="320" height="200" fill="url(#chat-grid)"/>
+        <g class="chat-vessel"><path class="chat-body" fill="url(#chat-steel)" stroke="#cbd1c8"/><ellipse class="chat-mouth" cy="50" cx="160" rx="57" ry="9" fill="#333b3b" stroke="#d4d8cd" stroke-width="2"/><path class="chat-cavity" fill="#242928" stroke="#c8cdc4" visibility="hidden"/><path class="chat-ruler" stroke="#ffcea4" fill="none"/></g>
+        <g class="chat-embroidery" visibility="hidden"><rect x="55" y="32" width="210" height="136" rx="22" fill="#343734" stroke="#908c7d" stroke-width="5"/><path d="M99 129Q105 74 207 62Q205 128 130 139Q112 139 99 129Z" fill="url(#chat-thread)" stroke="#e3c1a0" stroke-width="2"/></g>
+      </svg>
+      <p id="chat-reading">Rim diameter · 60 mm</p>
+    </figure>
+  </div>
 </section>
 <div class="wrap workspace-overview">
     <div class="split"><h2>Keep the decisions behind the design.</h2><p class="lead">A first sample usually raises a question. Would this mark read better a little larger? Would the cup feel better with a wider base? Reopen your project, change that detail, and export the next version.</p></div>
@@ -1150,6 +1229,72 @@
     display('idle', '');
   });
   display('idle', '');
+})();
+</script>
+<script>
+(() => {
+  const section = document.getElementById('design-chat');
+  const find = selector => section.querySelector(selector);
+  const examples = {
+    rim: { context:'Mold / Shape Builder', caption:'Vessel profile', prompt:'Set the rim radius to 30 mm.', result:'The opening widens from 40 to 60 mm across.' },
+    base: { context:'Mold / Shape Builder', caption:'Vessel cross-section', prompt:'Make the base 6 mm thick.', result:'The floor rises by 4 mm inside the vessel. The outside silhouette stays the same.' },
+    fill: { context:'Stitch / Fill', caption:'Stitch direction', prompt:'Set the fill stitches to a 45° angle.', result:'The thread runs diagonally across the leaf and follows the same outline.' }
+  };
+  const buttons = [...section.querySelectorAll('[data-example]')];
+  const body = find('.chat-body'), mouth = find('.chat-mouth'), cavity = find('.chat-cavity');
+  const ruler = find('.chat-ruler'), thread = find('#chat-thread'), reading = find('#chat-reading');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 'rim';
+  let frame = 0;
+  function render(progress) {
+    const radius = current === 'rim' ? 40 + 20 * progress : 43;
+    body.setAttribute('d', 'M'+(160-radius)+' 50 Q125 84 99 108 Q79 136 113 163 Q160 181 207 163 Q241 136 221 108 Q195 84 '+(160+radius)+' 50 Q160 67 '+(160-radius)+' 50Z');
+    mouth.setAttribute('rx',radius);
+    const floor = 166 - 8 * progress;
+    cavity.setAttribute('d','M121 50 Q126 88 103 111 Q86 135 117 '+(floor-8)+' Q160 '+(floor+8)+' 203 '+(floor-8)+' Q234 135 217 111 Q194 88 199 50Z');
+    if(current === 'rim'){
+      const left=160-radius,right=160+radius;
+      ruler.setAttribute('d','M'+left+' 32H'+right+'m0 -4v8M'+left+' 28v8');
+      reading.textContent='Rim diameter · '+Math.round(radius)+' mm';
+    } else if(current === 'base'){
+      ruler.setAttribute('d','M160 '+floor+'H248m0 0v'+(170-floor)+'M160 170h94');
+      reading.textContent='Base thickness · '+Math.round(2+4*progress)+' mm';
+    } else {
+      const angle=Math.round(45*progress);
+      thread.setAttribute('patternTransform','rotate('+(90-angle)+' 160 100)');
+      reading.textContent='Fill angle · '+angle+'°';
+    }
+  }
+  function show(key, animate) {
+    cancelAnimationFrame(frame);
+    current=key;
+    const example=examples[key];
+    for(const field of ['context','caption','prompt','result']) find('#chat-'+field).textContent=example[field];
+    buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.example===key)));
+    find('.chat-vessel').setAttribute('visibility',key==='fill'?'hidden':'visible');
+    find('.chat-embroidery').setAttribute('visibility',key==='fill'?'visible':'hidden');
+    cavity.setAttribute('visibility',key==='base'?'visible':'hidden');
+    mouth.setAttribute('visibility',key==='base'?'hidden':'visible');
+    if(!animate || motion.matches){render(1);return;}
+    render(0);
+    const start=performance.now();
+    function tick(now){
+      const t=Math.max(0,Math.min(1,(now-start-450)/1400));
+      render(t*t*(3-2*t));
+      if(t<1) frame=requestAnimationFrame(tick);
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  let observer;
+  function play(key){observer?.disconnect();show(key,true);}
+  buttons.forEach(button=>button.addEventListener('click',()=>play(button.dataset.example)));
+  find('.chat-replay').addEventListener('click',()=>play(current));
+  motion.addEventListener('change',()=>show(current,false));
+  show('rim',false);
+  if('IntersectionObserver' in window){
+    observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)) play(current);},{threshold:0.35});
+    observer.observe(find('.chat-player'));
+  }
 })();
 </script>
 </body>
