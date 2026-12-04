@@ -730,7 +730,7 @@
       if (loaded || document.documentElement.dataset.theme !== 'art') return;
       loaded = true;
       const script = document.createElement('script');
-      script.src = 'museum-slideshow.js?v=random-start';
+      script.src = 'museum-slideshow.js?v=collection-opening';
       script.onerror = () => { loaded = false; };
       document.head.append(script);
     }
