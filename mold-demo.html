@@ -46,6 +46,13 @@ nav{min-height:0;overflow-y:auto}
 #shape-nodes .node-hit{fill:transparent;stroke:none;pointer-events:all;touch-action:none;cursor:grab}
 #shape-nodes .node-hit:active{cursor:grabbing}
 #shape-nodes .active-node{fill:#d79833}
+</style><style>
+html.workbench-cup main {display:grid;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto}
+.workbench-cup main > :is(nav,aside){display:none}
+.workbench-cup #stage {grid-column:1;grid-row:1;min-height:0;height:auto}
+#cup-sample-controls {display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:5px;padding:6px;background:#211f1f;color:#fff3e7}
+#cup-sample-controls button {color:inherit;background:transparent;border:1px solid #897d74;border-radius:24px;padding:5px 10px;font:600 13px/1.25 var(--mono);min-height:32px}
+#cup-sample-controls button[aria-pressed=true] {color:#211f1f;background:#f5ebdd}
 </style></head><body class="fv-theme-dark"><main>
 <nav aria-label="Featured Mold tools"><strong>Tools</strong>
 <button data-tool="orbit" data-icon="rotate" aria-pressed="true">Orbit</button>
@@ -72,7 +79,7 @@ nav{min-height:0;overflow-y:auto}
 <button class="choice" data-finish="fp_steel_polished" aria-pressed="true"><span class="swatch" style="--sample:linear-gradient(120deg,#474c50,#fff 49%,#777e83 65%,#b9c1c5)"></span>Polished stainless steel</button>
 <button class="choice" data-finish="chalk" aria-pressed="false"><span class="swatch" style="--sample:#f4f0e7"></span>Porcelain</button>
 <button class="choice" data-finish="copper" aria-pressed="false"><span class="swatch" style="--sample:linear-gradient(120deg,#864730,#e4ac87 48%,#ac694e)"></span>Copper</button>
-<label id="pla-options" hidden>Filament color <output id="pla-value">#527BAC</output><input type="color" id="pla-color" value="#527bac" style="display:block;width:100%;height:32px;padding:2px;cursor:pointer"></label></fieldset><fieldset data-settings="brief" hidden><legend>Vessel specifications</legend><pre id="brief-text" style="white-space:pre-wrap;font:inherit;margin:0 0 8px"></pre><button id="save-brief" class="choice">Download brief ↓</button></fieldset></div></aside></main>
+<label id="pla-options" hidden>Filament color <output id="pla-value">#527BAC</output><input type="color" id="pla-color" value="#527bac" style="display:block;width:100%;height:32px;padding:2px;cursor:pointer"></label></fieldset><fieldset data-settings="brief" hidden><legend>Vessel specifications</legend><pre id="brief-text" style="white-space:pre-wrap;font:inherit;margin:0 0 8px"></pre><button id="save-brief" class="choice">Download brief ↓</button></fieldset></div></aside><div id="cup-sample-controls" hidden aria-label="Cup preview controls"><button type="button" data-cup-finish="clay" aria-pressed="true">Clay</button><button type="button" data-cup-finish="chalk" aria-pressed="false">Porcelain</button><button type="button" id="cup-turn">Turn cup</button></div></main>
 <script>var FervorDemoThree=(()=>{var Aa=Object.defineProperty;var Jc=Object.getOwnPropertyDescriptor;var $c=Object.getOwnPropertyNames;var Kc=Object.prototype.hasOwnProperty;var Qc=(i,t)=>{for(var e in t)Aa(i,e,{get:t[e],enumerable:!0})},jc=(i,t,e,n)=>{if(t&&typeof t=="object"||typeof t=="function")for(let s of $c(t))!Kc.call(i,s)&&s!==e&&Aa(i,s,{get:()=>t[s],enumerable:!(n=Jc(t,s))||n.enumerable});return i};var th=i=>jc(Aa({},"__esModule",{value:!0}),i);var wm={};Qc(wm,{BufferAttribute:()=>Oe,BufferGeometry:()=>hn,DirectionalLight:()=>ds,HemisphereLight:()=>ls,Mesh:()=>ae,MeshStandardMaterial:()=>kn,OrthographicCamera:()=>ei,SRGBColorSpace:()=>Se,Scene:()=>ti,Vector3:()=>z,WebGLRenderer:()=>va,setupEnvironment:()=>Em});/**
  * @license
  * Copyright 2010-2026 Three.js Authors
@@ -5688,10 +5695,12 @@ window.MoldViewport = function(stage) {
     {height:82, profile:[19,25,30,28,22,17,18,23,27]}
   ];
   const pick=values=>values[Math.floor(Math.random()*values.length)];
+  const sampleCup=new URLSearchParams(location.search).get('view')==='workbench';
+  if(sampleCup)document.documentElement.classList.add('workbench-cup');
   let last=-1;
   try {last=Number(sessionStorage.getItem('mold-demo-form')??-1);} catch {}
   const index=pick(forms.map((_,i)=>i).filter(i=>i!==last));
-  try {sessionStorage.setItem('mold-demo-form',String(index));} catch {}
+  try {if(!sampleCup)sessionStorage.setItem('mold-demo-form',String(index));} catch {}
   const form=forms[index], widthScale=.90+Math.random()*.12;
   const state={mode:'vessel',height:Math.min(108,Math.max(52,form.height+pick([-3,0,3]))),
     profile:form.profile.map(radius=>Math.round(radius*widthScale*2)/2),
@@ -5699,6 +5708,7 @@ window.MoldViewport = function(stage) {
     pattern:pick(['spiral','flutes','bands','diamond','none']),texture:'smooth',pitch:pick([8,10,12,14,16]),
     relief:pick([.6,.9,1.2,1.5]),handleStyle:pick(['none','vertical','angular']),handleThickness:5.5,handleReach:17,handleSpan:32,
     material:'fp_steel_polished',grid:true,spacing:.2};
+  if(sampleCup) Object.assign(state,{height:57,profile:[21,24,27,28,28,28,28,28,27],pattern:'bands',pitch:14,relief:2.4,wall:2.5,base:4,handleStyle:'vertical',handleSpan:32,handleReach:16,material:'clay'});
   for(const b of document.querySelectorAll('[data-icon]')) {
     const name=b.dataset.icon;
     const custom={surface:'<path d="m3 15 7-9m-2 13L18 5m-4 14 7-9"/>',walls:'<path d="M4 5v14h16V5M8 5v10h8V5"/>',brief:'<path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h5"/>',mug:'<path d="M4 4h12v15H4z M16 6h2a4 4 0 0 1 0 8h-2"/>',palette:'<circle cx="12" cy="12" r="8"/><path d="M7 17 17 7a7 7 0 0 1-10 10Z" fill="currentColor"/>'};
@@ -5894,6 +5904,23 @@ window.MoldViewport = function(stage) {
   }
   if(host)new MutationObserver(syncTheme).observe(host,{attributes:true,attributeFilter:['data-theme','data-art-light']});
   systemDark.addEventListener('change',syncTheme);
-  syncTheme();fit();rebuild();choose('shape');
+  syncTheme();fit();rebuild();choose(sampleCup?'orbit':'shape');
+  if(sampleCup){
+    const controls=by('cup-sample-controls');
+    controls.hidden=false;
+    controls.onclick=event=>{
+      const button=event.target.closest('button');
+      if(!button)return;
+      if(button.id==='cup-turn'){run();return;}
+      stop();state.material=button.dataset.cupFinish;appearance();
+      controls.querySelectorAll('[data-cup-finish]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    };
+    if(!reduced.matches){
+      const observer=new IntersectionObserver(entries=>{
+        if(entries.some(e=>e.isIntersecting)){observer.disconnect();run();}
+      },{threshold:.55});
+      observer.observe(stage);
+    }
+  }
 })();
 </script></body></html>
