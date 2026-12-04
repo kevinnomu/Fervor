@@ -2,7 +2,7 @@
 import re
 from shutil import copyfile
 from pathlib import Path
-from zipfile import ZipFile
+from zipfile import ZipFile, ZIP_DEFLATED
 
 from guide_update import devlog_html
 
@@ -34,11 +34,27 @@ def apply_site_template(page, landing, filename):
     return page.replace('href="https://www.instagram.com/kevin.nomu/">Contact', 'href="mailto:kevin.nomu@gmail.com">Contact')
 
 
+def add_mold_kitchen_use(studio):
+    """Include material guidance in the hosted editor and its standalone download."""
+    hooks = {
+        b' function createPicker(prefix){': (ROOT / 'mold-kitchen-use.js').read_bytes() + b'\n',
+        b'  selectedName.textContent=shortName(selectedId);': b'  showKitchenUse(panel, selectedId, shortName(selectedId), surface);\n',
+        b'/* A single material workflow in the existing Fervor inspector. */': (ROOT / 'mold-kitchen-use.css').read_bytes() + b'\n',
+    }
+    for marker, addition in hooks.items():
+        if studio.count(marker) != 1:
+            raise ValueError('Cannot locate the Mold material picker hook: ' + marker.decode())
+        if addition + marker not in studio:
+            studio = studio.replace(marker, addition + marker, 1)
+    return studio
+
+
 def build():
     with ZipFile(ROOT / STUDIO_PACKAGE) as package:
         if package.namelist() != ['FERVOR_Studio.html']:
             raise ValueError('Expected a release ZIP containing only FERVOR_Studio.html.')
-        studio = package.read('FERVOR_Studio.html')
+        offline_studio = add_mold_kitchen_use(package.read('FERVOR_Studio.html'))
+        studio = offline_studio
     if b'id="fv-startup"' not in studio or b'id="fv-home-stage"' not in studio:
         raise ValueError('The release must contain the Studio loading screen and workspace.')
     landing = (ROOT / 'landing.html').read_text(encoding='utf-8')
@@ -124,8 +140,9 @@ def build():
     (app_dir / 'welcome.html').write_text(welcome, encoding='utf-8')
     (home_dir / 'index.html').write_text(landing.replace(f'/{RELEASE}', './' + RELEASE), encoding='utf-8')
     (home_dir / RELEASE).unlink(missing_ok=True)
-    for directory in (app_dir, home_dir):
-        copyfile(ROOT / STUDIO_PACKAGE, directory / STUDIO_PACKAGE)
+    with ZipFile(app_dir / STUDIO_PACKAGE, 'w', compression=ZIP_DEFLATED) as package:
+        package.writestr('FERVOR_Studio.html', offline_studio)
+    copyfile(app_dir / STUDIO_PACKAGE, home_dir / STUDIO_PACKAGE)
 
 
 if __name__ == '__main__':

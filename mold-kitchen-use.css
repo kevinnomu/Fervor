@@ -1,0 +1,8 @@
+#fv-mold .md-kitchen-use{margin:12px 0;padding:10px 0;border-block-end:1px dotted var(--fx-line-2);color:var(--fx-text);font-size:12px;line-height:1.45}
+#fv-mold .md-kitchen-use h4{margin:0 0 7px;font:inherit;font-weight:700}
+#fv-mold .md-kitchen-use dl{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:4px;margin:0}
+#fv-mold .md-kitchen-use :is(dt,dd){margin:0;overflow-wrap:anywhere}
+#fv-mold .md-kitchen-use dd{font-weight:600}
+#fv-mold .md-kitchen-use details{margin-top:8px}
+#fv-mold .md-kitchen-use summary{cursor:pointer}
+#fv-mold .md-kitchen-use details a{display:block;width:fit-content;color:inherit;text-decoration:underline}
