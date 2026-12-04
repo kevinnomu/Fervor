@@ -5690,7 +5690,7 @@ window.MoldViewport = function(stage) {
     wall:pick([1.5,2,2.5,3]),base:pick([3,4,5]),hollow:true,crossSection:'circle',
     pattern:pick(['spiral','flutes','bands','diamond','none']),texture:'smooth',pitch:pick([8,10,12,14,16]),
     relief:pick([.6,.9,1.2,1.5]),handleStyle:pick(['none','vertical','angular']),handleThickness:5.5,handleReach:17,handleSpan:32,
-    material:pick(['fp_steel_polished','stonewareSage','clay']),grid:true,spacing:.2};
+    material:'fp_steel_polished',grid:true,spacing:.2};
   for(const b of document.querySelectorAll('[data-icon]')) {
     const name=b.dataset.icon;
     const custom={surface:'<path d="m3 15 7-9m-2 13L18 5m-4 14 7-9"/>',walls:'<path d="M4 5v14h16V5M8 5v10h8V5"/>',brief:'<path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h5"/>',mug:'<path d="M4 4h12v15H4z M16 6h2a4 4 0 0 1 0 8h-2"/>',palette:'<circle cx="12" cy="12" r="8"/><path d="M7 17 17 7a7 7 0 0 1-10 10Z" fill="currentColor"/>'};
