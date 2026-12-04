@@ -5664,9 +5664,27 @@ window.MoldViewport = function(stage) {
     handles:['Handles','Choose a handle profile and orbit the vessel to inspect the join.'],
     materials:['Materials','Compare how the same form catches light in steel, stoneware or terracotta.']
   };
-  const state={mode:'vessel',height:80,profile:MoldMesh.example.slice(),wall:2,base:3,hollow:true,crossSection:'circle',
-    pattern:'spiral',texture:'smooth',pitch:11,relief:1.2,handleStyle:'vertical',handleThickness:5.5,handleReach:17,handleSpan:32,
-    material:'fp_steel_polished',grid:true,spacing:.2};
+  // Nine radius samples, from foot to rim, in millimetres.
+  const forms=[
+    {height:70, profile:[19,24,27,29,30,31,32,33,34]},
+    {height:94, profile:[16,24,31,32,29,22,15,12,14]},
+    {height:55, profile:[14,20,25,29,33,36,38,39,40]},
+    {height:78, profile:[20,24,26,27,27,27,27,27,28]},
+    {height:104,profile:[18,21,23,24,24,23,21,19,20]},
+    {height:82, profile:[19,25,30,28,22,17,18,23,27]}
+  ];
+  const pick=values=>values[Math.floor(Math.random()*values.length)];
+  let last=-1;
+  try {last=Number(sessionStorage.getItem('mold-demo-form')??-1);} catch {}
+  const index=pick(forms.map((_,i)=>i).filter(i=>i!==last));
+  try {sessionStorage.setItem('mold-demo-form',String(index));} catch {}
+  const form=forms[index], widthScale=.90+Math.random()*.12;
+  const state={mode:'vessel',height:Math.min(108,Math.max(52,form.height+pick([-3,0,3]))),
+    profile:form.profile.map(radius=>Math.round(radius*widthScale*2)/2),
+    wall:pick([1.5,2,2.5,3]),base:pick([3,4,5]),hollow:true,crossSection:'circle',
+    pattern:pick(['spiral','flutes','bands','diamond','none']),texture:'smooth',pitch:pick([8,10,12,14,16]),
+    relief:pick([.6,.9,1.2,1.5]),handleStyle:pick(['none','vertical','angular']),handleThickness:5.5,handleReach:17,handleSpan:32,
+    material:pick(['fp_steel_polished','stonewareSage','clay']),grid:true,spacing:.2};
   for(const b of document.querySelectorAll('[data-icon]')) {
     const name=b.dataset.icon;
     const custom={surface:'<path d="m3 15 7-9m-2 13L18 5m-4 14 7-9"/>',walls:'<path d="M4 5v14h16V5M8 5v10h8V5"/>',brief:'<path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h5"/>',mug:'<path d="M4 4h12v15H4z M16 6h2a4 4 0 0 1 0 8h-2"/>',palette:'<circle cx="12" cy="12" r="8"/><path d="M7 17 17 7a7 7 0 0 1-10 10Z" fill="currentColor"/>'};
@@ -5758,6 +5776,8 @@ window.MoldViewport = function(stage) {
     input.value=state[key];out.textContent=state[key]+' mm';
     input.oninput=()=>{stop();state[key]=Number(input.value);out.textContent=input.value+' mm';edit();};
   }
+  by('rib-pattern').value=state.pattern;
+  by('pitch').disabled=by('relief').disabled=state.pattern==='none';
   by('rib-pattern').onchange=e=>{
     state.pattern=e.target.value;
     by('pitch').disabled=by('relief').disabled=state.pattern==='none';
