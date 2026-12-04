@@ -1,7 +1,6 @@
 """Build the Studio and its optional companion landing page from local files."""
 import re
 from shutil import copyfile
-from subprocess import run
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -58,11 +57,16 @@ def build():
         (path / 'devlog.html').write_text(guide_page, encoding='utf-8')
     (home_dir / 'devlog.html').write_bytes((home_dir / 'guide.html').read_bytes())
     (home_dir / 'fervor-share.png').write_bytes((ROOT / 'fervor-share.png').read_bytes())
-    (app_dir / 'index.html').write_bytes(studio)
-    copyfile(ROOT / 'signin.html', app_dir / 'signin.html')
-    with (ROOT / 'account-profiles.patch').open('rb') as changes:
-        run(['patch', '-s', '-f', '-o', str(app_dir / 'account-studio.html'),
-             str(app_dir / 'index.html')], stdin=changes, check=True)
+    entrance = ROOT / 'studio-entrance.html'
+    copyfile(entrance, app_dir / 'index.html')
+    # Old sign-in bookmarks use the same entrance as the company site.
+    redirect = '<meta charset="utf-8"><title>FERVOR</title><script>location.replace("./" + location.search + location.hash)</script><a href="./">Open FERVOR</a>'
+    for alias in ('signin.html', 'account-studio.html'):
+        (app_dir / alias).write_text(redirect, encoding='utf-8')
+    guard = b'<script>if (!window.FervorHostedSession) location.replace("./" + location.search + location.hash)</script>'
+    if b'window.FervorHostedSession' not in studio:
+        raise ValueError('The browser edition needs account support.')
+    (app_dir / 'studio.html').write_bytes(studio.replace(b'<head>', b'<head>' + guard, 1))
     welcome = landing.replace('https://app.usefervor.com', './index.html').replace(
         f'href="/{RELEASE}" download', 'href="./index.html" download="FERVOR_Studio.html"')
     (app_dir / 'welcome.html').write_text(welcome, encoding='utf-8')
