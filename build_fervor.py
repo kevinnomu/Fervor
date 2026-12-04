@@ -31,7 +31,7 @@ def apply_site_template(page, landing, filename):
             block = block.replace('href="#', 'href="index.html#')
             block = block.replace(f'href="{filename}"', f'href="{filename}" aria-current="page"')
         page = re.sub(pattern, lambda _: block, page, count=1, flags=re.S)
-    return page
+    return page.replace('href="https://www.instagram.com/kevin.nomu/">Contact', 'href="mailto:kevin.nomu@gmail.com">Contact')
 
 
 def build():
@@ -69,7 +69,7 @@ def build():
     gate_page = gate_page.replace('</head>', handoff + '</head>', 1)
     (app_dir / 'index.html').write_text(gate_page.replace('<!-- HOMEPAGE_SIGNATURE -->', signature), encoding='utf-8')
     # Old sign-in bookmarks use the same entrance as the company site.
-    redirect = '<meta charset="utf-8"><title>FERVOR</title><script>location.replace("./" + location.search + location.hash)</script><a href="./">Open FERVOR</a>'
+    redirect = '<meta charset="utf-8"><title>FERVOR</title><script>const url=new URL("./",location.href);url.search=location.search;url.searchParams.set("entry","signin");url.hash=location.hash;location.replace(url.href)</script><a href="./">Open FERVOR</a>'
     for alias in ('signin.html', 'account-studio.html'):
         (app_dir / alias).write_text(redirect, encoding='utf-8')
     guard = b'<script>if (!window.FervorHostedSession) location.replace("./" + location.search + location.hash)</script>'
@@ -112,6 +112,8 @@ def build():
     studio = studio.replace(b'function alignOpening(curtain) {',
                             b'function alignOpening(curtain) { window.alignStudioHero?.();', 1)
     studio = studio.replace(b'</head>', studio_styles + (logo_vars + handoff).encode() + b'</head>', 1)
+    # The Studio footer and its embedded template both contain the Contact link.
+    studio = studio.replace(b'https://www.instagram.com/kevin.nomu/', b'mailto:kevin.nomu@gmail.com')
     (app_dir / 'studio.html').write_bytes(studio.replace(b'<head>', b'<head>' + guard, 1))
     welcome = landing.replace('https://app.usefervor.com', './index.html').replace(
         f'href="/{RELEASE}" download', 'href="./index.html" download="FERVOR_Studio.html"')
