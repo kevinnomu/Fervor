@@ -1,0 +1,12 @@
+#fv-mold .fv-mold-menu-group + .fv-mold-menu-group {border-top:1px dotted var(--fx-line-2)}
+html body #fv-mold .fv83-top .fv-mold-menu-group > summary {
+ display:flex;justify-content:space-between;width:100%;min-height:44px;padding:6px 10px;
+ border:0;border-radius:4px;background:transparent;color:inherit;text-align:left;
+ font:700 12px var(--fx-mono);cursor:pointer;
+}
+#fv-mold .fv-mold-menu-group > summary::after {
+ content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+ transform:rotate(45deg);margin-inline-end:3px;
+}
+#fv-mold .fv-mold-menu-group[open] > summary::after {transform:rotate(225deg)}
+#fv-mold .fv-mold-menu-group > div {padding:0 2px 6px 8px}

@@ -5,6 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from guide_update import devlog_html
+from mold_menu import apply as group_mold_menu
 
 ROOT = Path(__file__).resolve().parent
 RELEASE = 'FERVOR_9_1_12_MVP.html'
@@ -53,7 +54,7 @@ def build():
     with ZipFile(ROOT / STUDIO_PACKAGE) as package:
         if package.namelist() != ['FERVOR_Studio.html']:
             raise ValueError('Expected a release ZIP containing only FERVOR_Studio.html.')
-        offline_studio = add_mold_kitchen_use(package.read('FERVOR_Studio.html'))
+        offline_studio = group_mold_menu(add_mold_kitchen_use(package.read('FERVOR_Studio.html')))
         studio = offline_studio
     if b'id="fv-startup"' not in studio or b'id="fv-home-stage"' not in studio:
         raise ValueError('The release must contain the Studio loading screen and workspace.')
