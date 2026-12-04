@@ -1,4 +1,5 @@
 """Build the Studio and its optional companion landing page from local files."""
+import re
 from shutil import copyfile
 from subprocess import run
 from pathlib import Path
@@ -9,6 +10,26 @@ from guide_update import devlog_html
 ROOT = Path(__file__).resolve().parent
 RELEASE = 'FERVOR_9_1_12_MVP.html'
 STUDIO_PACKAGE = 'FERVOR_Studio_Offline.zip'
+
+
+def apply_site_template(page, landing, filename):
+    """Use the homepage shell with the article's own title, content and artwork."""
+    blocks = [
+        r'<style>.*?</style>',
+        r'<header class="masthead">.*?</header>',
+        r'<script id="page-controls">.*?</script>',
+        r'<script>\(\(\) => \{\s*const (?:panel|root) = document\.getElementById\(\'fv-radio\'\);.*?</script>',
+    ]
+    for pattern in blocks:
+        shared = re.search(pattern, landing, re.S)
+        if shared is None or not re.search(pattern, page, re.S):
+            raise ValueError(f'Missing shared template block for {filename}: {pattern}')
+        block = shared.group()
+        if block.startswith('<header'):
+            block = block.replace('href="#', 'href="index.html#')
+            block = block.replace(f'href="{filename}"', f'href="{filename}" aria-current="page"')
+        page = re.sub(pattern, lambda _: block, page, count=1, flags=re.S)
+    return page
 
 
 def build():
@@ -30,6 +51,7 @@ def build():
             copyfile(ROOT / name, path / name)
         for filename in ('art.html', 'radio.html', 'stitch.html', 'mold.html', 'guide.html'):
             content = (ROOT / filename).read_text(encoding='utf-8')
+            content = apply_site_template(content, landing, filename)
             if path == app_dir:
                 content = content.replace('href="index.html', 'href="welcome.html')
             (path / filename).write_text(content, encoding='utf-8')
