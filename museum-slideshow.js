@@ -423,13 +423,19 @@ const PROVIDERS=[{name:'Minneapolis Institute of Art',search:fetchMinneapolis},
  return {providers:PROVIDERS, fetchCleveland, fetchMinneapolis};
 }
 
-async function scan({round,limit,onBatch,active=()=>true}){
+async function scan({round,limit,onBatch,active=()=>true,randomOrder=false}){
  let requests=0, allowance=0, errors=0, successes=0;
  const attempted=new Set();
  const batchSources=sources(async (url,timeout)=>{
   if(!active()||requests>=limit||allowance<1)throw Error('Artwork scan paused');
   requests++;allowance--;return getJSON(url,timeout);
  },round).providers;
+ if(randomOrder){
+  for(let i=batchSources.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [batchSources[i],batchSources[j]]=[batchSources[j],batchSources[i]];
+  }
+ }
  const topicBank=innerWidth<700?MOBILE_TOPICS:TOPICS;
  const stats=()=>({requests,errors,successes,sources:attempted.size});
  // On the first pass reserve a request for every source and a second for Met detail.
@@ -497,24 +503,26 @@ window.FervorArtworkRepository=Object.freeze({
   }
   addWorks(repository.seeds);
   const seedIds = new Set(works.keys());
+  const sourceOpening = !!document.getElementById('wordmark-slot');
   const cached = read('catalog', []);
   if (Array.isArray(cached)) addWorks(cached);
   const savedSeen = read('seen', []);
   const seen = new Set(Array.isArray(savedSeen) ? savedSeen : []);
-  let lastScan = Number(read('lastScan', 0)) || 0;
+  let lastScan = works.size > seedIds.size ? Number(read('lastScan', 0)) || 0 : 0;
   let discovering = false;
   async function discover() {
     if (!active() || document.hidden || discovering || Date.now()-lastScan<60000) return;
     discovering = true;
     lastScan = Date.now();
     save('lastScan', lastScan);
-    const round = (Number(read('round',0))||0)+1;
+    const round = (Number(read('round',0)) || (sourceOpening ? Math.floor(Math.random()*120) : 0))+1;
     save('round',round);
     try {
       await repository.scan({
-        round, limit: 12, active: () => active() && !document.hidden,
+        round, limit: 12, randomOrder: sourceOpening && !current, active: () => active() && !document.hidden,
         onBatch(items) {
           addWorks(items);
+          if (items.length && sourceOpening && !current && !busy && active() && !document.hidden) show();
           if(items.length) save('catalog',[...works.values()].filter(work=>!seedIds.has(work.id)).slice(-500));
         }
       });
@@ -605,7 +613,7 @@ window.FervorArtworkRepository=Object.freeze({
     play.setAttribute('aria-label',label);
     play.title=label;
     play.querySelector('path').setAttribute('d',paused?'m5 3 7 5-7 5z':'M5 3v10M11 3v10');
-    if (active() && !document.hidden && !paused && !busy) timer=setTimeout(next,interval);
+    if (active() && !document.hidden && (!paused || !current) && !busy) timer=setTimeout(next,interval);
   }
   function loadImage(url, samplePixels=true) {
     return new Promise((resolve,reject)=>{
@@ -640,17 +648,11 @@ window.FervorArtworkRepository=Object.freeze({
   function candidates() {
     const options=[...works.values()].filter(work=>work.id!==current &&
       !(rejected.get(work.id)>Date.now()) && (bundled.has(work.id)||quality.known(work)));
-    if (!current && document.getElementById('wordmark-slot')) {
-      // Start with a local image so museum response times cannot bias the opening.
+    if (!current && sourceOpening) {
       const previous = read('opening', null);
-      const local = options.filter(work => bundled.get(work.id));
-      const choices = local.filter(work => work.id !== previous);
-      if (local.length) {
-        const pool = choices.length ? choices : local;
-        const first = pool[Math.floor(Math.random() * pool.length)];
-        return [first, ...local.filter(work => work !== first),
-          ...options.filter(work => !bundled.get(work.id))];
-      }
+      const pool = options.filter(work => !seedIds.has(work.id));
+      return pool.map(work => ({work, rank: Math.random() + (work.id === previous ? 0 : 2) +
+        (seen.has(work.id) ? 0 : 1)})).sort((a,b) => b.rank-a.rank).map(item => item.work);
     }
     if (!current) {
       const previous = read('opening', null);
