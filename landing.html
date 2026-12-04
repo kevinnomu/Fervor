@@ -445,7 +445,7 @@
         grid-template-rows:auto minmax(32px,auto);align-items:center;gap:4px;
         padding-inline:clamp(6px,2vw,14px);
       }
-      .masthead #fv-radio {grid-area:1 / 1 / 2 / -1;justify-self:stretch;padding-right:34px}
+      .masthead #fv-radio {grid-area:1 / 1 / 2 / -1;justify-self:center;width:max-content;max-width:calc(100% - 68px);padding:0}
       .masthead #theme {grid-area:1 / 3;align-self:center;width:32px;height:32px;padding:4px}
       .masthead .station {grid-area:2 / 2;min-width:0}
       .masthead #wordmark-dock {display:grid;place-items:center;width:36px;height:36px;min-height:0}
@@ -471,6 +471,16 @@
         width:fit-content;max-width:100%;min-height:44px;align-self:center;
         margin-inline:auto;padding:9px 20px;font-size:14px;
       }
+    }
+    @media(max-width:760px){
+      .masthead :is(.nav-start,.nav-end){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:200px}
+      .masthead nav summary,.masthead .nav-end > a {justify-content:center}
+      .masthead .fv-radio-line{width:max-content;max-width:100%;margin-inline:auto}
+    }
+    @media(max-width:400px){
+      .masthead #fv-radio{font-size:clamp(8px,2.5vw,10px)}
+      .masthead .fv-radio-line,.masthead .fv-radio-station{gap:3px}
+      .masthead .fv-radio-timer{min-width:18px}
     }
     /* Animated inherited colors keep section headings, navigation and dividers in step. */
     @property --art-ink {syntax:"<color>";inherits:true;initial-value:#fff}
