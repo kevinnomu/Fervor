@@ -38,6 +38,12 @@ nav{min-height:0;overflow-y:auto}
  #stage{grid-area:2/1;min-height:0}aside{grid-area:3/1;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-content:start;min-height:0;max-height:240px;padding:12px;gap:12px;border-left:0;border-top:1px solid var(--line)}
  aside header{border:0;margin:0}#profile{max-height:76px}aside #guide{font-size:12px;line-height:1.4;margin:0}
 }
+#shape-nodes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:hidden}
+#shape-nodes[hidden]{display:none}
+#shape-nodes circle{fill:#26302f;stroke:#fff8ee;stroke-width:1.5}
+#shape-nodes .node-hit{fill:transparent;stroke:none;pointer-events:all;touch-action:none;cursor:grab}
+#shape-nodes .node-hit:active{cursor:grabbing}
+#shape-nodes .active-node{fill:#d79833}
 </style></head><body class="fv-theme-dark"><main>
 <nav aria-label="Featured Mold tools"><strong>Tools</strong>
 <button data-tool="orbit" data-icon="rotate" aria-pressed="true">Orbit</button>
@@ -48,7 +54,7 @@ nav{min-height:0;overflow-y:auto}
 <button data-tool="materials" data-icon="palette" aria-pressed="false">Materials</button>
 <button data-tool="brief" data-icon="brief" aria-pressed="false">Brief</button>
 <button class="fit" id="fit" data-icon="full">Fit</button></nav>
-<div id="stage" tabindex="0" aria-label="3D vessel. Drag horizontally or use the arrow keys to orbit."><canvas id="md-grid"></canvas><canvas id="md-surface"></canvas><span id="md-plate"></span><span id="md-scale"></span></div>
+<div id="stage" tabindex="0" aria-label="3D vessel. Drag horizontally or use the arrow keys to orbit."><canvas id="md-grid"></canvas><canvas id="md-surface"></canvas><svg id="shape-nodes" hidden aria-hidden="true"><polyline fill="none" stroke="#ffdf9c" stroke-width="1.2" stroke-dasharray="3 4"/></svg><span id="md-plate"></span><span id="md-scale"></span></div>
 <aside aria-label="Tool demonstration"><header><h1 id="tool-name">Orbit</h1><p id="guide" aria-live="polite">Turn the vessel to inspect the curve of the handle. Drag the model or move the rotation slider.</p><button class="replay" id="replay" type="button">↻ Replay</button></header>
 <div id="controls">
 <fieldset data-settings="orbit"><legend>View</legend><label>Rotation <output for="angle" id="degrees"></output><input type="range" id="angle" min="-180" max="180" value="24"></label></fieldset>
@@ -5660,7 +5666,7 @@ window.MoldViewport = function(stage) {
     walls:['Walls and base','Adjust the hollow interior. Orbit above the rim to inspect the wall.'],
     brief:['Design brief','Review the current dimensions and finish. Save this concept brief to discuss the design with a maker.'],
     orbit:['Orbit','Turn the vessel to see the handle join the body. Drag the model or move the rotation slider.'],
-    shape:['Shape morpher','Drag a profile point or adjust its radius. Raise the height to stretch the silhouette.'],
+    shape:['Shape morpher','Drag a point on the vessel sideways to change its width. Lift the rim to make the vessel taller.'],
     handles:['Handles','Choose a handle profile and orbit the vessel to inspect the join.'],
     materials:['Materials','Compare how the same form catches light in steel, stoneware or terracotta.']
   };
@@ -5694,6 +5700,48 @@ window.MoldViewport = function(stage) {
   const view=MoldViewport(stage);
   let faces, frame=0, demoFrame=0, timer=0, selected=8, current='orbit';
   const clamp=MoldMesh.clamp, tau=2*Math.PI;
+  const overlay=by('shape-nodes');
+  state.profileZ=MoldMesh.profileKnots(state.profile);
+  let scale=1, nodeDrag=null;
+  const dots=state.profile.map((_,i)=>{
+    const group=document.createElementNS(overlay.namespaceURI,'g');
+    for(const [radius,cls] of [[4.8,'node-dot'],[11,'node-hit']]){
+      const circle=document.createElementNS(overlay.namespaceURI,'circle');
+      circle.setAttribute('r',radius);circle.setAttribute('class',cls);
+      group.append(circle);
+    }
+    group.dataset.index=i;overlay.append(group);return group;
+  });
+  stage.onMoldProject=(project,cosYaw,sinYaw,pixelsPerMM)=>{
+    if(current!=='shape')return;
+    scale=pixelsPerMM;
+    const points=state.profile.map((radius,i)=>project([radius*cosYaw,-radius*sinYaw,state.profileZ[i]*state.height]));
+    overlay.firstElementChild.setAttribute('points',points.map(point=>point.join(',')).join(' '));
+    dots.forEach((group,i)=>{
+      group.setAttribute('transform','translate('+points[i].join(' ')+')');
+      group.firstElementChild.classList.toggle('active-node',i===selected);
+    });
+  };
+  overlay.onpointerdown=e=>{
+    const node=e.target.closest('[data-index]');
+    if(!node||nodeDrag||e.button!==0)return;
+    e.stopPropagation();e.preventDefault();stop();selected=Number(node.dataset.index);
+    nodeDrag={id:e.pointerId,x:e.clientX,y:e.clientY,r:state.profile[selected],z:state.profileZ[selected]*state.height,height:state.height,scale};
+    view.holdFrame(true);overlay.setPointerCapture(e.pointerId);outline();view.draw();
+  };
+  overlay.onpointermove=e=>{
+    if(nodeDrag?.id!==e.pointerId)return;
+    const d=nodeDrag;
+    state.profile[selected]=clamp(Math.round((d.r+(e.clientX-d.x)/d.scale)*2)/2,6,42);
+    const z=d.z-(e.clientY-d.y)/(d.scale*Math.max(.1,Math.cos(view.camera.pitch)));
+    if(selected===dots.length-1)state.height=clamp(Math.round(z),52,108);
+    else if(selected>0)state.profileZ[selected]=clamp(z/d.height,state.profileZ[selected-1]+.012,state.profileZ[selected+1]-.012);
+    edit();
+  };
+  overlay.onlostpointercapture=e=>{
+    if(nodeDrag?.id!==e.pointerId)return;
+    nodeDrag=null;view.holdFrame(false);edit();
+  };
   const readAngle=()=>Math.round(((view.camera.yaw*180/Math.PI+540)%360+360)%360-180);
   function updateView(){
     const angle=readAngle();by('angle').value=angle;by('degrees').textContent=angle+'°';view.draw();
@@ -5707,9 +5755,9 @@ window.MoldViewport = function(stage) {
   }
   function outline(){
     const radii=state.profile, r=MoldMesh.radiusAt;
-    const points=Array.from({length:49},(_,i)=>[r(radii,i/48)*1.3,92-84*i/48]);
+    const points=Array.from({length:49},(_,i)=>[r(radii,i/48,state.profileZ)*1.3,92-84*i/48]);
     const side=dir=>points.map(([x,y])=>(68+dir*x).toFixed(1)+','+y.toFixed(1));
-    const dots=radii.map((value,i)=>'<circle aria-current="'+(i===selected)+'" data-node="'+i+'" cx="'+(68+1.3*value)+'" cy="'+(92-i*10.5)+'" r="'+(i===selected?4.1:3.1)+'" fill="'+(i===selected?'#ffcfa6':'#e0c4a6')+'"/>').join('');
+    const dots=radii.map((value,i)=>'<circle aria-current="'+(i===selected)+'" data-node="'+i+'" cx="'+(68+1.3*value)+'" cy="'+(92-state.profileZ[i]*84)+'" r="'+(i===selected?4.1:3.1)+'" fill="'+(i===selected?'#ffcfa6':'#e0c4a6')+'"/>').join('');
     profile.innerHTML='<path d="M68 4v92 M5 50h130" stroke="#544b43" stroke-dasharray="2 4"/><polygon fill="#97857838" stroke="#cfb698" stroke-width="1.1" points="'+side(1).concat(side(-1).reverse()).join(' ')+'"/>'+dots;
     by('radius').value=radii[selected];by('radius-mm').textContent=radii[selected]+' mm';by('height').value=state.height;by('height-mm').textContent=state.height+' mm';
     by('handle').value=state.handleStyle;
@@ -5749,7 +5797,7 @@ window.MoldViewport = function(stage) {
     }
   }
   function choose(tool){
-    stop();current=tool;by('replay').hidden=['brief','walls','surface'].includes(tool);
+    stop();current=tool;overlay.toggleAttribute('hidden',tool!=='shape');view.draw();by('replay').hidden=['brief','walls','surface'].includes(tool);
     by('tool-name').textContent=tools[tool][0];by('guide').textContent=tools[tool][1];
     for(const b of document.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===tool));
     for(const section of document.querySelectorAll('[data-settings]'))section.hidden=section.dataset.settings!==tool;
