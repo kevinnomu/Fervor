@@ -319,24 +319,6 @@
     }
       .section .wrap {overflow-wrap:break-word}
 
-    .site-controls {
-      position:fixed;left:max(var(--gutter),env(safe-area-inset-left));
-      bottom:calc(62px + env(safe-area-inset-bottom));z-index:10;
-    }
-    .reading .site-controls {bottom:calc(12px + env(safe-area-inset-bottom))}
-    .site-controls #theme {
-      width:34px;height:34px;padding:0;background:var(--paper);color:var(--ink);
-      border:1px solid var(--muted);border-radius:7px;box-shadow:none;cursor:pointer;
-    }
-    [data-theme="art"] .site-controls #theme {background:#211c18;color:#fff3e9;border-color:#a19790}
-    .live-button {
-      pointer-events:auto;justify-self:center;display:inline-flex;align-items:center;gap:.45em;
-      min-height:30px;padding:4px 11px;border:1px solid color-mix(in srgb,currentColor 50%,transparent);
-      border-radius:999px;background:transparent;color:var(--ink);font:700 12px/1.2 var(--mono);cursor:pointer;
-    }
-    [data-theme="art"] .live-button {color:var(--art-ink,#fff);text-shadow:0 1px 2px var(--art-halo,#17130f)}
-    .live-button:focus-visible,.site-controls #theme:focus-visible {outline:2px solid currentColor;outline-offset:2px}
-    @media(max-width:760px){.site-controls #theme {width:42px;height:42px}}
     .masthead {
       --pill-glass:color-mix(in srgb,var(--paper) 52%,transparent);
       background:transparent;
@@ -346,7 +328,7 @@
     }
     .masthead nav {gap:6px}
     .masthead details[open] {z-index:2}
-    .masthead :is(summary, nav > a, .nav-panel a, .live-button) {
+    .masthead :is(summary, nav > a, .nav-panel a) {
       padding:4px 11px;
       border:1px dotted color-mix(in srgb,currentColor 75%,transparent);
       border-radius:999px;
@@ -358,7 +340,7 @@
       color:var(--art-ink,#fff);
       text-shadow:0 1px 2px var(--art-halo,#17130f);
     }
-    .masthead :is(summary,a,.live-button):focus-visible {
+    .masthead :is(summary,a,button):focus-visible {
       outline:2px solid currentColor;outline-offset:2px;
     }
     @media(max-width:760px) {
@@ -370,6 +352,35 @@
       .masthead .nav-start,.masthead .nav-end {grid-column:1/-1;justify-content:center}
       .masthead .nav-end {grid-row:4}
       .masthead .nav-start:has(details[open]) {z-index:2}
+    }
+    .masthead {grid-template-rows:auto 34px;align-items:center}
+    .masthead .station {grid-column:2;grid-row:2;grid-template-rows:1fr}
+    .masthead #fv-radio {
+      grid-column:1/-1;grid-row:1;justify-self:center;text-align:center;
+      max-width:100%;font:600 12px/1.35 var(--mono);
+    }
+    .masthead .fv-radio-line {gap:clamp(6px,1vw,14px)}
+    .masthead .fv-radio-station {gap:7px;font-weight:800;white-space:nowrap}
+    .masthead .fv-radio-station svg {width:16px;height:16px}
+    .masthead .fv-radio-timer {border:0;border-radius:0;min-width:24px;height:28px}
+    .masthead .radio-state {margin:1px 0 0;font-size:11px}
+    .masthead .radio-state:empty {display:none}
+    .masthead .theme-switch {
+      grid-column:3;grid-row:1;align-self:start;justify-self:end;
+      padding:7px 11px;font:800 12px/1.3 var(--mono);white-space:nowrap;
+    }
+    @media(max-width:760px) {
+      .masthead {grid-template-rows:auto 22px auto}
+      .masthead .station {grid-column:1/-1;grid-row:2}
+      .masthead .theme-switch {grid-column:2}
+    }
+    @media(max-width:520px) {
+      .masthead .theme-switch {grid-row:2;align-self:center;padding:3px 6px;font-size:10px}
+      .masthead #fv-radio {font-size:11px}
+      .masthead .fv-radio-line {gap:6px}
+    }
+    @media(max-width:370px) {
+      .masthead {grid-template-rows:auto 22px auto auto}
     }
   </style>
 </head>
@@ -384,9 +395,23 @@
       <a href="art.html">Art and collections</a><a href="radio.html">A radio in the studio</a>
     </div></details>
   </nav>
+  <div id="fv-radio" role="region" aria-label="BBC World Service radio">
+    <div class="fv-radio-line">
+      <a class="fv-radio-station" href="radio.html"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9h16v10H4zM5 9l13-5M13 13h4m-4 3h4"/><circle cx="8" cy="14" r="2"/></svg> BBC World Service</a>
+      <button type="button" data-mode="bulletin" aria-pressed="false">Hourly News</button>
+      <button type="button" data-mode="live" aria-pressed="false">Live</button>
+      <label class="fv-radio-timer" title="Set sleep timer">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg>
+      <output data-time-left></output>
+      <select aria-label="Radio sleep timer"><option value="0">Timer off</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="90">90 minutes</option></select>
+    </label>
+      <button type="button" data-transport aria-label="Play live radio" title="Play live radio">▶</button>
+    </div>
+    <p class="radio-state" role="status"></p>
+    <a class="radio-fallback" hidden>Listen on BBC ↗</a>
+  </div>
+  <button type="button" id="theme" class="theme-switch" aria-label="Theme Auto. Change appearance" title="Theme · Auto">THEME · AUTO</button>
   <div class="station">
-    <button type="button" class="live-button" aria-label="Play BBC World Service live" title="Play BBC World Service live" aria-pressed="false"><span aria-hidden="true">▶</span> Live</button>
-    <span id="live-status" class="radio-status" role="status"></span>
     <a id="wordmark-dock" href="#home" aria-label="FERVOR home"></a></div>
   <nav class="nav-end" aria-label="Company and help">
     <details name="company-navigation"><summary>Company</summary><div class="nav-panel">
@@ -396,9 +421,6 @@
     <a href="https://www.instagram.com/kevin.nomu/"><span>Contact ↗</span></a>
   </nav>
 </header>
-<div class="site-controls">
-  <button type="button" id="theme" class="theme-switch" aria-label="Theme Auto. Change appearance" title="Theme · Auto"></button>
-</div>
 <main>
   <section id="home" class="company-hero" aria-label="FERVOR by NOMU">
     <div class="fv-home-ambient" aria-hidden="true"><i class="fv-home-color fv-c1"></i><i class="fv-home-color fv-c2"></i><i class="fv-home-color fv-c3"></i><i class="fv-home-color fv-c4"></i><i class="fv-home-color fv-c5"></i><i class="fv-home-color fv-c6"></i><i class="fv-home-color fv-c7"></i><i class="fv-home-color fv-c8"></i><i class="fv-home-color fv-c9"></i><i class="fv-home-color fv-c10"></i></div>
@@ -682,6 +704,7 @@
   const themePicker = document.querySelector('#theme');
   function applyTheme(value) {
     document.documentElement.dataset.theme = value;
+    themePicker.textContent = 'THEME · ' + value.toUpperCase();
     themePicker.title = 'Theme · ' + value + '. Change appearance';
     themePicker.setAttribute('aria-label', 'Theme ' + value + '. Change appearance');
     themePicker.dataset.value = value;
@@ -739,58 +762,121 @@
   })();
 </script>
 <script>(() => {
-  const button = document.querySelector('.live-button');
-  const glyph = button.querySelector('span');
-  const status = document.getElementById('live-status');
-  const streams = ['https://stream.live.vc.bbcmedia.co.uk/bbc_world_service'];
+  const panel = document.getElementById('fv-radio');
+  const transport = panel.querySelector('[data-transport]');
+  const modes = [...panel.querySelectorAll('[data-mode]')];
+  const status = panel.querySelector('.radio-state');
+  const fallback = panel.querySelector('.radio-fallback');
+  const timer = panel.querySelector('select');
+  const remaining = panel.querySelector('output');
+  const api = 'https://fervor-design-chat.onrender.com/api/radio';
+  const streams = {
+    bulletin: [api + '/bulletin/play'],
+    live: ['https://stream.live.vc.bbcmedia.co.uk/bbc_world_service']
+  };
   if (new Audio().canPlayType('application/vnd.apple.mpegurl')) {
-    streams.push('https://a.files.bbci.co.uk/media/live/manifesto/audio/simulcast/hls/nonuk/sbr_low/ak/bbc_world_service.m3u8');
+    streams.live.push('https://a.files.bbci.co.uk/media/live/manifesto/audio/simulcast/hls/nonuk/sbr_low/ak/bbc_world_service.m3u8');
   }
-  let current, timeout;
-  function show(symbol, label, message, playing = false) {
-    glyph.textContent = symbol;
-    button.title = label;
-    button.setAttribute('aria-label', label);
-    button.setAttribute('aria-pressed', String(playing));
+  const names = {live:'Live', bulletin:'Hourly News'};
+  let mode = 'live', audio = null, state = 'idle', attempt = 0, connectTimer;
+  let deadline = 0, sleepTick;
+
+  function display(next, message) {
+    state = next;
+    const active = next === 'playing' || next === 'loading';
+    for (const button of modes) {
+      button.setAttribute('aria-pressed', String(next !== 'idle' && mode === button.dataset.mode));
+    }
+    transport.textContent = active ? 'Ⅱ' : '▶';
+    transport.title = (active ? 'Pause ' : 'Play ') + names[mode];
+    transport.setAttribute('aria-label', transport.title);
     status.textContent = message;
+    fallback.hidden = next !== 'error';
+    fallback.href = mode === 'live' ? 'https://www.bbc.com/audio/play/live/bbc_world_service' : 'https://www.bbc.com/audio/brand/p002vsmz';
   }
-  function disconnect() {
-    clearTimeout(timeout);
-    const audio = current;
-    current = null;
+  function release() {
+    ++attempt;
+    clearTimeout(connectTimer);
     if (!audio) return;
-    audio.onplaying = audio.onerror = audio.onended = null;
-    audio.pause();
-    audio.removeAttribute('src');
-    audio.load();
-  }
-  function stop() {
-    disconnect();
-    show('▶', 'Play BBC World Service live', 'Radio stopped.');
+    const old = audio;
+    audio = null;
+    old.onplaying = old.onended = old.onerror = null;
+    old.pause();
+    old.removeAttribute('src');
+    old.load();
   }
   function play(index = 0) {
-    const audio = new Audio();
-    current = audio;
-    show('…', 'Cancel live radio', 'Connecting to BBC World Service.');
-    function failed() {
-      if (current !== audio) return;
-      disconnect();
-      if (index + 1 < streams.length) play(index + 1);
-      else show('↻', 'Retry BBC World Service live', 'Live radio is unavailable. Press Live to retry.');
-    }
-    audio.onerror = failed;
-    audio.onended = stop;
-    audio.onplaying = () => {
-      if (current !== audio) return;
-      clearTimeout(timeout);
-      show('Ⅱ', 'Pause BBC World Service live', 'BBC World Service is on air.', true);
+    const token = ++attempt;
+    const player = audio || new Audio();
+    audio = player;
+    const current = () => attempt === token && player === audio;
+    const failed = () => {
+      if (!current()) return;
+      release();
+      if (index + 1 < streams[mode].length) play(index + 1);
+      else display('error', names[mode] + ' is temporarily unavailable.');
     };
-    audio.src = streams[index];
-    timeout = setTimeout(failed, 15000);
-    audio.play().catch(failed);
+    display('loading', mode === 'live' ? 'Connecting…' : 'Loading latest bulletin…');
+    player.onerror = failed;
+    player.onplaying = () => {
+      if (!current()) return;
+      clearTimeout(connectTimer);
+      display('playing', mode === 'live' ? 'On air' : 'Latest BBC News bulletin');
+    };
+    player.onended = () => {
+      if (!current()) return;
+      release();
+      display('idle', 'Broadcast ended.');
+    };
+    if (!player.hasAttribute('src')) player.src = streams[mode][index];
+    clearTimeout(connectTimer);
+    connectTimer = setTimeout(failed, mode === 'live' ? 15000 : 45000);
+    player.play().catch(failed);
   }
-  button.addEventListener('click', () => current ? stop() : play());
-  window.addEventListener('pagehide', stop);
+  function pause(message = 'Paused') {
+    ++attempt;
+    clearTimeout(connectTimer);
+    if (mode === 'live') release();
+    else if (audio) {
+      audio.onplaying = audio.onerror = audio.onended = null;
+      audio.pause();
+    }
+    display('paused', message);
+  }
+  function select(next) {
+    if (mode === next && (state === 'playing' || state === 'loading')) return pause();
+    if (mode !== next) release();
+    mode = next;
+    play();
+  }
+  for (const button of modes) button.addEventListener('click', () => select(button.dataset.mode));
+  transport.addEventListener('click', () => select(mode));
+
+  function updateTimer() {
+    clearTimeout(sleepTick);
+    const left = deadline - Date.now();
+    if (deadline && left <= 0) {
+      deadline = 0;
+      timer.value = '0';
+      pause('Sleep timer ended.');
+    }
+    remaining.textContent = deadline ? Math.ceil(left / 60000) + 'm' : '';
+    if (deadline) sleepTick = setTimeout(updateTimer, Math.min(left, left % 60000 || 60000));
+  }
+  timer.addEventListener('change', () => {
+    deadline = Number(timer.value) ? Date.now() + Number(timer.value) * 60000 : 0;
+    updateTimer();
+  });
+  document.addEventListener('visibilitychange', updateTimer);
+
+  window.addEventListener('pagehide', () => {
+    release();
+    deadline = 0;
+    timer.value = '0';
+    updateTimer();
+    display('idle', '');
+  });
+  display('idle', '');
 })();
 </script>
 </body>
