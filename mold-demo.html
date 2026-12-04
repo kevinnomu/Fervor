@@ -64,7 +64,12 @@ nav{min-height:0;overflow-y:auto}
 <label>Spacing <output id="pitch-value"></output><input id="pitch" type="range" min="6" max="20" step=".5"></label>
 <label>Relief depth <output id="relief-value"></output><input id="relief" type="range" min=".2" max="2.4" step=".1"></label></fieldset>
 <fieldset data-settings="walls" hidden><legend>Hollow vessel</legend><label>Wall thickness <output id="wall-value"></output><input id="wall" type="range" min="1" max="5" step=".5"></label><label>Base thickness <output id="base-value"></output><input id="base" type="range" min="2" max="8" step=".5"></label></fieldset>
-<fieldset data-settings="materials" hidden><legend>Three demo finishes</legend><button class="choice" data-finish="fp_steel_polished" aria-pressed="true"><span class="swatch" style="--sample:linear-gradient(120deg,#474c50,#fff 49%,#777e83 65%,#b9c1c5)"></span>Polished stainless steel</button><button class="choice" data-finish="stonewareSage" aria-pressed="false"><span class="swatch" style="--sample:#82937b"></span>Sage stoneware</button><button class="choice" data-finish="clay" aria-pressed="false"><span class="swatch" style="--sample:#c97552"></span>Terracotta</button></fieldset><fieldset data-settings="brief" hidden><legend>Vessel specifications</legend><pre id="brief-text" style="white-space:pre-wrap;font:inherit;margin:0 0 8px"></pre><button id="save-brief" class="choice">Download brief ↓</button></fieldset></div></aside></main>
+<fieldset data-settings="materials" hidden><legend>Material</legend>
+<button class="choice" data-finish="clay" aria-pressed="false"><span class="swatch" style="--sample:#c97552"></span>Terracotta</button>
+<button class="choice" data-finish="fp_pla" aria-pressed="false"><span class="swatch" style="--sample:var(--pla-color,#527bac)"></span>PLA</button>
+<button class="choice" data-finish="fp_steel_polished" aria-pressed="true"><span class="swatch" style="--sample:linear-gradient(120deg,#474c50,#fff 49%,#777e83 65%,#b9c1c5)"></span>Polished stainless steel</button>
+<button class="choice" data-finish="chalk" aria-pressed="false"><span class="swatch" style="--sample:#f4f0e7"></span>Porcelain</button>
+<label id="pla-options" hidden>Filament color <output id="pla-value">#527BAC</output><input type="color" id="pla-color" value="#527bac" style="display:block;width:100%;height:32px;padding:2px;cursor:pointer"></label></fieldset><fieldset data-settings="brief" hidden><legend>Vessel specifications</legend><pre id="brief-text" style="white-space:pre-wrap;font:inherit;margin:0 0 8px"></pre><button id="save-brief" class="choice">Download brief ↓</button></fieldset></div></aside></main>
 <script>var FervorDemoThree=(()=>{var Aa=Object.defineProperty;var Jc=Object.getOwnPropertyDescriptor;var $c=Object.getOwnPropertyNames;var Kc=Object.prototype.hasOwnProperty;var Qc=(i,t)=>{for(var e in t)Aa(i,e,{get:t[e],enumerable:!0})},jc=(i,t,e,n)=>{if(t&&typeof t=="object"||typeof t=="function")for(let s of $c(t))!Kc.call(i,s)&&s!==e&&Aa(i,s,{get:()=>t[s],enumerable:!(n=Jc(t,s))||n.enumerable});return i};var th=i=>jc(Aa({},"__esModule",{value:!0}),i);var wm={};Qc(wm,{BufferAttribute:()=>Oe,BufferGeometry:()=>hn,DirectionalLight:()=>ds,HemisphereLight:()=>ls,Mesh:()=>ae,MeshStandardMaterial:()=>kn,OrthographicCamera:()=>ei,SRGBColorSpace:()=>Se,Scene:()=>ti,Vector3:()=>z,WebGLRenderer:()=>va,setupEnvironment:()=>Em});/**
  * @license
  * Copyright 2010-2026 Three.js Authors
@@ -5668,7 +5673,7 @@ window.MoldViewport = function(stage) {
     orbit:['Orbit','Turn the vessel to see the handle join the body. Drag the model or move the rotation slider.'],
     shape:['Shape morpher','Drag a point on the vessel sideways to change its width. Lift the rim to make the vessel taller.'],
     handles:['Handles','Choose a handle profile and orbit the vessel to inspect the join.'],
-    materials:['Materials','Compare how the same form catches light in steel, stoneware or terracotta.']
+    materials:['Materials','Compare the finishes on your vessel. Select PLA to choose a filament color.']
   };
   // Nine radius samples, from foot to rim, in millimetres.
   const forms=[
@@ -5748,7 +5753,13 @@ window.MoldViewport = function(stage) {
   }
   function fit(){view.fit();Object.assign(view.camera,{yaw:.38,pitch:.36,zoom:1.08,dy:Math.round(stage.clientHeight*.035)});updateView();}
   function appearance(){
-    const finish=MoldLook.presets[state.material],color=[1,3,5].map(i=>parseInt(finish.color.slice(i,i+2),16)/255);
+    const isPLA=state.material==='fp_pla';
+    const tint=by('pla-color').value;
+    by('pla-options').hidden=!isPLA;
+    by('pla-value').textContent=tint.toUpperCase();
+    by('pla-options').parentElement.style.setProperty('--pla-color',tint);
+    const preset=MoldLook.presets[state.material];
+    const finish=isPLA?{...preset,color:tint}:preset,color=[1,3,5].map(i=>parseInt(finish.color.slice(i,i+2),16)/255);
     const diameter=2*Math.max(...state.profile);
     view.setMesh(faces,{...state,width:diameter,depth:diameter,cut:state.height,layers:false,color,finish});
     for(const b of document.querySelectorAll('[data-finish]'))b.setAttribute('aria-pressed',String(b.dataset.finish===state.material));
@@ -5809,7 +5820,8 @@ window.MoldViewport = function(stage) {
     if(b.dataset.tool)choose(b.dataset.tool);else{stop();fit();}
   });
   function briefText(){
-    const finish=document.querySelector('[data-finish="'+state.material+'"]').textContent.trim();
+    const finishLabel=document.querySelector('[data-finish="'+state.material+'"]').textContent.trim();
+    const finish=state.material==='fp_pla'?finishLabel+' ('+by('pla-color').value.toUpperCase()+')':finishLabel;
     return ['Height: '+state.height+' mm','Rim diameter: '+(2*state.profile[8])+' mm',
       'Wall setting: '+state.wall+' mm','Base: '+state.base+' mm','Pattern: '+state.pattern,
       ...(state.pattern==='none'?[]:['Spacing: '+state.pitch+' mm','Relief depth: '+state.relief+' mm']),'Handle: '+state.handleStyle,'Finish: '+finish].join('\n');
@@ -5836,6 +5848,7 @@ window.MoldViewport = function(stage) {
   by('handle').onchange=e=>{stop();state.handleStyle=e.target.value;edit();};
   by('radius').oninput=e=>{stop();state.profile[selected]=Number(e.target.value);edit();};
   by('height').oninput=e=>{stop();state.height=Number(e.target.value);edit();};
+  by('pla-color').oninput=()=>{stop();appearance();};
   for(const b of document.querySelectorAll('[data-finish]'))b.onclick=()=>{stop();state.material=b.dataset.finish;appearance();};
   let shaping=null;
   profile.onpointerdown=e=>{
