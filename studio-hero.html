@@ -1,0 +1,59 @@
+<style id="studio-hero-alignment">
+:root{--handoff-w:min(724px,calc(100vw - 40px));--handoff-h:calc(var(--handoff-w) * .193);--handoff-shift:0px}
+body.studio-entry .company-intro,body.fervor-home-open #fervor-home:not(.fv-arcade-active,.fv-choice-open,.fv-home-panel-open) #fv-home-stage{translate:0 var(--handoff-shift)}
+body.studio-entry .signature #wordmark-slot,
+html body.fervor-home-open #fervor-home #fv-home-stage .fv-home-main .fv-home-wordmark{
+ box-sizing:border-box;position:relative!important;left:50%!important;transform:translateX(-50%)!important;margin-inline:0!important;
+ width:var(--handoff-w)!important;height:var(--handoff-h)!important;min-height:0!important;max-height:none!important;max-width:none!important;
+}
+body.fv-app, #fv-startup{--handoff-image:var(--handoff-light);--mark-base:white;--mark-frame:#111;--mark-stripe:#111;--mark-outline:#111;--wide:block;--fine:none}
+body.fv-theme-dark, body.fv-theme-dark #fv-startup{--handoff-image:var(--handoff-dark);--mark-base:#090909;--mark-frame:#eee;--mark-stripe:#e8e8e8;--mark-outline:#080808;--wide:none;--fine:block}
+body.fv-theme-art, body.fv-theme-art #fv-startup{--handoff-image:var(--handoff-art);--mark-base:#17171735;--mark-frame:#fffffff2;--mark-stripe:#ffffffa8;--mark-outline:#101010;--wide:none;--fine:block}
+html body #fv-startup-title,html body.fv-app #fervor-home #fv-home-stage .fv-home-main .fv-home-wordmark{
+ border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;filter:none!important;backdrop-filter:none!important;
+ background:var(--handoff-image) center / contain no-repeat!important;
+}
+html body #fv-startup-title strong,html body #fv-home-stage .fv-home-main .fv-home-wordmark strong{opacity:0!important}
+.handoff-vector{display:none}
+@media(max-width:760px),(pointer:coarse) and (max-height:620px){
+ .handoff-vector{display:block;position:absolute;inset:0;width:100%;height:100%}
+ .handoff-vector .mark-light-stripes{display:var(--wide)}.handoff-vector .mark-fine-stripes{display:var(--fine)}
+ html body #fv-startup-title,html body.fv-app #fervor-home #fv-home-stage .fv-home-main .fv-home-wordmark{background:none!important}
+ #fv-startup-title{position:relative}
+}
+</style>
+<script>
+(() => {
+  const root=document.documentElement;
+  const values=(new URLSearchParams(location.hash.slice(1)).get('logo')||'').split(',').map(Number);
+  const [width,height,center,viewport]=values;
+  const valid=values.length===4 && values.every(Number.isFinite) && width>0 && width<=1000 && height/width>.14 && height/width<.3 && center>.15 && center<.75 && viewport>=240;
+  function align(){
+    const available=root.clientWidth;
+    if(!available)return;
+    const same=valid && Math.abs(available-viewport)<32;
+    const w=same?Math.min(width,available-12):Math.min(724,available*(available <= 760 ? .91 : .87));
+    const h=same?w*height/width:w*(available<=760?140/672:139/722);
+    const target=innerHeight*(same?center:.42);
+    root.style.setProperty('--handoff-w',w+'px');root.style.setProperty('--handoff-h',h+'px');
+    const gate=document.body?.classList.contains('studio-entry');
+    const mark=document.querySelector(gate?'#wordmark-slot':'#fervor-home:not(.fv-arcade-active,.fv-choice-open,.fv-home-panel-open) #fv-home-stage .fv-home-main .fv-home-wordmark');
+    if(!mark)return;
+    const box=mark.getBoundingClientRect();
+    if(!box.height)return;
+    const shift=parseFloat(root.style.getPropertyValue('--handoff-shift'))||0;
+    const delta=target-(box.top+box.height/2+(gate?scrollY:0));
+    if(Math.abs(delta)>.15)root.style.setProperty('--handoff-shift',(shift+delta)+'px');
+  }
+  window.alignStudioHero=align;
+  function init(){
+    align();
+    const layer=document.querySelector('.studio-entry .company-intro,#fv-home-stage');
+    if(layer)new ResizeObserver(align).observe(layer);
+    new MutationObserver(align).observe(document.body,{attributes:true,attributeFilter:['class']});
+    document.fonts.ready.then(align);
+  }
+  window.addEventListener('resize',align);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
