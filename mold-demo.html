@@ -36,6 +36,7 @@ body[data-demo-theme=dark]{--white:#fafafa;--sub:#ddd;--line:#646467;background:
 <button data-tool="shape" data-icon="adjust" aria-pressed="false">Shape</button>
 <button data-tool="handles" data-icon="mug" aria-pressed="false">Handles</button>
 <button data-tool="materials" data-icon="palette" aria-pressed="false">Materials</button>
+<button data-tool="brief" data-icon="brief" aria-pressed="false">Brief</button>
 <button class="fit" id="fit" data-icon="full">Fit</button></nav>
 <div id="stage" tabindex="0" aria-label="3D vessel. Drag horizontally or use the arrow keys to orbit."><canvas id="md-grid"></canvas><canvas id="md-surface"></canvas><span id="md-plate"></span><span id="md-scale"></span></div>
 <aside aria-label="Tool demonstration"><header><h1 id="tool-name">Orbit</h1><p id="guide" aria-live="polite">Turn the vessel to inspect the curve of the handle. Drag the model or move the rotation slider.</p><button class="replay" id="replay" type="button">↻ Replay</button></header>
@@ -43,7 +44,7 @@ body[data-demo-theme=dark]{--white:#fafafa;--sub:#ddd;--line:#646467;background:
 <fieldset data-settings="orbit"><legend>View</legend><label>Rotation <output for="angle" id="degrees"></output><input type="range" id="angle" min="-180" max="180" value="24"></label></fieldset>
 <fieldset data-settings="shape" hidden><legend>Shape morpher</legend><svg id="profile" viewBox="0 0 140 100" aria-label="Vessel profile. Select and drag a point, or use the radius slider below."></svg><label>Radius <output for="radius" id="radius-mm"></output><input type="range" id="radius" min="6" max="42" step=".5"></label><label>Height <output for="height" id="height-mm"></output><input type="range" id="height" min="52" max="108"></label></fieldset>
 <fieldset data-settings="handles" hidden><legend>Handle profile</legend><label>Style<select id="handle"><option value="none">No handle</option><option value="vertical" selected>Vertical loop</option><option value="angular">Square loop</option></select></label></fieldset>
-<fieldset data-settings="materials" hidden><legend>Three demo finishes</legend><button class="choice" data-finish="fp_steel_polished" aria-pressed="true"><span class="swatch" style="--sample:linear-gradient(120deg,#474c50,#fff 49%,#777e83 65%,#b9c1c5)"></span>Polished stainless steel</button><button class="choice" data-finish="stonewareSage" aria-pressed="false"><span class="swatch" style="--sample:#82937b"></span>Sage stoneware</button><button class="choice" data-finish="clay" aria-pressed="false"><span class="swatch" style="--sample:#c97552"></span>Terracotta</button></fieldset></div></aside></main>
+<fieldset data-settings="materials" hidden><legend>Three demo finishes</legend><button class="choice" data-finish="fp_steel_polished" aria-pressed="true"><span class="swatch" style="--sample:linear-gradient(120deg,#474c50,#fff 49%,#777e83 65%,#b9c1c5)"></span>Polished stainless steel</button><button class="choice" data-finish="stonewareSage" aria-pressed="false"><span class="swatch" style="--sample:#82937b"></span>Sage stoneware</button><button class="choice" data-finish="clay" aria-pressed="false"><span class="swatch" style="--sample:#c97552"></span>Terracotta</button></fieldset><fieldset data-settings="brief" hidden><legend>Vessel specifications</legend><pre id="brief-text" style="white-space:pre-wrap;font:inherit;margin:0 0 8px"></pre><button id="save-brief" class="choice">Download brief ↓</button></fieldset></div></aside></main>
 <script>var FervorDemoThree=(()=>{var Aa=Object.defineProperty;var Jc=Object.getOwnPropertyDescriptor;var $c=Object.getOwnPropertyNames;var Kc=Object.prototype.hasOwnProperty;var Qc=(i,t)=>{for(var e in t)Aa(i,e,{get:t[e],enumerable:!0})},jc=(i,t,e,n)=>{if(t&&typeof t=="object"||typeof t=="function")for(let s of $c(t))!Kc.call(i,s)&&s!==e&&Aa(i,s,{get:()=>t[s],enumerable:!(n=Jc(t,s))||n.enumerable});return i};var th=i=>jc(Aa({},"__esModule",{value:!0}),i);var wm={};Qc(wm,{BufferAttribute:()=>Oe,BufferGeometry:()=>hn,DirectionalLight:()=>ds,HemisphereLight:()=>ls,Mesh:()=>ae,MeshStandardMaterial:()=>kn,OrthographicCamera:()=>ei,SRGBColorSpace:()=>Se,Scene:()=>ti,Vector3:()=>z,WebGLRenderer:()=>va,setupEnvironment:()=>Em});/**
  * @license
  * Copyright 2010-2026 Three.js Authors
@@ -5641,6 +5642,7 @@ window.MoldViewport = function(stage) {
   const stage=by('stage'), profile=by('profile');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const tools={
+    brief:['Design brief','Review the current dimensions and finish. Save this concept brief to discuss the design with a maker.'],
     orbit:['Orbit','Turn the vessel to see the handle join the body. Drag the model or move the rotation slider.'],
     shape:['Shape morpher','Watch the rim open. Drag a dot on the profile to change the silhouette, or adjust its radius below.'],
     handles:['Handles','Watch a loop attach to the vessel. Switch profiles to compare the line of the grip.'],
@@ -5651,7 +5653,7 @@ window.MoldViewport = function(stage) {
     material:'fp_steel_polished',grid:true,spacing:.2};
   for(const b of document.querySelectorAll('[data-icon]')) {
     const name=b.dataset.icon;
-    const custom={mug:'<path d="M4 4h12v15H4z M16 6h2a4 4 0 0 1 0 8h-2"/>',palette:'<circle cx="12" cy="12" r="8"/><path d="M7 17 17 7a7 7 0 0 1-10 10Z" fill="currentColor"/>'};
+    const custom={brief:'<path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h5"/>',mug:'<path d="M4 4h12v15H4z M16 6h2a4 4 0 0 1 0 8h-2"/>',palette:'<circle cx="12" cy="12" r="8"/><path d="M7 17 17 7a7 7 0 0 1-10 10Z" fill="currentColor"/>'};
     b.insertAdjacentHTML('afterbegin',custom[name]?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'+custom[name]+'</svg>':FervorIcon(name,18));
   }
   window.FervorBuilderSurface={create:createBuilderSurfaceFactory(FervorDemoThree)};
@@ -5704,6 +5706,8 @@ window.MoldViewport = function(stage) {
       state.handleStyle='none';edit();
       const attach=()=>{state.handleStyle='vertical';edit();};
       if(reduced.matches)attach();else timer=setTimeout(attach,500);
+    }else if(current==='brief'){
+      by('brief-text').textContent=briefText();
     }else{
       state.material='clay';appearance();
       const steel=()=>{state.material='fp_steel_polished';appearance();};
@@ -5711,7 +5715,7 @@ window.MoldViewport = function(stage) {
     }
   }
   function choose(tool){
-    current=tool;
+    current=tool;by('replay').hidden=tool==='brief';
     by('tool-name').textContent=tools[tool][0];by('guide').textContent=tools[tool][1];
     for(const b of document.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===tool));
     for(const section of document.querySelectorAll('[data-settings]'))section.hidden=section.dataset.settings!==tool;
@@ -5721,6 +5725,16 @@ window.MoldViewport = function(stage) {
     const b=event.target.closest('button');if(!b)return;
     if(b.dataset.tool)choose(b.dataset.tool);else{stop();fit();}
   });
+  function briefText(){
+    const finish=document.querySelector('[data-finish="'+state.material+'"]').textContent.trim();
+    return ['Height: '+state.height+' mm','Rim diameter: '+(2*state.profile[8])+' mm',
+      'Wall setting: '+state.wall+' mm','Handle: '+state.handleStyle,'Finish: '+finish].join('\n');
+  }
+  by('save-brief').onclick=()=>{
+    const file=new Blob(['FERVOR · Spiral-ribbed vessel\nConcept design brief\n\n'+briefText()+'\n\nConfirm tolerances and process with the fabricator.\n'],{type:'text/plain'});
+    const link=document.createElement('a');link.href=URL.createObjectURL(file);link.download='FERVOR-vessel-brief.txt';link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
   by('replay').onclick=run;
   by('angle').oninput=e=>{stop();view.camera.yaw=Number(e.target.value)*Math.PI/180;updateView();};
   by('handle').onchange=e=>{stop();state.handleStyle=e.target.value;edit();};
