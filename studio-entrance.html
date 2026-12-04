@@ -1,30 +1,81 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · FERVOR</title>
+<html lang="en" data-theme="art"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open Studio · FERVOR</title>
+<script>
+(() => {
+  const root = document.documentElement;
+  const params = new URLSearchParams(location.hash.slice(1));
+  let savedTheme;
+  try { savedTheme = localStorage.getItem('fervor_theme_mode_v1'); } catch {}
+  const choices = ['art','art-light','auto','light','dark'];
+  const theme = [params.get('theme'),savedTheme,'art'].find(value => choices.includes(value));
+  root.dataset.theme = theme === 'art-light' ? 'art' : theme;
+  root.toggleAttribute('data-art-light', theme === 'art-light');
+  if (params.has('theme')) {
+    try {localStorage.setItem('fervor_theme_mode_v1',theme);} catch {}
+  }
+  if (params.get('ink') === 'dark') root.dataset.entranceInk = 'dark';
+})();
+</script>
+<!-- HOMEPAGE_STYLES -->
 <style>
-:root{color-scheme:light dark;font-family:ui-monospace,Menlo,monospace}
-*{box-sizing:border-box}
-body{margin:0;background:Canvas;color:CanvasText;background-image:linear-gradient(90deg,#8882 1px,transparent 1px),linear-gradient(#8882 1px,transparent 1px);background-size:25px 25px}
-main{min-height:100svh;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}
-h1,p{margin:0}h1{font-size:clamp(23px,5vw,32px)}
-form,section{display:grid;justify-items:center;gap:14px;max-width:100%}
-.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-input,button,a{font:inherit;color:inherit}input,button{min-height:40px}
-input{width:8em;padding:4px 12px;background:Canvas;border:1px solid GrayText;border-radius:6px;text-align:center}
-button{cursor:pointer}.action{border:1px solid currentColor;border-radius:999px;padding:6px 16px;background:Canvas}
-.links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
-.link,a{border:0;background:transparent;padding:4px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
-#notice{max-width:42ch;font-size:13px}#notice:empty,[hidden]{display:none!important}
-:focus-visible{outline:2px solid Highlight;outline-offset:3px}
-</style></head><body><main>
-<h1 id="heading">Open FERVOR</h1>
-<form id="gate"><label for="pin">Studio password</label><div class="row"><input id="pin" data-entrance-password type="password" inputmode="numeric" autocomplete="current-password" required><button class="action">Continue</button></div><a href="mold-demo.html">Open Mold demo</a></form>
-<section id="accounts" hidden aria-labelledby="heading">
+  .studio-entry .actions {display:grid;justify-items:center;justify-content:stretch;gap:4px;width:100%}
+  .studio-entry #gate {width:min(340px,100%);margin:0;display:block}
+  .studio-entry .password-pill {display:flex;align-items:center;min-height:58px;padding:5px 6px 5px 22px;border:1px solid color-mix(in srgb,currentColor 60%,transparent);border-radius:999px;background:color-mix(in srgb,var(--paper) 72%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .studio-entry .password-pill:focus-within {outline:2px solid currentColor;outline-offset:3px}
+  .studio-entry input,.studio-entry button {font:600 16px/1.4 var(--mono);color:inherit}
+  .studio-entry input {flex:1;min-width:0;width:0;background:transparent;border:0;outline:0}
+  .studio-entry input::placeholder {color:inherit;opacity:.85}
+  .studio-entry .submit {flex:none;border:1px dotted currentColor;border-radius:50%;width:44px;height:44px;background:transparent;cursor:pointer}
+  .studio-entry button:disabled {opacity:.55}
+  .studio-entry .return-link {width:fit-content;display:inline-block;padding:4px 10px;text-underline-offset:3px;font:600 13px/1.5 var(--mono)}
+  .studio-entry [hidden],.studio-entry #gate[hidden],.studio-entry #accounts[hidden],.studio-entry #notice:empty {display:none!important}
+  .studio-entry #accounts {display:grid;gap:12px;justify-items:center;padding:16px 20px;border-radius:20px;background:color-mix(in srgb,var(--paper) 83%,transparent);border:1px dotted var(--line);backdrop-filter:blur(16px)}
+  .studio-entry #accounts h2 {font:700 18px/1.4 var(--mono);margin:0}
+  .studio-entry .links {display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+  .studio-entry .link,.studio-entry .action {min-height:44px;padding:4px 8px;border:0;background:transparent;text-decoration:underline;cursor:pointer;font-size:14px}
+  .studio-entry #notice {margin:8px auto 0;max-width:42ch;padding:6px 12px;color:var(--ink);background:var(--paper);border-radius:10px;font:500 14px/1.5 var(--mono)}
+  :root[data-theme="art"] .studio-entry .password-pill {background:rgba(35,27,24,.76);color:#fff7ee}
+  :root[data-art-light] .studio-entry .password-pill {background:rgba(246,226,217,.89);color:#28251f}
+  :root[data-theme="art"] .studio-entry .return-link {color:var(--art-ink,#fff);text-shadow:0 1px 2px var(--art-halo,#17130f)}
+  :root[data-entrance-ink="dark"] .studio-entry {--art-ink:#101010;--art-halo:#fff9}
+  .studio-entry :is(button,a):focus-visible {outline:2px solid currentColor;outline-offset:3px}
+  @media(max-width:760px){.studio-entry .password-pill{min-height:44px;padding:2px 3px 2px 16px}.studio-entry #gate{width:min(285px,100%)}}
+</style></head><body class="studio-entry">
+<div id="wallpaper" aria-hidden="true"></div><script>
+(() => {
+  if (document.documentElement.dataset.theme !== 'art') return;
+  const wall = document.getElementById('wallpaper');
+  const art = new URLSearchParams(location.hash.slice(1)).get('art');
+  const fallback = Math.random() < .5 ? 'wheat-field-cypresses.jpg' : 'seurat-grande-jatte.jpg';
+  let source = fallback;
+  if (art === 'bundled') {
+    source = getComputedStyle(wall).getPropertyValue('--bundled-landscape').trim().slice(1,-1) || fallback;
+  } else if (art) {
+    try {
+      const url = new URL(art);
+      const trusted = ['https://usefervor.com','https://www.usefervor.com','https://app.usefervor.com','https://usefervor-landing.onrender.com'].includes(new URL(document.referrer).origin);
+      if (trusted && url.protocol === 'https:' && !url.username && !url.password) source = url.href;
+    } catch {}
+  }
+  const image = new Image();
+  image.alt = '';
+  image.referrerPolicy = 'no-referrer';
+  image.onerror = () => {image.onerror=null;image.src=fallback;};
+  image.src = source;
+  wall.append(image);
+})();
+</script>
+<main class="company-hero" aria-label="FERVOR Studio"><div class="company-intro">
+<!-- HOMEPAGE_SIGNATURE -->
+<div class="actions">
+<form id="gate"><div class="password-pill"><input id="pin" data-entrance-password type="password" inputmode="numeric" aria-label="Studio password" placeholder="Studio password" autocomplete="current-password" required><button class="submit" aria-label="Continue" title="Continue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></form>
+<section id="accounts" hidden aria-labelledby="heading"><h2 id="heading">Sign in to FERVOR</h2>
 <div id="google"></div><button id="oauth" class="action" hidden>Sign in with Google</button>
 <button id="retry" class="action" hidden>Try Google again</button>
-<div class="links"><button id="switch" class="link">Create account</button><button id="guest" class="link">Sign in as guest</button></div>
-</section>
+<div class="links"><button id="switch" class="link">Create account</button><button id="guest" class="link">Sign in as guest</button></div></section>
 <p id="notice" role="status" aria-live="polite"></p>
-</main><script>
+<div><a class="return-link" id="back-home" href="https://usefervor.com/">Back to home</a><a class="return-link" id="open-demo" href="https://usefervor.com/#mold-demo">Open Mold demo</a></div>
+</div></div></main><script>
 (() => {
   'use strict';
   const api = 'https://fervor-design-chat.onrender.com/api/account/';
@@ -66,7 +117,7 @@ button{cursor:pointer}.action{border:1px solid currentColor;border-radius:999px;
   }
   function resetGate(message='') {
     generation++; entering=false; ticket=''; mode='signin'; gate.hidden=false; choices.hidden=true;
-    el('heading').textContent='Open FERVOR'; notice.textContent=message; el('pin').focus();
+    el('heading').textContent='Studio password'; notice.textContent=message; el('pin').focus();
   }
   function busy(value) {
     choices.inert=value;
@@ -147,7 +198,17 @@ button{cursor:pointer}.action{border:1px solid currentColor;border-radius:999px;
   el('guest').onclick=()=>enter().catch(fail);
   el('switch').onclick=()=>showAccount(mode==='signin'?'create':'signin');
   el('retry').onclick=()=>showAccount(mode);
+  if (new URLSearchParams(location.hash.slice(1)).has('theme')) {
+    el('open-demo').hidden = true;
+    if (document.referrer && ['https://usefervor.com','https://www.usefervor.com','https://app.usefervor.com'].includes(new URL(document.referrer).origin)) {
+      el('back-home').addEventListener('click',event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || history.length < 2) return;
+        event.preventDefault(); history.back();
+      });
+    }
+  }
   const saved=sessionStore.getItem(key);
+  if (!saved && new URLSearchParams(location.hash.slice(1)).has('theme')) el('pin').focus({preventScroll:true});
   if(saved){
     gate.hidden=true;notice.textContent='Opening Studio…';
     request('session',saved).then(enter).catch(error=>{
