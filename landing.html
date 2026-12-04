@@ -556,6 +556,12 @@
     #gallop-demo iframe{display:block;max-width:870px;height:380px;margin:auto;border-radius:10px}
     #mold-demo,#gallop-demo{scroll-margin-top:90px}
     @media(max-width:680px){#gallop-demo iframe{height:470px}}
+    #workspaces > #mold-demo {margin-top:0;padding:clamp(14px,3vw,38px);text-align:start}
+    #mold-demo h2 {margin:4px 0 8px}
+    #mold-demo .demo-intro {margin:0 0 16px;max-width:66ch}
+    #mold-demo iframe {display:block;width:100%;max-width:none;height:clamp(460px,60vh,700px);border-radius:10px}
+    #workspaces .workspace-overview {margin-top:clamp(20px,3vw,40px)}
+    @media(max-width:700px){#workspaces > #mold-demo {padding:14px 10px}#mold-demo iframe {height:560px}}
   </style>
 </head>
 <body class="fervor-home-open">
@@ -630,7 +636,14 @@
 
       </div>
   </section>
-  <section class="section" id="workspaces"><div class="wrap">
+  <section class="section" id="workspaces"><section id="mold-demo" class="wrap tool-preview" aria-label="Interactive Mold demo">
+  <p class="demo-kicker">Mold · Interactive workspace</p>
+  <h2>Shape a vessel.</h2>
+  <p class="demo-intro">Pull the rim into shape, change the surface relief, and set the wall thickness. Save the dimensions and finish in a design brief.</p>
+  <iframe loading="lazy" title="Mold tool showcase with an editable 3D vessel" src="mold-demo.html?v=vessel-tools"></iframe>
+  <a class="text-link" href="https://app.usefervor.com/">Open full Studio ↗</a>
+</section>
+<div class="wrap workspace-overview">
     <div class="split"><h2>From drawing to object.</h2><p class="lead">Start with a drawing. Turn it into a stitch file for your embroidery machine or a vessel design and fabrication brief for your maker.</p></div>
     <div class="workspaces">
       <article><h3>Bay</h3><p>Import a photo or prepare vector artwork. Save your project as a .fer file to keep working on another device.</p></article>
@@ -644,13 +657,7 @@
   <p class="demo-intro">Fit the original artwork to a hoop, choose a thread, then play the stitch sequence.</p>
   <iframe loading="lazy" title="Gallop embroidery walkthrough" src="gallop-demo.html"></iframe>
 </section>
-<section id="mold-demo" class="wrap tool-preview" aria-label="Interactive Mold demo">
-  <p class="demo-kicker">Interactive Mold demo</p>
-  <h3>Shaping a spiral-ribbed vessel</h3>
-  <p class="demo-intro">Shape the rim, add a handle, and choose a finish. Download a brief with your vessel’s dimensions.</p>
-  <iframe loading="lazy" title="Mold tool showcase with an editable 3D vessel" src="mold-demo.html"></iframe>
-  <a class="text-link" href="https://app.usefervor.com/">Open full Studio ↗</a>
-</section>
+
   </section>
   <section class="section" id="fabrication"><div class="wrap">
     <div class="split"><h2>From the artist to the maker.</h2><div><p class="lead">In Stitch, a drawing becomes a path for the needle. In Mold, a drawn profile becomes an object a fabricator can measure and quote.</p><p class="body-copy">Artists can export a Janome embroidery file or send a 3D model and a dimensioned brief to a workshop. FERVOR is developing direct ordering for small editions.</p></div></div>
