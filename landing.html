@@ -1440,8 +1440,8 @@ window.FervorGarmentShapes = (() => {
   let mesh,screen,visible=false,scheduled=0,turnFrame=0,drag=null,visited=false;
   let yaw=-.16,offset=0;
   function draw(){
-    scheduled=0;if(!visible)return;
-    if(!mesh){mesh=FervorGarmentShapes.make('tshirt','M');screen=new Float32Array(mesh.vertices.length/11*4);}
+    scheduled=0;
+    if(!mesh){mesh=window.FervorGarmentShapes.make('tshirt','M');screen=new Float32Array(mesh.vertices.length/11*4);}
     const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
     const resolution=Math.min(devicePixelRatio||1,1.5,700/w,520/h);
     const width=Math.max(1,Math.round(w*resolution)),height=Math.max(1,Math.round(h*resolution));
@@ -1490,7 +1490,7 @@ window.FervorGarmentShapes = (() => {
     }
     ctx.putImageData(pixels,0,0);
   }
-  function paint(){if(!scheduled&&visible)scheduled=requestAnimationFrame(draw);}
+  function paint(){if(!scheduled)scheduled=requestAnimationFrame(draw);}
   function stop(){cancelAnimationFrame(turnFrame);turnFrame=0;}
   function turn(by){
     stop();const start=yaw,time=performance.now();
@@ -1509,6 +1509,7 @@ window.FervorGarmentShapes = (() => {
   canvas.onpointermove=e=>{if(drag?.id!==e.pointerId)return;yaw+=(e.clientX-drag.x)*.015;drag.x=e.clientX;paint()};
   canvas.onlostpointercapture=()=>{drag=null};
   canvas.onkeydown=e=>{if(!['ArrowRight','ArrowLeft'].includes(e.key))return;e.preventDefault();turn(e.key==='ArrowRight'?.35:-.35)};
+  draw();
   new ResizeObserver(paint).observe(canvas);
   new IntersectionObserver(([entry])=>{
     visible=entry.isIntersecting;
