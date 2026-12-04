@@ -15,7 +15,10 @@
   <script>
     try {
       const theme = localStorage.getItem('fervor_theme_mode_v1');
-      if (['auto','art','light','dark'].includes(theme)) document.documentElement.dataset.theme = theme;
+      if (['auto','art','art-light','light','dark'].includes(theme)) {
+        document.documentElement.dataset.theme = theme === 'art-light' ? 'art' : theme;
+        document.documentElement.toggleAttribute('data-art-light', theme === 'art-light');
+      }
     } catch {}
   </script>
   <style>
@@ -572,6 +575,16 @@
     @media(prefers-reduced-motion:no-preference){.header-backdrop{transition:opacity .18s ease}}
     #workspaces #mold-demo > h2 {margin-inline:auto;text-align:center}
     #workspaces #mold-demo > .text-link {display:block;width:fit-content;margin-inline:auto;text-align:center}
+    :root[data-art-light] {color-scheme:light;--paper:#f2e8de;--ink:#28251f;--muted:#524b44;--line:#857b70}
+    :root[data-art-light], :root[data-art-light] [data-art-ink] {
+      --art-ink:#28251f!important;--art-glass:rgba(246,237,226,.91)!important;
+      --art-halo:#fff8ed!important;--art-button-ink:#fff9f1!important;--art-icon:none!important;
+      --pill-glass:rgba(246,237,226,.88)!important
+    }
+    :root[data-art-light] #wallpaper::after {content:'';position:absolute;inset:0;background:rgba(250,241,228,.51);pointer-events:none}
+    :root[data-art-light] .company-intro .launch {background:#f2d4cc;color:#28251f}
+    :root[data-art-light] .masthead .header-backdrop::after {background:rgba(246,237,226,.60)}
+    :root[data-art-light] .scroll-cue svg {stroke:#28251f}
   </style>
 </head>
 <body class="fervor-home-open">
@@ -743,9 +756,9 @@
     const preference = matchMedia('(prefers-color-scheme:dark)');
     const sync = () => {
       const theme = root.dataset.theme;
-      home.classList.toggle('dark-ambient', theme === 'dark' || theme === 'art' || (theme === 'auto' && preference.matches));
+      home.classList.toggle('dark-ambient', theme === 'dark' || (theme === 'art' && !root.hasAttribute('data-art-light')) || (theme === 'auto' && preference.matches));
     };
-    new MutationObserver(() => {sync();measure();}).observe(root, {attributes:true,attributeFilter:['data-theme']});
+    new MutationObserver(() => {sync();measure();}).observe(root, {attributes:true,attributeFilter:['data-theme','data-art-light']});
     preference.addEventListener('change', sync);
     sync();
      const fvPixels=[...home.querySelectorAll('.fv-home-color')];
@@ -950,13 +963,21 @@
   });
   const themePicker = document.querySelector('#theme');
   function applyTheme(value) {
-    document.documentElement.dataset.theme = value;
-    themePicker.title = 'Theme · ' + value + '. Change appearance';
-    themePicker.setAttribute('aria-label', 'Theme ' + value + '. Change appearance');
+    const pastel = value === 'art-light';
+    const label = pastel ? 'Art Light' : value === 'art' ? 'Art Dark' : value;
+    document.documentElement.toggleAttribute('data-art-light', pastel);
+    document.documentElement.dataset.theme = pastel ? 'art' : value;
+    themePicker.title = 'Theme · ' + label + '. Change appearance';
+    themePicker.setAttribute('aria-label', 'Theme ' + label + '. Change appearance');
     themePicker.dataset.value = value;
   }
-  const themes = ['auto','dark','light','art'];
-  applyTheme(document.documentElement.dataset.theme);
+  const themes = ['auto','dark','light','art','art-light'];
+  let initial = document.documentElement.dataset.theme;
+  try {
+    const saved = localStorage.getItem('fervor_theme_mode_v1');
+    if (themes.includes(saved)) initial = saved;
+  } catch {}
+  applyTheme(initial);
   let requestedTheme = themePicker.dataset.value;
   themePicker.addEventListener('click', () => {
     const next = themes[(themes.indexOf(requestedTheme) + 1) % themes.length];

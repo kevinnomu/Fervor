@@ -28,6 +28,8 @@ body.fv-theme-light{color-scheme:light;--white:#18191b;--sub:#44464a;--line:#b2b
 .fv-theme-light #profile circle{stroke:#222;fill:#fff}
 .fv-theme-light #profile circle[aria-current=true]{fill:#222}
 .fv-theme-light :focus-visible{outline-color:#36383b}
+body[data-demo-theme=art-light]{--white:#28251f;--sub:#514940;--line:#887c70}
+[data-demo-theme=art-light] :is(nav,aside){background:#f2e8deeb}
 body[data-demo-theme=dark]{--white:#fafafa;--sub:#ddd;--line:#646467;background:transparent}
 [data-demo-theme=dark] nav,[data-demo-theme=dark] aside{background:rgba(18,18,20,.79)}
 nav{min-height:0;overflow-y:auto}
@@ -5882,14 +5884,15 @@ window.MoldViewport = function(stage) {
   let host;
   try { host=parent.document.documentElement; } catch {}
   function syncTheme(){
-    const mode=host?.dataset.theme;
+    const mode=host?.hasAttribute('data-art-light')?'art-light':host?.dataset.theme;
     const theme=(!mode || mode==='auto')?(systemDark.matches?'dark':'light'):mode;
     document.body.dataset.demoTheme=theme;
-    document.body.classList.toggle('fv-theme-light',theme==='light');
-    document.body.classList.toggle('fv-theme-dark',theme!=='light');
+    const light=theme==='light'||theme==='art-light';
+    document.body.classList.toggle('fv-theme-light',light);
+    document.body.classList.toggle('fv-theme-dark',!light);
     if (faces) view.draw();
   }
-  if(host)new MutationObserver(syncTheme).observe(host,{attributes:true,attributeFilter:['data-theme']});
+  if(host)new MutationObserver(syncTheme).observe(host,{attributes:true,attributeFilter:['data-theme','data-art-light']});
   systemDark.addEventListener('change',syncTheme);
   syncTheme();fit();rebuild();choose('shape');
 })();
