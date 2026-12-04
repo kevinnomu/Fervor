@@ -13,6 +13,9 @@ STUDIO_PACKAGE = 'FERVOR_Studio_Offline.zip'
 
 def apply_site_template(page, landing, filename):
     """Use the homepage shell with the article's own title, content and artwork."""
+    # Company pages always open in Art, including a direct visit to an article.
+    page = page.replace('data-theme="auto"><head>', 'data-theme="art"><head>', 1)
+    page = re.sub(r"<script>\s*try \{\s*const theme = localStorage\.getItem\('fervor_theme_mode_v1'\);.*?</script>", '', page, count=1, flags=re.S)
     blocks = [
         r'<style>.*?</style>',
         r'<header class="masthead">.*?</header>',
@@ -70,6 +73,19 @@ def build():
     guard = b'<script>if (!window.FervorHostedSession) location.replace("./" + location.search + location.hash)</script>'
     if b'window.FervorHostedSession' not in studio:
         raise ValueError('The browser edition needs account support.')
+    # Keep the caption attached to the native progress line as it aligns to the Studio logo.
+    boot_caption = b'''<style>
+    html[data-fv-boot="loading"] #fv-startup .fv-opening::after {
+      content:"Opening Studio...";position:absolute;top:calc(100% + 22px);left:0;width:100%;
+      text-align:center;font:600 13px/1.4 ui-monospace,Menlo,monospace;color:inherit;
+    }
+    </style>'''
+    # A returning account can already have a mode from before the Art-default migration.
+    studio = studio.replace(b"if (!localStorage.getItem('fervor_5_8_start_in_art_v1')) mode = 'art';", b'')
+    studio = studio.replace(b"localStorage.setItem(KEY,'art');localStorage.setItem(MIGRATION,'1');",
+                            b"if (!localStorage.getItem(KEY)) localStorage.setItem(KEY,'art');localStorage.setItem(MIGRATION,'1');")
+    studio = studio.replace(b'Opening your workspace', b'Opening Studio')
+    studio = studio.replace(b'</head>', boot_caption + b'</head>', 1)
     (app_dir / 'studio.html').write_bytes(studio.replace(b'<head>', b'<head>' + guard, 1))
     welcome = landing.replace('https://app.usefervor.com', './index.html').replace(
         f'href="/{RELEASE}" download', 'href="./index.html" download="FERVOR_Studio.html"')
