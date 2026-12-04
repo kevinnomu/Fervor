@@ -515,6 +515,27 @@
       .workspaces article p {margin:0}
       .workspaces article a {margin-top:9px}
     }
+    .section > .wrap {
+      border-width:1px;border-radius:clamp(14px,2vw,24px);
+      border-color:color-mix(in srgb,currentColor 48%,transparent);
+    }
+    :root[data-theme="art"] .section > .wrap {
+      background:color-mix(in srgb,var(--art-glass) 84%,transparent);
+      border-color:color-mix(in srgb,var(--art-ink) 54%,transparent);
+      -webkit-backdrop-filter:blur(10px) saturate(112%);backdrop-filter:blur(10px) saturate(112%);
+    }
+    #workspaces .workspaces {gap:0;margin-top:clamp(26px,4vw,48px)}
+    #workspaces .workspaces article {border:0;padding:0 clamp(18px,2.6vw,38px)}
+    #workspaces .workspaces article + article {border-inline-start:1px dotted var(--line)}
+    #workspaces .workspaces article:first-child {padding-inline-start:0}
+    #workspaces .workspaces article:last-child {padding-inline-end:0}
+    @media(max-width:680px){
+      #workspaces > .wrap {padding:26px clamp(18px,5vw,30px)}
+      #workspaces .split {justify-items:start;text-align:start;gap:12px}
+      #workspaces .split .lead {margin-inline:0;text-wrap:pretty}
+      #workspaces .workspaces article {padding:0}
+      #workspaces .workspaces article + article {border:0;border-top:1px dotted var(--line);margin-top:18px;padding-top:18px}
+    }
   </style>
 </head>
 <body class="fervor-home-open">
