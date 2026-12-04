@@ -562,11 +562,20 @@
     #mold-demo iframe {display:block;width:100%;max-width:none;height:clamp(460px,60vh,700px);border-radius:10px}
     #workspaces .workspace-overview {margin-top:clamp(20px,3vw,40px)}
     @media(max-width:700px){#workspaces > #mold-demo {padding:14px 10px}#mold-demo iframe {height:560px}}
+    .masthead {isolation:isolate}
+    .header-backdrop {position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--paper);opacity:0}
+    .masthead[data-pinned] .header-backdrop {opacity:1}
+    [data-theme="art"] .header-backdrop {background:#393630}
+    .header-backdrop img {display:none}
+    [data-theme="art"] .header-backdrop img {display:block;position:absolute;top:0;left:0;width:100vw;height:100vh;height:100dvh;object-fit:cover}
+    .header-backdrop::after {content:"";position:absolute;inset:0;background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),linear-gradient(to bottom,var(--grid) 1px,transparent 1px);background-size:25px 25px;box-shadow:inset 0 -1px 0 color-mix(in srgb,currentColor 20%,transparent)}
+    @media(prefers-reduced-motion:no-preference){.header-backdrop{transition:opacity .18s ease}}
   </style>
 </head>
 <body class="fervor-home-open">
 <div id="wallpaper" aria-hidden="true"></div>
 <header class="masthead">
+  <div class="header-backdrop" aria-hidden="true"></div>
   <nav class="nav-start" aria-label="Explore">
     <details name="company-navigation"><summary>Product</summary><div class="nav-panel">
       <a href="#workspaces">Product overview</a><a href="stitch.html">Stitch</a><a href="mold.html">Mold</a>
@@ -640,7 +649,7 @@
   <p class="demo-kicker">Mold · Interactive workspace</p>
   <h2>Shape a vessel.</h2>
   <p class="demo-intro">Pull the rim into shape, change the surface relief, and set the wall thickness. Save the dimensions and finish in a design brief.</p>
-  <iframe loading="lazy" title="Mold tool showcase with an editable 3D vessel" src="mold-demo.html?v=vessel-tools"></iframe>
+  <iframe loading="lazy" title="Mold tool showcase with an editable 3D vessel" src="mold-demo.html?v=opening-forms"></iframe>
   <a class="text-link" href="https://app.usefervor.com/">Open full Studio ↗</a>
 </section>
 <div class="wrap workspace-overview">
@@ -904,6 +913,26 @@
   </svg>
 </button>
 <script id="page-controls">
+  (() => {
+    const header=document.querySelector('.masthead'),back=header.querySelector('.header-backdrop');
+    const wallpaper=document.querySelector('#wallpaper'),copies=new Map();
+    function syncBackdrop(){
+      for(const picture of wallpaper.querySelectorAll('img')){
+        if(copies.has(picture))continue;
+        const copy=picture.cloneNode(false);copy.removeAttribute('id');copy.alt='';
+        back.append(copy);copies.set(picture,copy);
+        for(const animation of picture.getAnimations()){
+          if(!animation.effect)continue;
+          const fade=copy.animate(animation.effect.getKeyframes(),animation.effect.getTiming());
+          fade.currentTime=animation.currentTime;
+        }
+      }
+      for(const [picture,copy] of copies)if(!wallpaper.contains(picture)){copy.remove();copies.delete(picture);}
+    }
+    if(wallpaper){new MutationObserver(syncBackdrop).observe(wallpaper,{childList:true});syncBackdrop();}
+    const pin=()=>header.toggleAttribute('data-pinned',scrollY>1);
+    addEventListener('scroll',pin,{passive:true});addEventListener('pageshow',pin);pin();
+  })();
   const menus = [...document.querySelectorAll('.masthead details')];
   function closeNavigation() { for (const menu of menus) menu.open = false; }
   document.addEventListener('click', event => {
