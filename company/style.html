@@ -399,7 +399,7 @@
       text-shadow:0 1px 2px var(--art-halo,#211b17);
     }
     @media(hover:hover) {
-      :root .company-intro .launch:hover {background:color-mix(in srgb,var(--launch-surface) 48%,transparent);border-color:color-mix(in srgb,currentColor 53%,transparent)}
+      :root .company-intro .launch:hover {background:var(--paper);background:rgb(from var(--launch-surface) r g b / 1);border-color:color-mix(in srgb,currentColor 53%,transparent)}
     }
     :root .company-intro .launch:active,.entering-studio .company-intro .launch {
       box-shadow:inset 0 2px 4px #16120e38,inset 0 -1px 0 #ffffff26;
@@ -416,7 +416,7 @@
         :root:not([data-theme="art"]) #wallpaper img {display:block}
       }
       ::view-transition-group(root) {animation-duration:380ms;animation-timing-function:cubic-bezier(.33,0,.2,1)}
-      .company-intro .launch {transition:background-color .2s,color .3s,border-color .18s,box-shadow .09s}
+      .company-intro .launch {transition:background-color .7s ease-in-out,color .3s,border-color .18s,box-shadow .09s}
       :root[data-theme="art"] :is(.masthead summary,.masthead nav > a,#theme,#fv-radio,.company-intro .summary,.byline,.hero-base .art-caption,.section > .wrap) {
         transition:background-color .7s ease,color .55s ease,border-color .7s ease,text-shadow .55s ease;
       }
