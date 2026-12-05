@@ -16,8 +16,14 @@
   :root[data-theme="art"] #hero-vessels {
     --vessel-tone:color-mix(in srgb,var(--vessel-local-ink,var(--art-ink,var(--ink))) 80%,var(--vessel-sample,var(--paper)));
   }
+  #hero-vessels path[stroke-width] {stroke-opacity:var(--vessel-line-opacity,1)}
+  :root:is([data-theme="light"],[data-art-light]) #hero-vessels {--vessel-line-opacity:.84}
+  @media (prefers-color-scheme:light) {
+    :root[data-theme="auto"] #hero-vessels {--vessel-line-opacity:.84}
+  }
   .studio-entry.is-opening #hero-vessels {opacity:.65!important}
   @media (prefers-reduced-motion:no-preference) {
+    #hero-vessels path[stroke-width] {transition:stroke-opacity 4s ease-in-out}
     #hero-vessels {transition:--vessel-tone 4s ease-in-out;animation:vessel-tint 23s ease-in-out infinite alternate}
   }
   :root:is([data-theme="art"],[data-theme="dark"]) #hero-vessels {
@@ -207,14 +213,15 @@
     const ctx = canvas.getContext('2d', {willReadFrequently:true});
     if (!ctx) return;
     const unreadable = new WeakSet();
+    function clearSample() {
+      for (const name of ['--vessel-sample','--vessel-local-ink','--vessel-line-opacity']) {
+        drawing.style.removeProperty(name);
+      }
+    }
     function sample() {
-      if (root.dataset.theme !== 'art') return;
+      if (root.dataset.theme !== 'art') {clearSample();return;}
       const image = wall.querySelector('img.held-art') || wall.lastElementChild;
-      const clear = () => {
-        drawing.style.removeProperty('--vessel-sample');
-        drawing.style.removeProperty('--vessel-local-ink');
-      };
-      if (!image?.naturalWidth || unreadable.has(image)) {clear();return;}
+      if (!image?.naturalWidth || unreadable.has(image)) {clearSample();return;}
       const area = drawing.getBoundingClientRect();
       const box = image.getBoundingClientRect();
       if (!area.width || !box.width || !box.height || area.bottom <= box.top || area.top >= box.bottom) return;
@@ -225,16 +232,22 @@
       ctx.drawImage(image,x,y,area.width/scale,area.height/scale,0,0,4,4);
       let data;
       try {data = ctx.getImageData(0,0,4,4).data;}
-      catch {unreadable.add(image);canvas.width = 4;clear();return;}
+      catch {unreadable.add(image);canvas.width = 4;clearSample();return;}
       let r = 0, g = 0, b = 0, count = 0;
       for (let i = 0; i < data.length; i += 4) {
         if (!data[i+3]) continue;
         r += data[i];g += data[i+1];b += data[i+2];count++;
       }
-      if (!count) {clear();return;}
+      if (!count) {clearSample();return;}
       r = Math.round(r/count);g = Math.round(g/count);b = Math.round(b/count);
       drawing.style.setProperty('--vessel-sample', 'rgb('+r+' '+g+' '+b+')');
-      drawing.style.setProperty('--vessel-local-ink', .2126*r+.7152*g+.0722*b > 140 ? '#373531' : '#e2ded6');
+      // Ease from warm ivory to graphite as the patch behind the wireframe gets brighter.
+      const luma = .2126*r + .7152*g + .0722*b;
+      const light = ease((luma - 108) / 68);
+      const channel = (a,b) => Math.round(a + (b-a)*light);
+      const ink = [channel(226,81),channel(222,78),channel(214,73)];
+      drawing.style.setProperty('--vessel-local-ink', 'rgb('+ink.join(' ')+')');
+      drawing.style.setProperty('--vessel-line-opacity', (1 - .16 * light).toFixed(3));
     }
     let queued = false;
     function queueSample() {
