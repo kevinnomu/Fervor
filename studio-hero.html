@@ -50,7 +50,7 @@ html body #fv-startup-title strong,html body #fv-home-stage .fv-home-main .fv-ho
     if(!mark)return;
     const box=mark.getBoundingClientRect();
     if(!box.height)return;
-    const form=gate && document.querySelector('#gate:not([hidden])');
+    const form=gate && document.querySelector('#gate:not([hidden]),#accounts[data-google-only]:not([hidden]) #google-primary');
     if (same && hasPill && form) {
       const offset=parseFloat(root.style.getPropertyValue('--entry-offset'))||0;
       const difference=box.bottom+pillGap-form.getBoundingClientRect().top;

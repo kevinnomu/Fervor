@@ -427,7 +427,10 @@
     }
     .customer-entry-links {display:inline-flex;align-items:center;justify-content:center;align-self:center;gap:2px;color:inherit}
     .customer-entry-links .customer-signin {display:inline-flex;align-items:center;min-height:44px}
-    .customer-entry-links {flex-wrap:wrap;row-gap:0}
+    .company-intro .customer-entry-links {display:grid;justify-items:center;gap:0}
+    .customer-entry-links .demo-link {white-space:nowrap}
+    .customer-entry-links .account-row {display:inline-flex;align-items:center;justify-content:center}
+    .company-intro .customer-entry-links .customer-signin {min-height:32px}
     .company-intro .customer-signin {
       align-self:center;width:fit-content;padding:4px 10px;
       background:transparent;border:0;color:inherit;
@@ -757,7 +760,7 @@
       </svg></span></h1>
       <p class="summary"><b>A workspace for making ideas tangible.</b></p></div>
       <div class="actions"><a class="pill primary launch" data-studio-entry href="https://app.usefervor.com?entry=password"><span class="entry-label">Open FERVOR app ↗</span></a>
-        <span class="customer-entry-links"><a class="customer-signin" href="https://demo.usefervor.com/">Try Stitch and Mold</a><span aria-hidden="true">·</span><a class="customer-signin" data-studio-entry href="https://app.usefervor.com?entry=request">Request access</a><span aria-hidden="true">·</span><a class="customer-signin" data-studio-entry href="https://app.usefervor.com?entry=signin">Sign in</a></span></div>
+        <span class="customer-entry-links"><a class="customer-signin demo-link" href="https://demo.usefervor.com/">Try Stitch and Mold</a><span class="account-row"><a class="customer-signin" data-studio-entry href="https://app.usefervor.com?entry=request">Request access</a><span aria-hidden="true">·</span><a class="customer-signin" data-studio-entry href="https://app.usefervor.com?entry=signin">Sign in</a></span></span></div>
       <a class="scroll-cue" href="#mold-demo">
         <span>Demo and more info</span>
         <svg viewBox="0 0 24 22" fill="none" aria-hidden="true"><path d="M12 2v16m-8-8 8 8 8-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2068,7 +2071,7 @@ window.FervorGarmentShapes = (() => {
   function prepare(link) {
     const {params,painting} = appearance();
     const url = new URL(link.href);
-    if (link === launch) {
+    if (link === launch || url.searchParams.get('entry') === 'signin') {
       const pill = launch.getBoundingClientRect();
       const logo = document.getElementById('wordmark-slot').getBoundingClientRect();
       params.set('pill', [pill.width, pill.height, pill.top - logo.bottom].map(Math.round).join(','));

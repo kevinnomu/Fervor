@@ -47,6 +47,17 @@
   .studio-entry :is(button,a):focus-visible {outline:2px solid currentColor;outline-offset:3px}
   .studio-entry:has(#gate:not([hidden])) .actions {translate:0 var(--entry-offset,0px)}
   @media(prefers-reduced-motion:no-preference){.studio-entry .entry-links,.studio-entry #demo-note {animation:entry-links-in .3s ease-out both}@keyframes entry-links-in {from{opacity:0}to{opacity:1}}}
+  .studio-entry #accounts {width:100%}
+  .studio-entry #google-primary {width:min(var(--entry-width),100%);display:grid;place-items:center;border-radius:999px}
+  .studio-entry #google-primary button,.studio-entry #google {width:100%;min-height:var(--entry-height);box-sizing:border-box;border:1px solid color-mix(in srgb,currentColor 60%,transparent);border-radius:999px;background:color-mix(in srgb,var(--paper) 72%,transparent);color:var(--ink);font:700 16px/1.3 var(--mono);cursor:pointer}
+  :root[data-theme="art"] .studio-entry #google-primary :is(button,#google) {background:rgba(35,27,24,.76);color:#fff7ee}
+  :root[data-art-light] .studio-entry #google-primary :is(button,#google) {background:rgba(246,226,217,.89);color:#28251f}
+  .studio-entry #google {display:grid;place-items:center;overflow:hidden}
+  .studio-entry #accounts[data-google-only] .account-links,.studio-entry:has(#accounts[data-google-only]:not([hidden])) .demo-option {display:none}
+  .studio-entry:has(#accounts[data-google-only]:not([hidden])) #back-home::before {content:none}
+  .studio-entry:has(#accounts[data-google-only]:not([hidden])) .entry-links>span::before {content:none!important}
+  .studio-entry #accounts[data-google-only] #heading {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .studio-entry:has(#accounts[data-google-only]:not([hidden])) .actions {translate:0 var(--entry-offset,0px)}
   .entry-progress {display:none}
   .studio-entry.is-opening {background:var(--paper)}
   .studio-entry.is-opening::before,.is-opening #wallpaper,.studio-entry.is-opening .actions,.is-opening .signature .summary {display:none}
@@ -107,7 +118,7 @@
 <textarea id="request-note" maxlength="500" rows="3"></textarea><button class="action" type="submit">Send request</button></form>
 <button id="access-option" class="link return-link" type="button" hidden></button>
 <section id="accounts" hidden aria-labelledby="heading"><h2 id="heading">Sign in to FERVOR</h2>
-<div id="google"></div><div class="account-links"><span><button id="oauth" hidden>Sign in with Google</button></span><span><button id="retry" hidden>Try Google again</button></span><span><button id="switch">Create account</button></span><span><button id="guest">Sign in as guest</button></span></div></section>
+<div id="google-primary"><div id="google" hidden></div><button id="oauth" type="button" hidden>Sign in with Google</button><button id="retry" type="button" hidden>Retry Google sign-in</button></div><div class="account-links"><span><button id="switch">Create account</button></span><span><button id="guest">Sign in as guest</button></span></div></section>
 <p id="notice" role="status" aria-live="polite"></p>
 <nav class="entry-links" aria-label="Studio entrance"><span class="demo-option"><a id="open-demo" href="https://demo.usefervor.com/" aria-describedby="demo-note">Try Stitch and Mold</a><small id="demo-note">(No account needed)</small></span><span><button id="returning" type="button">Sign in</button></span><span><a id="back-home" href="https://usefervor.com/">Back to home</a></span></nav>
 </div></div></main><script>
@@ -163,7 +174,7 @@
       const script = document.createElement('script');
       script.src = 'https://accounts.google.com/gsi/client';
       script.onload = resolve;
-      script.onerror = () => { googleReady = null; script.remove(); reject(Error('Google could not load. Try again or continue as guest.')); };
+      script.onerror = () => { googleReady = null; script.remove(); reject(Error('Google could not load. Please try again.')); };
       document.head.append(script);
     });
     return googleReady;
@@ -231,8 +242,7 @@
       await enter(result);
     }
     catch(error) {
-      if (action === 'returning-signin' && error.status === 403) resetGate(error.message);
-      else if (action === 'returning-signin') {busy(false);notice.textContent=error.message;}
+      if (action === 'returning-signin') {busy(false);notice.textContent=error.message;}
       else fail(error);
     }
   }
@@ -244,11 +254,15 @@
     pendingAccount=null;
     requested=false;requestForm.hidden=true;accessOption.hidden=true;el('request-note').value='';
     el('returning').hidden=true;
+    choices.toggleAttribute('data-google-only',returning);
+    el('switch').hidden=returning;
     el('guest').hidden=returning;
     gate.hidden=true;choices.hidden=false;busy(false);
     el('heading').textContent=create?'Create a FERVOR account':returning&&entry==='request'?'Request access to FERVOR':'Sign in to FERVOR';
-    el('switch').textContent=returning?'Use Studio password':create?'Sign in to account':'Create account';
-    el('google').replaceChildren();el('oauth').hidden=true;el('retry').hidden=true;
+    el('switch').textContent=create?'Sign in to account':'Create account';
+    el('google').replaceChildren();el('google').hidden=true;el('retry').hidden=true;
+    el('oauth').textContent=create?'Sign up with Google':'Sign in with Google';
+    el('oauth').hidden=false;el('oauth').disabled=true;
     notice.textContent='Loading Google sign-in…';
     try {
       if(returning) {
@@ -256,26 +270,27 @@
         if(version!==generation) return;
         clientId=config.clientId;identityButton=config.identityButton;
       }
-      if(!clientId) throw Error('Google sign-in is unavailable. You can enter as a guest.');
+      if(!clientId) throw Error('Google sign-in is unavailable. Please try again.');
       await loadGoogle();
       if(version!==generation || entering) return;
       if(identityButton) {
         google.accounts.id.initialize({client_id:clientId,auto_select:false,callback:({credential})=>{
           if(version===generation && !entering) finish(action,{credential});
         }});
-        google.accounts.id.renderButton(el('google'),{theme:'outline',shape:'pill',size:'large',text:create?'signup_with':'signin_with'});
+        el('google').hidden=false;
+        google.accounts.id.renderButton(el('google'),{theme:'outline',shape:'pill',size:'large',width:Math.min(400,Math.floor(el('google-primary').clientWidth-4)),text:create?'signup_with':'signin_with'});
+        el('oauth').hidden=true;
       } else {
-        el('oauth').textContent=create?'Sign up with Google':'Sign in with Google';
         const client=google.accounts.oauth2.initCodeClient({
           client_id:clientId,scope:'openid email https://www.googleapis.com/auth/drive.file',
           include_granted_scopes:false,ux_mode:'popup',select_account:entry==='switch',
           callback:r=>{if(version!==generation || entering)return;if(r.code)finish(action,{code:r.code});else fail(Error('Google sign-in did not finish. Please try again.'));},
           error_callback:()=>{if(version===generation)fail(Error('Google sign-in closed. You can try again.'));}
         });
-        el('oauth').hidden=false;el('oauth').onclick=()=>client.requestCode();
+        el('oauth').disabled=false;el('oauth').onclick=()=>client.requestCode();
       }
       notice.textContent='';
-    } catch(error) {if(version===generation && !entering){el('retry').hidden=false;fail(error);}}
+    } catch(error) {if(version===generation && !entering){el('oauth').hidden=true;el('google').hidden=true;el('retry').hidden=false;busy(false);notice.textContent=error.message;}}
   }
   gate.onsubmit=async event=>{
     event.preventDefault();const submit=gate.querySelector('button');
@@ -317,7 +332,7 @@
       if(error.status===401) {
         sessionStore.removeItem(key);
         if(entry==='password') resetGate(); else showAccount('returning-signin');
-      } else resetGate(error.message);
+      } else if(entry==='signin' || entry==='switch') {showAccount('returning-signin');} else resetGate(error.message);
     });
   } else if((knownAccount() && entry!=='password') || entry==='request' || entry==='signin' || entry==='switch') showAccount('returning-signin');
   else gate.hidden=false;
