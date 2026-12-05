@@ -3,12 +3,11 @@
   if (document.documentElement.dataset.theme !== 'art') return;
   const wall = document.getElementById('wallpaper');
   const params = new URLSearchParams(location.hash.slice(1));
-  const art = params.get('art') || (document.body.classList.contains('offline-entry') ? 'bundled' : '');
-  if (!art) return;
+  const art = params.get('art') || 'bundled';
   let source;
   const image = new Image();
   if (art === 'bundled') {
-    // This marker is sent only when this exact image was on the homepage.
+    // Use the local painting for direct visits and matching homepage handoffs.
     source = getComputedStyle(wall).getPropertyValue('--bundled-landscape').trim().slice(1,-1);
     if (!source.startsWith('data:image/')) return;
   } else {
@@ -33,7 +32,12 @@
   }
   image.alt = '';
   image.fetchPriority = 'high';
+  image.addEventListener('load', () => {
+    wall.append(image);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      image.animate([{opacity:0},{opacity:1}], {duration:550, easing:'ease-in-out'});
+    }
+  }, {once:true});
   image.src = source;
-  wall.append(image);
 })();
 </script>

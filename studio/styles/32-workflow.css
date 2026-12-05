@@ -46,7 +46,7 @@ body:not(.fv-theme-dark,.fv-theme-art) #fervor-home #fv-workspace-choice .fv-cho
 #fervor-home #fv-workspace-choice .fv-choice-buttons {gap:clamp(10px,2.4vw,20px)!important}
 #fervor-home #fv-workspace-choice .fv-choice-buttons>div {display:grid;justify-items:center;gap:7px;min-width:0;width:100%;}
 body.fervor-home-open #fervor-home #fv-workspace-choice .fv-choice-create,
-body.fervor-home-open #fervor-home .fv217-footer-links :is(#fv-home-guide,#fv-home-more){
+body.fervor-home-open #fervor-home .fv217-footer-links :is(#fv-home-art,#fv-home-guide,#fv-home-more){
  appearance:none;background:transparent!important;border:0!important;border-radius:0!important;
  box-shadow:none!important;color:inherit!important;cursor:pointer;
 }
@@ -54,11 +54,11 @@ body.fervor-home-open #fervor-home #fv-workspace-choice .fv-choice-create{
  padding:4px 6px;min-height:28px;font:600 12px/1.2 var(--fx-mono)!important;
 }
 #fervor-home #fv-workspace-choice .fv-choice-create:hover,
-#fervor-home .fv217-footer-links :is(#fv-home-guide,#fv-home-more):hover{text-decoration:underline;text-underline-offset:3px}
-body.fervor-home-open #fervor-home .fv217-footer-links :is(#fv-home-guide,#fv-home-more){
+#fervor-home .fv217-footer-links :is(#fv-home-art,#fv-home-guide,#fv-home-more):hover{text-decoration:underline;text-underline-offset:3px}
+body.fervor-home-open #fervor-home .fv217-footer-links :is(#fv-home-art,#fv-home-guide,#fv-home-more){
  font:700 12px var(--fx-mono)!important;padding:2px 1px!important;white-space:nowrap;min-height:0;letter-spacing:normal!important;
 }
-#fervor-home :is(.fv-choice-create,#fv-home-guide,#fv-home-more):focus-visible{
+#fervor-home :is(.fv-choice-create,#fv-home-art,#fv-home-guide,#fv-home-more):focus-visible{
  outline:2px solid currentColor!important;outline-offset:3px;
 }
 #fervor-home .fv217-home-footer {position:relative}

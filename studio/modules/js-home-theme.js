@@ -23,10 +23,10 @@
   try{if(!localStorage.getItem(MIGRATION)){if (!localStorage.getItem(KEY)) localStorage.setItem(KEY,'art');localStorage.setItem(MIGRATION,'1');}}catch(_){}
   function pref(){try{return sessionTheme||localStorage.getItem(KEY)||'art'}catch(_){return sessionTheme||'art'}}
   let tint=DEFAULT_TINT;try{tint=savedTint(localStorage.getItem(TINT));localStorage.setItem(TINT,tint);}catch(_){}
-  const pickers=new Map(),resets=new Map(),tokenNames=new Set();
+  const pickers=new WeakSet(),tokenNames=new Set();
   const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
   const mix=(a,b,f)=>'#'+rgb(a).map((v,i)=>Math.round(v+(rgb(b)[i]-v)*f).toString(16).padStart(2,'0')).join('');
-  function applyTint(){const pastel=pref()==='art-light'||pref()==='art-auto'&&!mq.matches,art=isArt(pref()),surface=pastel?pastels[tint]:tint,el=document.body.style;for(const k of tokenNames)el.removeProperty(k);tokenNames.clear();for(const [button,input] of pickers){input.hidden=false;input.value=tint;input.style.setProperty('--fv-selected-tint',art?surface:'var(--fx-bg)');input.title=art?modeLabel(pref())+' palette · '+PALETTE[tint]:modeLabel(pref())+' appearance settings';input.setAttribute('aria-label',input.title);}for(const button of resets.values()){button.hidden=!art;button.disabled=tint.toLowerCase()===DEFAULT_TINT;}artSwitch.checked=art;for(const b of modeButtons)b.setAttribute('aria-pressed',String(b.value===appearance(pref())));heading.hidden=!art;for(const item of swatches){item.hidden=!art;item.style.setProperty('--sample',pastel?pastels[item.value]:item.value);}heading.textContent=art?modeLabel(pref())+' palette':'Art palette';if(!art)return;
+  function applyTint(){const pastel=pref()==='art-light'||pref()==='art-auto'&&!mq.matches,art=isArt(pref()),surface=pastel?pastels[tint]:tint,el=document.body.style;for(const k of tokenNames)el.removeProperty(k);tokenNames.clear();artSwitch.checked=art;for(const b of modeButtons)b.setAttribute('aria-pressed',String(b.value===appearance(pref())));heading.hidden=!art;for(const item of swatches){item.hidden=!art;item.style.setProperty('--sample',pastel?pastels[item.value]:item.value);}heading.textContent=art?modeLabel(pref())+' palette':'Art palette';if(!art)return;
    const lin=rgb(surface).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});const light=.2126*lin[0]+.7152*lin[1]+.0722*lin[2]>.179,ink=light?'#111111':'#fff8f1',opp=light?'#000000':'#ffffff',raise=mix(surface,opp,.085),hover=mix(surface,opp,.16);
    const tokens={'--fv-home-art-accent':surface,'--fx-bg':surface,'--fx-raise':raise,'--fx-hover':hover,'--fx-text':ink,'--fx-strong':ink,'--fx-muted':mix(ink,surface,.22),'--fx-faint':mix(ink,surface,.36),'--fx-line':mix(surface,opp,.20),'--fx-line-2':mix(surface,opp,.42),'--fx-accent':ink,'--fx-ink':surface,'--fv-frame-line':mix(surface,opp,.42),'--fv-reading-surface':raise,'--fv-art-glass':raise+'d9','--fv-art-line':mix(surface,opp,.42)+'c0','--fv-art-draft-line':ink+'22','--fv-art-draft-major':ink+'38','--fv-art-radio-ink':ink,'--fv-art-radio-paper':raise,'--fv-stage-sky':pastel?mix(surface,'#ffffff',.38):mix(tint,'#08090b',.16),'--fv-stage-ground':pastel?mix(surface,'#ffffff',.16):mix(tint,'#908e85',.22),'--fv-stage-bed':pastel?raise:mix(tint,'#cfcbc1',.13)};for(const [key,value] of Object.entries(tokens)){el.setProperty(key,value);tokenNames.add(key);}
   }
@@ -43,11 +43,11 @@
   const artLabel=document.createElement('label');artLabel.className='fv-art-switch';
   const artSwitch=document.createElement('input');artSwitch.type='checkbox';
   artLabel.append(artSwitch,'Art wallpaper');
-  artSwitch.onchange=()=>{set(preference(appearance(pref()),artSwitch.checked));if(artSwitch.checked)window.FervorOptional.load('art').catch(error=>{artSwitch.title=error.message;});positionPalette();};
+  artSwitch.onchange=()=>{set(preference(appearance(pref()),artSwitch.checked));positionPalette();};
   const modeButtons=[];
   for(const mode of ['light','dark','auto']){
    const choice=document.createElement('button');choice.type='button';choice.value=mode;
-   choice.textContent=modeLabel(mode);choice.onclick=()=>{set(preference(mode,artSwitch.checked));if(artSwitch.checked)window.FervorOptional.load('art').catch(error=>{artSwitch.title=error.message;});positionPalette();};
+   choice.textContent=modeLabel(mode);choice.onclick=()=>{set(preference(mode,artSwitch.checked));positionPalette();};
    modeGroup.append(choice);modeButtons.push(choice);
   }
   heading.before(modeGroup,artLabel);
@@ -76,22 +76,20 @@
   window.addEventListener('resize',positionPalette);
   function attachPicker(button){
    if(!button||pickers.has(button))return;
-   const input=document.createElement('button');input.type='button';input.className='fv9-art-tint';
-   input.setAttribute('aria-controls',paletteMenu.id);input.setAttribute('aria-expanded','false');
+   button.setAttribute('aria-controls',paletteMenu.id);
+   button.setAttribute('aria-expanded','false');
+   button.setAttribute('aria-haspopup','true');
    let closing=false;
-   input.onpointerdown=()=>{closing=paletteTrigger===input&&paletteMenu.matches(':popover-open');};
-   input.onclick=e=>{
+   button.onpointerdown=()=>{closing=paletteTrigger===button&&paletteMenu.matches(':popover-open');};
+   button.onclick=e=>{
     if(e.detail&&closing){closing=false;if(paletteMenu.matches(':popover-open'))paletteMenu.hidePopover();return;}
-    if(paletteMenu.matches(':popover-open')){paletteMenu.hidePopover();if(paletteTrigger===input)return;}
-    paletteTrigger?.setAttribute('aria-expanded','false');paletteTrigger=input;
-    (input.closest('dialog,.fv-app-studio,#fervor-home')||document.body).append(paletteMenu);
+    if(paletteMenu.matches(':popover-open')){paletteMenu.hidePopover();if(paletteTrigger===button)return;}
+    paletteTrigger?.setAttribute('aria-expanded','false');paletteTrigger=button;
+    (button.closest('dialog,.fv-app-studio,#fervor-home')||document.body).append(paletteMenu);
     for(const item of swatches)item.setAttribute('aria-pressed',String(item.value===tint));
     paletteMenu.showPopover();positionPalette();(isArt(pref())?swatches.find(item=>item.value===tint):modeButtons.find(item=>item.value===appearance(pref())))?.focus({preventScroll:true});
    };
-   button.setAttribute('aria-haspopup','true');button.setAttribute('aria-controls',paletteMenu.id);
-   button.onclick=()=>input.click();
-   button.after(input);
-   pickers.set(button,input);
+   pickers.add(button);
   }
 
   function apply(){
