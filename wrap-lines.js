@@ -114,8 +114,8 @@ function wrappedGeometry(kernel, prepared, settings, previewOnly=false) {
     const normalIndex=attrs.findIndex(([name])=>name==='normal');
     const offset=attrs.slice(0,normalIndex).reduce((sum,[,attr])=>sum+attr.itemSize,0);
     const relief=normalIndex<0?local:keep(local.calculateNormals(offset,48));
-    const result=keep(source.add(relief));
-    if(result.status()!=='NoError'||result.isEmpty()||!(result.volume()>source.volume()+1e-8))throw Error('The relief could not join this surface. Try another height or a smaller line width.');
+    const result=keep(settings.indent?source.subtract(relief):source.add(relief));
+    if(result.status()!=='NoError'||result.isEmpty()||(settings.indent?source.volume()-result.volume():result.volume()-source.volume())<=1e-8)throw Error('The relief did not change this surface. Try another height or a smaller line width.');
     const cleaned=keep(result.simplify(Math.min(.0002,settings.depth*.0001)/mesh.matrixWorld.getMaxScaleOnAxis()));
     // Round to the same float positions consumed by STL, then weld and
     // retriangulate any seam slivers that collapsed at that precision.
@@ -134,7 +134,7 @@ const wrapPanel=(()=>{
   let meshes=[], style='straight', busy=false;
   let preview=null, previewGeometry=null, timer, revision=0;
   let prepared=null, placing=false, pinned=false, pointer=null, placementDoc=null;
-  const stage=Ee('stage'), place=input('place');
+  const stage=Ee('stage');
   function releasePrepared(){prepared?.dispose();prepared=null;}
   function removePreview(){
     if(!preview)return;
@@ -149,7 +149,7 @@ const wrapPanel=(()=>{
     ++revision;clearTimeout(timer);timer=null;removePreview();
   }
   function readSettings() {
-    const settings={style};
+    const settings={style,indent:Ee('finish').value==='-1'};
     for(const name of ['height','width','depth','rows','spacing','repeats','gap']){
       const field=input(name);
       if(!field.parentElement.hidden && !field.validity.valid)throw Error('Check '+field.parentElement.firstChild.textContent.trim()+'.');
@@ -185,7 +185,7 @@ const wrapPanel=(()=>{
         preview.matrix.copy(parent.matrixWorld).invert().multiply(mesh.matrixWorld);
         parent.add(preview);
         zt.draw();
-        status.textContent='Preview on '+(mesh.name||'selected part')+' at '+settings.height+' mm. '+(placing&&!pinned?'Click to set the height.':'Apply to keep it.');
+        status.textContent='Preview on '+(mesh.name||'selected part')+' at '+settings.height+' mm. '+'Click the surface to place it.';
       }catch(error){if(token===revision){removePreview();status.textContent=error.message||'Unable to preview this ring.';}}
       finally{if(token===revision)timer=null;}
     },24);
@@ -194,8 +194,6 @@ const wrapPanel=(()=>{
   new IntersectionObserver(entries=>{if(!entries[0]?.isIntersecting&&!placing){clearPreview();releasePrepared();}}).observe(panel);
   function controls() {
     for(const button of panel.querySelectorAll('[data-wrap-style]'))button.setAttribute('aria-pressed',String(button.dataset.wrapStyle===style));
-    const label={straight:'straight',dotted:'dotted',dashed:'dashed',dashdot:'dash-dot'}[style];
-    input('apply').textContent='Apply '+label+' '+(input('rows').valueAsNumber>1?'rings':'ring');
     panel.querySelector('ellipse').setAttribute('stroke-dasharray',{straight:'none',dotted:'.1 5',dashed:'8 4',dashdot:'8 4 .1 4'}[style]);
     input('repeats').parentElement.hidden=style==='straight';
     input('gap').parentElement.hidden=style!=='dashed'&&style!=='dashdot';
@@ -231,12 +229,11 @@ const wrapPanel=(()=>{
   function setPlacement(on){
     clearPreview();releasePrepared();
     placing=on;pinned=false;pointer=null;placementDoc=on?Ie:null;
-    place.setAttribute('aria-pressed',String(on));
     stage.classList.toggle('ms-placing-wrap',on);
     if(_a==='emboss')zt?.setMode(on?'wrap':mark.value==='wrap'?'orbit':'emboss');
     if(on){
       zt?.hideIndicator();
-      status.textContent='Point at the model, then click or drag to set the ring height.';
+      status.textContent='Click the surface to place the wrap. Drag before releasing to adjust its height.';
       xn(status.textContent);
     }
   }
@@ -259,15 +256,16 @@ const wrapPanel=(()=>{
        (pointer===e.pointerId||e.buttons===0)&&e.isPrimary)track(e);
   },true);
   stage.addEventListener('pointerdown',e=>{
-    if(!placing||Ie!==placementDoc||!canvasEvent(e)||e.button!==0||!e.isPrimary)return;
+    if(busy||!placing||Ie!==placementDoc||!canvasEvent(e)||e.button!==0||!e.isPrimary)return;
     if(track(e)){pointer=e.pointerId;pinned=true;e.target.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation();}
   },true);
   stage.addEventListener('pointerup',e=>{
-    if(pointer===e.pointerId){track(e);pointer=null;status.textContent='Height set. Click again to move the ring, or Apply to keep it.';}
+    if(pointer!==e.pointerId)return;
+    pointer=null;e.preventDefault();e.stopPropagation();
+    if(track(e))commitWrap();else{clearPreview();status.textContent='Click the outer surface to place the wrap.';}
   },true);
   stage.addEventListener('pointercancel',()=>{pointer=null;},true);
   stage.addEventListener('keydown',e=>{if(placing&&e.key==='Escape'){e.preventDefault();e.stopPropagation();setPlacement(false);}});
-  place.onclick=()=>{setPlacement(!placing);if(placing)stage.focus({preventScroll:true});};
   for(const button of panel.querySelectorAll('[data-wrap-style]'))button.onclick=()=>{
     style=button.dataset.wrapStyle;controls();setPlacement(true);schedulePreview();
   };
@@ -277,7 +275,10 @@ const wrapPanel=(()=>{
     if(event.target===input('height'))pinned=true;
     controls();schedulePreview();
   });
-  input('apply').onclick=async()=>{
+  input('height').addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&mark.value==='wrap'){e.preventDefault();commitWrap();}
+  });
+  async function commitWrap(){
     const doc=Ie, mesh=meshes[part.selectedIndex];
     if(busy)return;
     if(!doc||!mesh){status.textContent='Open a model with a mesh to apply a ring.';return;}
@@ -285,7 +286,6 @@ const wrapPanel=(()=>{
     let settings;
     try {settings=readSettings();} catch(error){status.textContent=error.message;return;}
     busy=true;
-    input('apply').disabled=true;
     status.textContent='Building wraparound geometry…';
     const before=mesh.geometry;
     try {
@@ -300,25 +300,33 @@ const wrapPanel=(()=>{
       Hr(edit,true);ir(edit);
       status.textContent=settings.rows+' '+(settings.rows===1?'ring':'rings')+' applied. Undo is available.';
     } catch(error){status.textContent=error.message;}
-    finally{busy=false;input('apply').disabled=false;}
+    finally{busy=false;}
   };
   controls();
   const mark=Ee('mark'), emboss=mark.closest('[data-ms-pane]');
   Ee('mark-row').after(panel);
   panel.hidden=true;
   mark.add(new Option('Wrap around','wrap'));
+  const grid=Ee('designs'), drawer=grid.closest('details');
+  const menu=FervorEmbossLibrary.reliefMenu(grid,Ee('mark-row'),id=>{mark.value=id;mark.onchange();},()=>true,true);
   const changeMark=mark.onchange;
-  let lastMark=mark.value;
+  let lastMark='pattern';
   mark.onchange=()=>{
     const wrap=mark.value==='wrap';
     panel.hidden=!wrap;
     emboss.classList.toggle('ms-wrap-selected',wrap);
-    if(wrap){setPlacement(true);return;}
-    if(placing||stage.classList.contains('ms-placing-wrap'))setPlacement(false);
-    if(_a==='emboss')zt?.setMode('emboss');
     clearPreview();releasePrepared();
+    if(wrap){
+      drawer.hidden=grid.hidden=false;drawer.open=true;menu.sync('wrap');setPlacement(true);return;
+    }
+    if(placing)setPlacement(false);
+    if(_a==='emboss')zt?.setMode('emboss');
     lastMark=mark.value;changeMark.call(mark);
+    const text=mark.value==='text';
+    drawer.hidden=grid.hidden=text;
+    menu.sync(mark.value==='pattern'?E3:mark.value,!text);
   };
+  Ee('finish').addEventListener('change',()=>{if(placing){clearPreview();schedulePreview();}});
   stage.addEventListener('fv-leave-wrap',()=>{
     if(mark.value==='wrap'){
       mark.value=lastMark;
