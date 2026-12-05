@@ -233,15 +233,12 @@ const wrapPanel=(()=>{
     placing=on;pinned=false;pointer=null;placementDoc=on?Ie:null;
     place.setAttribute('aria-pressed',String(on));
     stage.classList.toggle('ms-placing-wrap',on);
-    if(_a==='sculpt')zt?.setMode(on?'wrap':'sculpt');
-    for(const button of shortcuts)button.setAttribute('aria-pressed',String(on));
+    if(_a==='emboss')zt?.setMode(on?'wrap':mark.value==='wrap'?'orbit':'emboss');
     if(on){
-      Ee('brush').value='wrap';
-      Ee('brush-hint').textContent='Click or drag on the model to set the wrap line height.';
-      for(const b of Pn.querySelectorAll('[data-clay]'))b.setAttribute('aria-pressed','false');
+      zt?.hideIndicator();
       status.textContent='Point at the model, then click or drag to set the ring height.';
       xn(status.textContent);
-    }else if(_a==='sculpt')L3(stage.dataset.brush||'build');
+    }
   }
   function track(event){
     const hit=zt.pick(event),index=hit?meshes.indexOf(hit.object):-1;
@@ -306,21 +303,28 @@ const wrapPanel=(()=>{
     finally{busy=false;input('apply').disabled=false;}
   };
   controls();
-  stage.addEventListener('fv-leave-wrap',()=>{if(placing)setPlacement(false);else{clearPreview();releasePrepared();}});
-  const shortcuts=[];
-  function openPlacement(event){
-    event?.currentTarget?.closest('.fv-tool-settings')?.querySelector('header button')?.click();
-    Qr('sculpt');Eh(true);setPlacement(true);
-    panel.scrollIntoView({block:'nearest'});stage.focus({preventScroll:true});
-  }
-  for(const host of [Ee('clay-menu'),Ee('brushes-inline')]){
-    const button=document.createElement('button');
-    button.type='button';button.setAttribute('aria-pressed','false');
-    button.innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>Wrap line';
-    button.onclick=openPlacement;
-    host.querySelector('.ms-brush-grid').append(button);shortcuts.push(button);
-  }
-  Ee('brush').append(new Option('Wrap line','wrap'));
-  Ee('brush').onchange=()=>{const brush=Ee('brush').value;if(brush==='wrap')openPlacement();else L3(brush);};
+  const mark=Ee('mark'), emboss=mark.closest('[data-ms-pane]');
+  Ee('mark-row').after(panel);
+  panel.hidden=true;
+  mark.add(new Option('Wrap around','wrap'));
+  const changeMark=mark.onchange;
+  let lastMark=mark.value;
+  mark.onchange=()=>{
+    const wrap=mark.value==='wrap';
+    panel.hidden=!wrap;
+    emboss.classList.toggle('ms-wrap-selected',wrap);
+    if(wrap){setPlacement(true);return;}
+    if(placing||stage.classList.contains('ms-placing-wrap'))setPlacement(false);
+    if(_a==='emboss')zt?.setMode('emboss');
+    clearPreview();releasePrepared();
+    lastMark=mark.value;changeMark.call(mark);
+  };
+  stage.addEventListener('fv-leave-wrap',()=>{
+    if(mark.value==='wrap'){
+      mark.value=lastMark;
+      panel.hidden=true;emboss.classList.remove('ms-wrap-selected');
+      setPlacement(false);
+    }else{clearPreview();releasePrepared();}
+  });
   return {refresh};
 })();

@@ -4,6 +4,7 @@ import hashlib
 import re
 import art_controls
 import mold_wrap
+import stitch_theme
 from shutil import copyfile
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -75,6 +76,7 @@ def build():
         offline_studio = group_mold_menu(add_mold_kitchen_use(package.read('FERVOR_Studio.html')))
         offline_studio = add_account_sync(offline_studio)
         studio = apply_mold_stage_palette(mold_wrap.apply(art_controls.studio(offline_studio)))
+        studio = stitch_theme.apply(studio)
     if b'id="fv-startup"' not in studio or b'id="fv-home-stage"' not in studio:
         raise ValueError('The release must contain the Studio loading screen and workspace.')
     landing = art_controls.company((ROOT / 'landing.html').read_text(encoding='utf-8'))
