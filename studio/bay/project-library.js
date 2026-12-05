@@ -36,9 +36,12 @@ sheet.innerHTML=`
   <label>Contrast <input type="range" name="contrast" min="-100" max="100"></label>
   <button type="button" data-rotate>Rotate 90°</button>
   <button type="button" data-vector aria-pressed="false">Vectorize</button>
+  <button type="button" data-native aria-pressed="false">100%</button>
+  <button type="button" data-develop>Open full editor</button>
+  <button type="button" data-photo-new>+ New project</button>
  </div>
  <div class="bay-photo-preview" aria-label="Image preview"></div>
- <footer><span>Open for this session. Download to keep your edits.</span>
+ <footer><span data-photo-dimensions>Open for this session. Download to keep your edits.</span>
   <button type="button" data-download>Download PNG</button>
   <button type="button" data-close>Close photo</button>
  </footer>`;
@@ -46,7 +49,26 @@ library.append(sheet);
 const preview=sheet.querySelector('.bay-photo-preview');
 const vectorButton=sheet.querySelector('[data-vector]');
 const downloadButton=sheet.querySelector('[data-download]');
-let currentPhoto=null,renderFrame=0,photoSerial=0;
+let currentPhoto=null,renderFrame=0,photoSerial=0,fullPhoto=null;
+const nativeButton=sheet.querySelector("[data-native]");
+const fullBar=document.createElement("div");fullBar.className="bay-full-bar";fullBar.hidden=true;
+fullBar.innerHTML=`<button type="button" data-return>← Back to photos</button><strong>Bay · Develop</strong><button type="button" data-full-export>Export full resolution</button><button type="button" data-full-new>+ New project</button>`;
+work.before(fullBar);
+function leaveFull(){
+ if(!fullPhoto)return;
+ const edit=window.FervorBay.readDevelopEdit(fullPhoto.fullId);
+ if(edit){if(JSON.stringify(fullPhoto.edit)!==JSON.stringify(edit)){fullPhoto.edit=edit;fullPhoto.revision++;fullPhoto.dirty=true;fullPhoto.vector=false;fullPhoto.svg=null;}}
+ const photo=fullPhoto;fullPhoto=null;root.classList.remove("bay-full-develop");work.hidden=true;work.inert=true;fullBar.hidden=true;library.hidden=false;activatePhoto(photo);
+}
+fullBar.querySelector("[data-return]").onclick=()=>leaveFull();
+fullBar.querySelector("[data-full-new]").onclick=()=>window.FervorNewProject.show(lastEditor);
+fullBar.querySelector("[data-full-export]").onclick=()=>window.FervorBay.exportDevelop();
+sheet.querySelector("[data-photo-new]").onclick=()=>window.FervorNewProject.show(lastEditor);
+sheet.querySelector("[data-develop]").onclick=async event=>{
+ const photo=currentPhoto;if(!photo)return;const control=event.currentTarget;control.disabled=true;
+ try{photo.fullId=await window.FervorBay.openDevelopFile(photo.file,photo.edit,photo.fullId);if(currentPhoto!==photo||root.hidden)return;fullPhoto=photo;cancelAnimationFrame(renderFrame);library.hidden=true;root.classList.add("bay-full-develop");work.hidden=false;work.inert=false;fullBar.hidden=false;window.FervorBay.refreshDevelop();}
+ catch(error){window.FervorApp.report(error);}finally{control.disabled=false;}
+};
 
 function showProjects(){
  cancelAnimationFrame(renderFrame);currentPhoto=null;
@@ -78,11 +100,15 @@ function drawPhoto(){
  const photo=currentPhoto;if(!photo)return;
  try{
   if(photo.vector){photo.svg??=tracePhoto(photo);preview.replaceChildren(photo.svg);}
-  else preview.replaceChildren(window.FervorBayDevelop.render(photo.image,photo.edit,{limit:1200}));
+  else preview.replaceChildren(window.FervorBayDevelop.render(photo.image,photo.edit));
  }catch(error){
   if(photo.vector){photo.vector=false;drawPhoto();}
   window.FervorApp.report(error);
  }
+ preview.classList.toggle('is-native',!!photo.native&&!photo.vector);
+ nativeButton.setAttribute('aria-pressed',String(!!photo.native&&!photo.vector));nativeButton.disabled=photo.vector;
+ const dims=window.FervorBayDevelop.geometry(photo.image.naturalWidth,photo.image.naturalHeight,photo.edit);
+ sheet.querySelector('[data-photo-dimensions]').textContent=dims.w+' × '+dims.h+' px · '+(photo.vector?'Vector preview':photo.native?'100% · original pixels':'Fit · full-resolution source')+' · Download to keep edits.';
  vectorButton.setAttribute('aria-pressed',String(photo.vector));
  downloadButton.textContent=photo.vector?'Download SVG':'Download PNG';
 }
@@ -103,6 +129,7 @@ function changeEdit(key,value){
 }
 for(const input of sheet.querySelectorAll('input'))input.oninput=()=>changeEdit(input.name,Number(input.value));
 sheet.querySelector('[data-rotate]').onclick=()=>changeEdit('rotation',(currentPhoto.edit.rotation+90)%360);
+nativeButton.onclick=()=>{if(currentPhoto){currentPhoto.native=!currentPhoto.native;preview.classList.toggle('is-native',currentPhoto.native);drawPhoto();}};
 vectorButton.onclick=()=>{if(currentPhoto){currentPhoto.vector=!currentPhoto.vector;drawPhoto();}};
 downloadButton.onclick=async()=>{
  const photo=currentPhoto;if(!photo)return;
@@ -141,7 +168,7 @@ async function openPhotos(files){
    const image=new Image();image.src=url;await image.decode();
    const tab=document.createElement('button');tab.type='button';tab.id='bay-photo-tab-'+(++photoSerial);
    tab.textContent=tab.title=file.name;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',sheet.id);
-   const photo={name:file.name,image,edit:window.FervorBayDevelop.defaults(),tab,vector:false,svg:null,revision:0,dirty:false};
+   const photo={name:file.name,file,image,edit:window.FervorBayDevelop.defaults(),tab,vector:false,svg:null,revision:0,dirty:false};
    tab.onclick=()=>activatePhoto(photo);photoTabs.append(tab);documents.set(tab.id,photo);first??=photo;
   }catch{errors.push(file.name);}
   finally{URL.revokeObjectURL(url);}
@@ -211,7 +238,7 @@ for(const b of library.querySelectorAll('[data-filter]'))b.onclick=()=>{showProj
 by('mvp-bay-search').oninput=paint;by('mvp-bay-sort').onchange=paint;
 root.ondragover=e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();};root.ondrop=e=>{if(e.dataTransfer.files.length){e.preventDefault();window.FervorFiles.open([...e.dataTransfer.files],'bay').catch(window.FervorApp.report);}};
 window.addEventListener('fervor:project-files-change',()=>{if(!root.hidden)refresh().catch(window.FervorApp.report);});
-window.FervorBay.open=async()=>{document.getElementById('fervor-home').hidden=true;document.body.classList.remove('fervor-home-open');document.body.classList.add('fv-bay-active');root.hidden=false;await enter();};
+window.FervorBay.open=async()=>{if(fullPhoto)leaveFull();document.getElementById('fervor-home').hidden=true;document.body.classList.remove('fervor-home-open');document.body.classList.add('fv-bay-active');root.hidden=false;await enter();};
 window.FervorHub={enter,leave(){},showPage:()=>window.FervorSuite.open('bay'),flush:()=>window.FervorBay.flush(),currentId:()=>null,saveActive:()=>window.FervorBay.flush(),backup,get lastEditor(){return lastEditor;},set lastEditor(value){if(['mold','stitch'].includes(value))lastEditor=value;},api:async()=>{throw Error('Production records are outside the MVP.');}};
 window.FervorMVPLibrary=Object.freeze({refresh,openRow,backup,openPhotos,showStorage});
 })();

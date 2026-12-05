@@ -772,7 +772,7 @@
  root.ondragleave=e=>{if(!root.contains(e.relatedTarget))root.classList.remove('bay-drop');};
  root.ondrop=e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();root.classList.remove('bay-drop');addFiles([...e.dataTransfer.files]);};
  window.addEventListener('keydown',e=>{
-  if(window.FervorMVP?.enabled)return;
+  if(window.FervorMVP?.enabled&&!root.classList.contains('bay-full-develop'))return;
   if(root.hidden||$('dialog').open||document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT|SUMMARY/.test(e.target.tagName)||e.target.isContentEditable||e.altKey)return;
   const key=e.key.toLowerCase();
   if((e.metaKey||e.ctrlKey)&&key==='z'){e.preventDefault();undoEdit(e.shiftKey);return;}
@@ -840,5 +840,15 @@
   if(!media?.original)throw Error('The original image is unavailable in this Bay library.');
   download(media.original,photo.name);
  }
- window.FervorBay={importFiles:async files=>{await ready();return addFiles(Array.from(files));},currentId:()=>active()?.id,async flush(){if(lastWriteError&&active())await save(active());await Promise.allSettled([...pendingWrites]);if(lastWriteError)throw lastWriteError;},toggleInspector(){showInspector=!showInspector;updateInspector();scheduleRender();},open,close,saveGenerated,openGenerated,saveOriginal,get active(){return !root.hidden;}};
+ async function openDevelopFile(file,settings,key){
+  await ready();
+  let p=items.find(item=>item.id===key&&!item.deleted);
+  if(!p){
+   const ext=(file.name.split('.').pop()||'').toLowerCase(),decoded=await decode(file,ext,'photo'),{rendered,...info}=decoded;
+   p={id:id(),name:file.name,ext,kind:'photo',bytes:file.size,added:Date.now(),rating:0,flag:false,albumIds:[],edit:D.normalize(settings),versions:[],...info};
+   await db.insert(p,{original:file,rendered});items.push(p);
+  }else{p.edit=D.normalize(settings);await save(p,true);}
+  collection='all';$('search').value='';selected=p.id;panel='edit';paintLibrary();setView('detail');await loadSelection();return p.id;
+ }
+ window.FervorBay={openDevelopFile,readDevelopEdit:key=>{const p=items.find(item=>item.id===key);return p?D.copy(p.edit):null;},refreshDevelop(){renderPanel();setLayout();scheduleRender();},exportDevelop:exportFile,importFiles:async files=>{await ready();return addFiles(Array.from(files));},currentId:()=>active()?.id,async flush(){if(lastWriteError&&active())await save(active());await Promise.allSettled([...pendingWrites]);if(lastWriteError)throw lastWriteError;},toggleInspector(){showInspector=!showInspector;updateInspector();scheduleRender();},open,close,saveGenerated,openGenerated,saveOriginal,get active(){return !root.hidden;}};
 })();
