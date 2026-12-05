@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parent
-TOKEN = re.compile(r'\{\{FV:(file|base64):([\w./-]+)\}\}')
+TOKEN = re.compile(r'\{\{FV:(file|base64|module):([\w./-]+)\}\}')
 
 
 def once(text, marker, value, source):
@@ -48,7 +48,11 @@ class Sources:
             self.references[child] += 1
             if kind == 'base64':
                 return base64.b64encode(target.read_bytes()).decode('ascii')
-            return self.render(child, (*parents, name))
+            contents = self.render(child, (*parents, name))
+            if kind == 'module':
+                # Each standalone CommonJS codec gets its own scope in the offline HTML.
+                return "(() => { const module = { exports: {} };\n" + contents + "\nreturn module.exports; })()"
+            return contents
 
         return TOKEN.sub(expand, text)
 

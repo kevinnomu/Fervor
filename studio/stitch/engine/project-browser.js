@@ -97,17 +97,22 @@ function recordMachineExport(format,bytes){
    settings:{...snapshot.settings,garment:snapshot.garment,placements:snapshot.shapeSettings?.map(o=>({style:o.style,spacing:o.spacing,angle:o.angle})),simulation:snapshot.simulation}},
    storeRecentDesign(snapshot));
 }
+function machineThreadCodes() {
+ const codes = exportPalette.length ? exportPalette : palette;
+ // Preserve saved swatches, including artwork created with the older display chart.
+ return codes.map((code, i) => exportThreadHexes[i] ? fvNearestJefThread(exportThreadHexes[i]) : code);
+}
 function doExportJef(requestedFormat){if(hoopSwitching)return;if(generationTimer){clearTimeout(generationTimer);rebuild();}if(!events.length)return alertMessage('Generate a stitch plan before exporting.',true);
  readiness=machineAssessment(events);if(!readiness.ok){updateMachinePanel();return alertMessage('Export blocked: stitch path does not fit the selected physical hoop.',true);}
  try{const format=typeof requestedFormat==='string'?requestedFormat:machine()[1];
  if(format!=='JEF'){
-  const threadCodes=exportPalette.length?exportPalette:palette;
+  const threadCodes=machineThreadCodes();
   const bytes=machineFiles.write(format,events,{name:sourceName||'FERVOR',palette:threadCodes.map(i=>JefCore.threadHex(i)),cuts:JefCore.planTrims(events,trimOptions())});
   download(bytes,filename(format),'application/octet-stream');recordMachineExport(format,bytes);
   alertMessage('Exported '+format+'. '+(format==='PES'?'Verify the thread choices on your machine.':'Assign the thread colors on your machine.'));
   setStatus(format+' exported','success');return;
  }
- let value=UI.hoop.value,hoopCode=value==='auto'?'auto':parseInt(value,10),result=JefCore.write(events,{hoopCode,palette:exportPalette.length?exportPalette:palette,...trimOptions()});
+ let value=UI.hoop.value,hoopCode=value==='auto'?'auto':parseInt(value,10),result=JefCore.write(events,{hoopCode,palette:machineThreadCodes(),...trimOptions()});
  let size=result.stats.width.toFixed(1)+' × '+result.stats.height.toFixed(1);
  if(result.stats.stitches!==result.parsed.events.filter(e=>e.type==='stitch').length)throw new Error('JEF round-trip stitch mismatch');
  if(result.stats.stitches>75000)alertMessage('Exported a high-stitch-count file. Review density and test carefully.',true);
