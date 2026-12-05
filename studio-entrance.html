@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="art"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open Studio · FERVOR</title>
+<html lang="en" data-theme="art" data-entry-pending><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open Studio · FERVOR</title>
 <script>
 (() => {
   const root = document.documentElement;
@@ -13,6 +13,7 @@
 </script>
 <!-- HOMEPAGE_STYLES -->
 <style>
+  html[data-entry-pending] .studio-entry main {visibility:hidden}
   .studio-entry .actions {display:grid;justify-items:center;justify-content:stretch;gap:4px;width:100%}
   .studio-entry #gate {width:min(var(--entry-width),100%);margin:0;display:block}
   .studio-entry .password-pill {display:flex;align-items:center;box-sizing:border-box;height:var(--entry-height);min-height:var(--entry-height);padding:5px 6px 5px 22px;border:1px solid color-mix(in srgb,currentColor 60%,transparent);border-radius:999px;background:color-mix(in srgb,var(--paper) 72%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
@@ -91,15 +92,16 @@
     source = url.href;
   }
   image.alt = '';
-  image.onload = () => wall.append(image);
+  image.fetchPriority = 'high';
   image.src = source;
+  wall.append(image);
 })();
 </script>
 <main class="company-hero" aria-label="FERVOR Studio"><div class="company-intro">
 <!-- HOMEPAGE_SIGNATURE -->
 <div class="entry-progress" role="status"><i aria-hidden="true"></i><span>Opening Studio…</span></div>
 <div class="actions">
-<form id="gate"><div class="password-pill"><input id="pin" data-entrance-password type="password" inputmode="numeric" aria-label="Studio password" placeholder="Studio password" autocomplete="current-password" required><button class="submit" aria-label="Continue" title="Continue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></form>
+<form id="gate" hidden><div class="password-pill"><input id="pin" data-entrance-password type="password" inputmode="numeric" aria-label="Studio password" placeholder="Studio password" autocomplete="current-password" required><button class="submit" aria-label="Continue" title="Continue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></form>
 
 <form id="request-form" hidden><label for="request-note">What would you like to make? (optional)</label>
 <textarea id="request-note" maxlength="500" rows="3"></textarea><button class="action" type="submit">Send request</button></form>
@@ -309,7 +311,6 @@
     }
   }
   const saved=sessionStore.getItem(key);
-  if (!saved && (entry==='password' || (!entry && !knownAccount() && location.hash))) el('pin').focus({preventScroll:true});
   if(saved){
     gate.hidden=true;busy(true);
     request('session',saved).then(enter).catch(error=>{
@@ -319,5 +320,10 @@
       } else resetGate(error.message);
     });
   } else if((knownAccount() && entry!=='password') || entry==='request' || entry==='signin' || entry==='switch') showAccount('returning-signin');
+  else gate.hidden=false;
+  // Select the initial screen and measure its logo and pill before the browser paints the controls.
+  window.alignStudioHero?.();
+  document.documentElement.removeAttribute('data-entry-pending');
+  if (!gate.hidden && (entry==='password' || location.hash)) el('pin').focus({preventScroll:true});
 })();
 </script></body></html>
