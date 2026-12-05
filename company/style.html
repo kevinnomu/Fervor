@@ -664,9 +664,10 @@
     .masthead #fv-radio .radio-notice:empty{display:none}
     @media(max-width:600px){.masthead #fv-radio .radio-listings{position:fixed;left:50%;width:min(340px,calc(100vw - 20px))}}
     
-    .signature .signature-endings {display:inline-grid;vertical-align:baseline;text-align:left}
-    .signature-endings em {grid-area:1 / 1;font-style:italic;opacity:0}
-    .signature-endings em:first-child {opacity:1}
+    .signature-endings,.signature-objects {display:inline-grid;vertical-align:baseline;text-align:left}
+    .signature-endings > span,.signature-objects em {grid-area:1 / 1}
+    .signature-verb,.signature-objects em {opacity:0}
+    .signature-objects em {font-style:italic}
     .signature-reading {position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
     #wordmark-slot .mark,.mark.moving-mark {
       box-shadow:0 0 2px rgb(255 246 225 / .32),0 0 8px rgb(255 240 211 / .19),inset 0 0 2px rgb(255 248 234 / .14);
@@ -679,13 +680,18 @@
     }
     @media(prefers-reduced-motion:no-preference) {
       :root[data-theme="art"] :is(#home,.studio-entry) .signature .summary {transition:color 2.4s ease,text-shadow 2.4s ease}
-      .signature-endings em {animation:signature-ending 18s ease-in-out infinite}
-      .signature-endings em:nth-child(2) {animation-delay:-12s}
-      .signature-endings em:nth-child(3) {animation-delay:-6s}
+      .signature-opening,.signature-objects em {animation:signature-ending 48s ease-in-out infinite}
+      .signature-objects em:nth-child(1) {animation-delay:-36s}
+      .signature-objects em:nth-child(2) {animation-delay:-24s}
+      .signature-objects em:nth-child(3) {animation-delay:-12s}
+      .signature-verb {animation:signature-verb 48s ease-in-out infinite}
     }
     @keyframes signature-ending {
-      0%,27% {opacity:1}
-      30.4%,97.5% {opacity:0}
-      100% {opacity:1}
+      0%,19%,100% {opacity:1}
+      22%,97% {opacity:0}
+    }
+    @keyframes signature-verb {
+      0%,22%,97%,100% {opacity:0}
+      25%,94% {opacity:1}
     }
 </style>
