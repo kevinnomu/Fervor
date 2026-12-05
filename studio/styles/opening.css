@@ -30,3 +30,27 @@
     @media (prefers-reduced-motion:no-preference) {
       #fv-startup .fv-loading-vessel {transition:opacity 450ms ease-out}
     }
+    html[data-fv-handoff] #fv-startup .fv-opening {
+      visibility:visible;left:var(--opening-left);top:var(--opening-top);
+      width:var(--opening-width);transform:none;
+    }
+    html[data-fv-handoff][data-fv-boot=loading] #fv-startup:not([data-aligned]) .fv-opening {visibility:visible}
+    html[data-fv-handoff] #fv-startup-title {height:var(--opening-height);mask-image:none}
+    html[data-fv-handoff] #fv-startup .fv-loading-vessel {
+      left:var(--opening-vessel-x);top:var(--opening-vessel-y);bottom:auto;
+      transform:none;width:var(--opening-vessel-size);
+    }
+    html[data-fv-handoff] #fv-startup .fv-opening::after {content:"Opening Studio…"}
+    html[data-fv-handoff] #fv-startup .fv-opening {
+      font:600 13px/1.4 ui-monospace,Menlo,monospace;
+    }
+    html[data-fv-handoff][data-fv-boot=ready] #fv-startup-title {opacity:var(--fv-veil,1)}
+    html[data-fv-handoff][data-fv-hero-entry] #fv-home-stage .fv-home-main .fv-home-wordmark {opacity:1!important}
+    html[data-fv-handoff] #fv-startup-progress {height:2px}
+    html[data-fv-handoff] #fv-startup-progress i {width:40%}
+    @media(prefers-reduced-motion:no-preference) {
+      html[data-fv-handoff] #fv-startup-progress i {animation:opening-travel 1.2s ease-in-out infinite alternate;animation-delay:var(--opening-delay)}
+      @keyframes opening-travel {to{transform:translateX(150%)}}
+      html[data-fv-handoff] #fv-startup .fv-loading-vessel {animation:opening-arrival .36s ease-out both;animation-delay:var(--opening-delay)}
+      @keyframes opening-arrival {from{filter:opacity(0)}to{filter:opacity(1)}}
+    }

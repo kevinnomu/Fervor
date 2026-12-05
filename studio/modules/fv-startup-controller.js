@@ -30,6 +30,18 @@
     root.style.setProperty('--fv-startup-scheme', dark ? 'dark' : 'light');
   } catch (_) { /* Storage can be unavailable; the Art defaults still render. */ }
 
+  // Keep the entrance's last frame while the application initializes in this document.
+  const handoff = window.fervorOpeningFrame;
+  if (handoff) {
+    root.dataset.fvHandoff = handoff.theme;
+    for (const [name,value] of Object.entries({
+      left:handoff.left,top:handoff.top,width:handoff.width,height:handoff.height,
+      'vessel-x':handoff.vesselX,'vessel-y':handoff.vesselY,'vessel-size':handoff.vesselSize
+    })) root.style.setProperty('--opening-'+name, value+'px');
+    root.style.setProperty('--opening-delay', Math.min(0,handoff.entryTime-performance.now())+'ms');
+    root.style.setProperty('--fv-startup-bg',handoff.background);
+    root.style.setProperty('--fv-startup-ink',handoff.ink);
+  }
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const skipMotion = () => reducedMotion.matches || document.hidden;
   let lastHeroKey, homeMounted = false;
@@ -81,7 +93,7 @@
     ]);
   }
 
-  function alignOpening(curtain) { window.alignStudioHero?.();
+  function alignOpening(curtain, reveal = 0) { window.alignStudioHero?.();
     const hero = document.querySelector('#fv-home-stage .fv-home-main .fv-home-wordmark');
     const box = hero?.getBoundingClientRect();
     if (!document.body.classList.contains('fervor-home-open') || !box?.width || !box.height) return false;
@@ -90,13 +102,15 @@
     const key = [box.width, box.height, innerWidth, innerHeight, document.body.className].join('|');
     if (key !== lastHeroKey) {
       matchHomeStyle(title, hero);
-      opening.style.width = box.width + 'px';
-      title.style.height = box.height + 'px';
       lastHeroKey = key;
     }
+    const sameViewport = handoff && innerWidth === handoff.viewportWidth && innerHeight === handoff.viewportHeight;
+    const position = key => sameViewport ? handoff[key] + (box[key]-handoff[key])*reveal : box[key];
     opening.style.transform = 'none';
-    opening.style.left = box.left + 'px';
-    opening.style.top = box.top + 'px';
+    opening.style.width = position('width') + 'px';
+    title.style.height = position('height') + 'px';
+    opening.style.left = position('left') + 'px';
+    opening.style.top = position('top') + 'px';
     curtain.dataset.aligned = '';
     return true;
   }
@@ -107,6 +121,8 @@
     let frame = 0;
     function remove() {
       curtain.remove();
+      root.removeAttribute('data-fv-handoff');
+      delete window.fervorOpeningFrame;
       root.removeAttribute('data-fv-hero-entry');
       document.removeEventListener('visibilitychange', onChange);
       reducedMotion.removeEventListener('change', onChange);
@@ -121,7 +137,7 @@
       const elapsed = time - start;
       const t = Math.min(1, Math.max(0, (elapsed - hold) / 480));
       const blend = t * t * (3 - 2 * t);
-      if (atHome && !alignOpening(curtain)) { remove(); return; }
+      if (atHome && !alignOpening(curtain, blend)) { remove(); return; }
       curtain.style.setProperty('--fv-veil', String(1 - blend));
       rail.style.opacity = String(Math.max(0, 1 - elapsed / 140));
       if (!atHome) curtain.querySelector('.fv-opening').style.opacity = String(1 - blend);
@@ -241,7 +257,13 @@
     paintStatus();
   }, 15000);
   window.FervorStartup = Object.freeze({
-    mount(){paintStatus();progress(.06);},
+    mount(){
+      if (handoff) {
+        const shell = document.getElementById('fv-startup');
+        for (const [name,value] of Object.entries(handoff.markVars)) shell.style.setProperty(name,value);
+      }
+      paintStatus();progress(.06);
+    },
     progress,
     complete() { progress(.88);endSeen = true; finish(); },
     get state() { return state; }

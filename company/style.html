@@ -628,7 +628,13 @@
     .hero-lower a.scroll-cue:focus-visible {outline:2px solid currentColor}
     @media(prefers-reduced-motion:reduce){.hero-lower a.scroll-cue svg{animation:none}}
 
-    body.entering-studio {overflow:hidden}
+    body.entering-studio {overflow:hidden;background-color:var(--paper)}
+    .entering-studio #wallpaper,.entering-studio::before,.entering-studio .company-intro .actions,
+    .entering-studio .signature .summary,.entering-studio .hero-lower {
+      opacity:0!important;transition:opacity .36s ease-in-out!important;
+    }
+    .entering-studio #hero-vessels {opacity:0!important;transition:opacity .36s ease-in-out!important}
+    .entering-studio .company-hero {border-color:transparent}
     #wallpaper .held-art {z-index:1;opacity:1}
     :root {--entry-width:360px;--entry-height:58px}
     @media(max-width:760px){:root{--entry-width:285px;--entry-height:48px}}

@@ -107,6 +107,11 @@
   }
 
   let transition = nextTransition();
+  if (onLoadingScreen && window.fervorOpeningFrame?.vesselState) {
+    ({grid,elapsed,start,current,remaining,transition} = window.fervorOpeningFrame.vesselState);
+  } else if (drawing.closest('.studio-entry')) {
+    drawing.captureOpeningState = () => ({grid,elapsed,start,current,remaining,transition});
+  }
   // Pull only nearby joints toward an intersection, with a smooth release.
   function registerPoint(x, y, weight) {
     if (!grid || grid.pitch > 100 / 3 + .001 || weight <= 0) return [x, y];
@@ -326,7 +331,7 @@
     resume();
   });
   observer.observe(drawing);
-  render(0);
+  render(elapsed);
   document.addEventListener('visibilitychange', resume);
   function updateMotion() {
     if (reduced.matches) {
