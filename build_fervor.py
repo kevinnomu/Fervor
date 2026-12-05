@@ -1,4 +1,5 @@
 """Build the Studio and its optional companion landing page from local files."""
+import base64
 import re
 import art_controls
 import mold_wrap
@@ -178,6 +179,42 @@ def build():
                 else:
                     html = html.replace('</body>', '<footer>' + links + '</footer></body>', 1)
             page.write_text(html, encoding='utf-8')
+
+
+        install_favicons(directory)
+
+
+def install_favicons(directory):
+    icons = ROOT / 'icons'
+    for name in ('favicon.ico', 'fervor-mark.svg', 'fervor-32.png', 'apple-touch-icon.png'):
+        copyfile(icons / name, directory / name)
+
+    def icon_url(filename, mime, standalone):
+        if standalone:
+            encoded = base64.b64encode((icons / filename).read_bytes()).decode('ascii')
+            return f'data:{mime};base64,{encoded}'
+        return filename
+
+    for page in directory.glob('*.html'):
+        # The downloaded Studio must retain its icon with no adjacent asset files.
+        standalone = page.name == 'studio.html'
+        tags = []
+        for rel, filename, mime, sizes in (
+            ('icon', 'fervor-32.png', 'image/png', '32x32'),
+            ('icon', 'fervor-mark.svg', 'image/svg+xml', 'any'),
+            ('apple-touch-icon', 'apple-touch-icon.png', 'image/png', '180x180'),
+        ):
+            url = icon_url(filename, mime, standalone)
+            tags.append(f'<link rel="{rel}" type="{mime}" sizes="{sizes}" href="{url}">')
+        html = page.read_bytes()
+        if standalone:
+            # Remove the previous embedded icons in the document head.
+            html = re.sub(br'<link rel="(?:icon|apple-touch-icon)"[^>]*>', b'', html, count=2)
+        charset = re.search(br'<meta charset="utf-8"\s*/?>', html, re.I)
+        if charset is None:
+            raise ValueError(f'Missing document charset in {page.name}')
+        start = charset.end()
+        page.write_bytes(html[:start] + ''.join(tags).encode() + html[start:])
 
 
 def download_link(match):
