@@ -29,7 +29,7 @@
     const number = (value, low, high) => Number.isFinite(value) && value >= low && value <= high ? value : invalid();
     const choice = (value, allowed) => allowed.includes(value) ? value : invalid();
     if (version !== 1 || state?.profile?.length !== 9 || !Array.isArray(state.profile)) invalid();
-    const material = choice(state.material, ['fp_steel_polished','clay','fp_pla','chalk','copper']);
+    const material = choice(state.material, ['fp_steel_polished','fp_steel_black_pvd','clay','fp_pla','chalk','copper']);
     const next = {
       mode:'vessel', name:'Demo vessel', foeDocumentId:crypto.randomUUID(), hollow:true, crossSection:'circle',
       height:number(state.height, 1, 300), profile:state.profile.map(r => number(r, 1, 100)),

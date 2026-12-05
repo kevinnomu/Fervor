@@ -7,6 +7,7 @@ window.MoldSurface = (() => {
   const polished = sample(0, 0, .19, .0009, 4);
   const brushed = sample(0, 0, .16, .013, 22);
   const blasted = sample(0, 0, .22, .015);
+  const fineBlast = sample(0, 0, .075, .0017);
   const fired = sample(0, 0, .44, .023, 1, .12);
   const glazing = sample(0, 0, 1.2, .008);
   const process = {
@@ -50,7 +51,8 @@ window.MoldSurface = (() => {
     if (key === 'graphite') base = sample(0,0,.30,.012,1,.06);
     if (key.startsWith('enamel')) base = glazing;
     if (metals.has(id)) {
-      if (key.includes('polished') || key === 'polishedTitanium') base = polished;
+      if (key === 'fp_steel_black_pvd') base = fineBlast;
+      else if (key.includes('polished') || key === 'polishedTitanium') base = polished;
       else if (key.endsWith('_matte')) base = blasted;
       else if (key.endsWith('_satin') || key === 'titanium') base = brushed;
       else if (id === 'aluminum') base = sample(0,0,.12,.0028,9);
@@ -59,7 +61,7 @@ window.MoldSurface = (() => {
     }
     if (base === brushed || (id === 'aluminum' && base[4] === 9)) character = grain.brushed;
     if (base === polished) character = grain.smooth;
-    if (base === blasted) character = grain.powder;
+    if (base === blasted || base === fineBlast) character = grain.powder;
     if (guide.ceramicIds.has(id)) {
       const unglazed = /_none$|_unglazed$/.test(key) || ['clay','bisque','stonewareCharcoal'].includes(key)
         || (key === 'fp_'+id && id !== 'porcelain');

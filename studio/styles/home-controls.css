@@ -263,6 +263,30 @@ html body.fv-app :is(#fv-mold,#stitch-lab) .fv-custom-tools .md-tool-arrange[ari
 
 #fv-mold [data-ms-pane="emboss"].ms-wrap-selected > :not(#ms-relief-title,.fv-relief-categories,.fv-relief-options,#ms-wrap-patterns,details:has(#ms-designs),label:has(#ms-finish)) {display:none!important}
 #fv-mold #md-emboss-section.md-wrap-active > :not(.md-heading,#md-relief-feedback,.md-mark-tabs,.fv-relief-categories,.fv-relief-options,details:has(#md-mark-designs),#md-band-section){display:none!important}
+#fv-mold #md-band-section > label {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  align-items: center;
+  gap: 4px 12px;
+  margin-block: 8px;
+}
+#fv-mold #md-band-section > label > :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+}
+#fv-mold #md-band-section > label:has(#md-band-select) {
+  grid-template-columns: minmax(0, 1fr);
+}
+#fv-mold #md-band-section > label > select {
+  min-height: 30px;
+  border-radius: 5px;
+}
+#fv-mold #md-band-section:has(#md-band-select option[value="new"]:checked) #md-band-remove {
+  display: none;
+}
 #fv-mold :is(#ms-wrap-patterns,.fv-relief-categories,.fv-relief-options,.fv-relief-preview,.fv-relief-tile)[hidden],
 #fv-mold .fv-relief-options button[hidden],#fv-mold #ms-logo-open,#fv-mold #md-mark-pattern,#fv-mold #md-band-apply {display:none!important}
 #fv-mold #md-lip-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}
