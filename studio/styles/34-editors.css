@@ -271,12 +271,10 @@ body.fv18-empty #stitch-lab.sl-guided #sl-tool-mode{margin-left:auto}
 
 #stitch-lab .sl-preview-tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;max-width:100%;min-width:0;position:relative}
 #stitch-lab .sl-preview-tools .view-switch{max-width:100%;min-width:0;overflow-x:auto;scrollbar-width:thin}
-#stitch-lab .sl-preview-tools [data-view]{flex:none;white-space:nowrap}
 #stitch-lab .sl-preview-tools #sl-appearance{display:inline-flex;align-items:center}
 #stitch-lab .sl-preview-tools .sl-pop{left:auto;right:0;top:calc(100% + 5px);max-height:55dvh;overflow-y:auto;z-index:60}
 @media(max-width:700px){
  #stitch-lab .sl-preview-tools{flex-basis:100%}
- #stitch-lab .sl-preview-tools [data-view]{font-size:11px;padding-inline:7px}
  #stitch-lab .sl-preview-tools .sl-pop-wrap{position:static}
  #stitch-lab .sl-preview-tools .sl-pop{left:0;right:auto;max-width:100%}
 }
@@ -294,18 +292,10 @@ body.fv18-empty #stitch-lab.sl-guided #sl-tool-mode{margin-left:auto}
 body.fervor-home-open #fervor-home #fv-workspace-choice .fv-choice-featured .fv-choice-launch{
  flex-direction:row;min-height:49px;background:var(--fx-text)!important;color:var(--fx-bg)!important;
 }
-
-#fv-art-viewer .fv-view-more{position:relative;flex:none}
-#fv-art-viewer .fv-view-more summary{cursor:pointer;list-style:none;border:1px solid currentColor;border-radius:var(--fx-pill);padding:.45em .9em}
-#fv-art-viewer .fv-view-overflow{position:absolute;bottom:calc(100% + .5rem);right:0;display:grid;gap:.3rem;max-height:58vh;overflow:auto;padding:.6rem;border-radius:var(--fx-r2);background:var(--fx-bg);color:var(--fx-text);box-shadow:0 2px 12px #0004}
-#fv-art-viewer .fv-view-overflow .fv-view-group{justify-content:flex-start;flex-wrap:wrap}
 body.fv-theme-art #fervor-home .fv217-home-footer{background:linear-gradient(0deg,rgba(18,14,11,.65),transparent);text-shadow:0 1px 3px #111}
-body.fv-theme-art #fv-art-title,body.fv-theme-art #fv-art-credit{color:white;text-shadow:0 1px 4px black,0 0 8px black}
-#fv-art-puzzle-stage{overflow:hidden}
 
 .fv-stitch-key:not([hidden]){display:flex;align-items:center;gap:.55rem;margin:.25rem 0}
 .fv-stitch-key canvas{width:52px;height:25px;flex:none}
-#fv-art-info-toggle .fv-art-mini-hint{position:static;inset:auto;display:block;grid-column:1/-1}
 
 .fv-tool-popover[hidden]{display:none!important} /* Rail flex rules must yield to the disclosure's hidden state. */
 .fv-tool-popover:not([hidden]){position:fixed;z-index:90;display:grid;grid-template-columns:repeat(2,minmax(62px,1fr));gap:4px;padding:7px;background:var(--fx-bg);color:var(--fx-text);border:1px solid var(--fx-line-2);border-radius:var(--fx-r2);max-height:80vh;overflow:auto}

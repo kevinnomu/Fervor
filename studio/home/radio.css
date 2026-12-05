@@ -1,3 +1,6 @@
+/* 30-art-theme */
+@media(max-width:900px){body.fv-theme-art #fervor-home #fv-radio{top:calc(100% + 1px);translate:-50% 0}}
+
 body {
  --fv-radio-ink:#262626;
  --fv-radio-paper:#fbfbfa;

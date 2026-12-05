@@ -1,4 +1,3 @@
-
 /* Welcome actions are aligned independently of the secondary project link. */
 html body.fervor-home-open #fervor-home #fv-home-stage .fv-home-ctas{align-items:center!important;row-gap:8px!important}
 #fervor-home .fv-home-ctas .fv-home-quick-files{grid-area:1/1;align-self:center!important}
@@ -6,9 +5,7 @@ html body.fervor-home-open #fervor-home #fv-home-stage .fv-home-ctas{align-items
 #fervor-home .fv-home-ctas .fv-home-quick-recent{grid-area:1/3;align-self:center!important}
 #fervor-home #fv-web-create{grid-area:2/2;justify-self:center;margin:0!important;text-decoration:none!important;border:0!important}
 #fervor-home #fv-web-create::after{content:none!important}
-html body #fervor-home #fv-home-stage .fv-art-mini [data-art],html body #fervor-home #fv-art-home-slot .fv-art-mini [data-art]{display:inline-flex!important}
 html body #fervor-home .fv-art-mini [data-art]:not([hidden]){display:inline-flex!important}
-html body #fervor-home #fv-art-home-progress{display:none!important}
 #stitch-lab .fv-turn-controls{display:grid;gap:6px;margin:10px 0;font-size:12px}
 #stitch-lab .fv-turn-controls>div{display:flex;flex-wrap:wrap;gap:6px}
 #stitch-lab .sl-lettering-size{align-items:center;justify-content:space-between;gap:12px}
@@ -511,13 +508,6 @@ html body.fv-app.fv-theme-art #fervor-home :is(#fv-home-files,#fv-home-recent-pr
 html body.fv-app.fv-theme-art #fervor-home #fv-art-bar :is(.fv-view-group,.fv-art-options select,.fv-art-dock-close,[aria-label="Close artwork controls"]) {
   background:var(--fx-raise)!important;color:var(--fx-text)!important;border-color:var(--fx-line-2)!important;
 }
-html body.fv-app.fv-theme-art #fervor-home #fv-art-bar {
-  --art-text:var(--fx-text);--art-line:var(--fx-line-2);--art-hover:var(--fx-hover);
-  --art-glass:var(--fv-art-glass);
-}
-html body.fv-app.fv-theme-art #fervor-home #fv-art-bar .fv-view-group button {
-  background:transparent!important;color:var(--fx-text)!important;
-}
 html body.fv-app.fv-theme-art #fervor-home :is(#fv-home-files,#fv-home-recent-projects):is(:hover,:focus-visible),
 html body.fv-app.fv-theme-art #fervor-home #fv-art-bar .fv-view-group button:is(:hover,:focus-visible,[aria-pressed="true"],[aria-expanded="true"]) {
   background:var(--fx-hover)!important;color:var(--fx-text)!important;
@@ -627,13 +617,6 @@ html body #fv-art-palette .fv-palette-choice[aria-pressed=true]{border-color:var
 @media(prefers-reduced-motion:reduce){#fv-connection-tip:popover-open{transition:none}}
 
 body.fv-theme-art-light{color-scheme:light}
-body.fv-theme-art #fv-art-wall{background:#1a1714}
-body.fv-theme-art #fv-art-wall::after{content:none!important}
-body.fv-theme-art #fv-art-wall img{filter:none!important}
-body.fv-theme-art #fv-art-wall img.fv-art-wall-current{opacity:1!important}
-html body.fv-app.fv-theme-art #fervor-home :is(.fv-art-mini,#fv-art-info-toggle,.fv-art-mini button){
- background:transparent!important;color:#fff!important;-webkit-text-fill-color:currentColor!important;text-shadow:0 1px 3px #17130f,0 0 2px #17130f!important;
-}
 html body.fv-app.fv-theme-art-light :is(#fv-art-palette:popover-open,.fv-profiles:modal){background:var(--fx-bg)!important;color:var(--fx-text)!important}
 
 #fv-art-palette .fv-mode-choices{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}

@@ -17,12 +17,6 @@ body.fv-theme-art #fervor-home .fv-home-stage{
 body.fv-theme-art #fervor-home .fv-home-lede{
   margin:9px 0 11px!important;
 }
-/* Museum caption sits below the main actions in page flow; on wide viewports
- * it uses compact spacing, leaving the hero at the Dark mode's vertical rhythm. */
-body.fv-theme-art #fervor-home #fv-art-bar{
-  margin:8px auto 11px!important;
-  flex:0 0 auto!important;
-}
 /* Artwork is atmosphere. Preserve visibility without an opaque banner. */
 body.fv-theme-art #fervor-home .fv-home-main{
   background:rgba(4,4,4,.055)!important;
@@ -70,7 +64,6 @@ body.fv-theme-art #fervor-home.fv-arcade-active .fv-arcade-board{
   body.fv-theme-art #fervor-home .fv-home-stage{
     padding-block:clamp(10px,2vh,18px)!important;
   }
-  body.fv-theme-art #fervor-home #fv-art-bar{margin:7px auto 10px!important}
 }
 /* Match the Dark homepage's visual center while leaving the museum label
  * in normal document flow. This offset does not reflow/overlap the label. */
