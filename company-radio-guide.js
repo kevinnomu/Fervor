@@ -5,8 +5,19 @@
   const notice=guide.querySelector('.radio-notice');
   const localTime=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
   let guideRequest,guideTimer;
+  const radioDetails=panel.querySelector('#radio-details');
+  const disclosure=panel.querySelector('[data-radio-disclosure]');
+  function setRadioExpanded(open){
+    radioDetails.hidden=!open;
+    disclosure.setAttribute('aria-expanded',String(open));
+    if(state==='idle')status.textContent=open?'Paused':'';
+  }
+  disclosure.addEventListener('click',()=>{
+    setRadioExpanded(radioDetails.hidden);
+    updateGuide();
+  });
   function updateGuide(){
-    const visible=mode==='live';
+    const visible=mode==='live'&&!radioDetails.hidden;
     guide.hidden=!visible;
     if(!visible||document.hidden){
       guideRequest?.abort();guideRequest=null;

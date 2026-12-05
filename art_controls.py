@@ -10,6 +10,19 @@ def once(source, old, new):
     return source.replace(old, new, 1)
 
 
+ARROW = ('<button type="button" data-radio-disclosure aria-label="Radio details" aria-expanded="false">'
+         '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">'
+         '<path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.6"/></svg></button>')
+
+RADIO_CSS = """
+:is(#fv-radio,.fv-radio-panel) button[data-radio-disclosure]{
+ display:inline-grid;place-items:center;width:28px;min-width:28px;height:30px;padding:0!important;
+ border:0!important;background:transparent!important;box-shadow:none!important;color:inherit;cursor:pointer}
+:is(#fv-radio,.fv-radio-panel) button[data-radio-disclosure][aria-expanded=true] svg{transform:rotate(180deg)}
+:is(#fv-radio,.fv-radio-panel) [hidden]{display:none!important}
+"""
+
+
 def studio(data):
     def patch(old, new):
         nonlocal data
@@ -49,42 +62,76 @@ def studio(data):
     patch("fetch('/api/radio/schedule',{signal:session.abort.signal", "fetch(fromLauncher?'/api/radio/schedule':'https://fervor-design-chat.onrender.com/api/radio/schedule',{signal:session.abort.signal")
     patch('function startProgrammeGuide(session){\n if(!fromLauncher)return;', 'function startProgrammeGuide(session){')
     patch("status.classList.toggle('fv-radio-quiet',message==='On air'||message==='Paused');", '')
-    # Guide ownership is independent of the audio player, including before first play.
-    start = data.index(b'async function refreshProgrammeGuide(session)')
-    end = data.index(b'function publishStatus', start)
-    guide = data[start:end].replace(b'active!==session', b'session.abort.signal.aborted')
-    guide = guide.replace(b'if(active===session)', b'if(!session.abort.signal.aborted)')
-    data = data[:start] + guide + data[end:]
-    patch('function stop(keepSleep=false) {', """let idleGuide;
-function startIdleGuide(){
- idleGuide={abort:new AbortController()};
- startProgrammeGuide(idleGuide);publishStatus('Paused');
+    marker = "const views=[root];"
+    patch(marker, "root.querySelector('.fv-radio-actions').insertAdjacentHTML('beforeend',"+
+          repr(ARROW)+");\n"+marker)
+    patch('<div class="fv-radio-meta">', '<div class="fv-radio-meta" hidden>')
+    patch('function startProgrammeGuide(session){',
+          """let guideSession=null;
+function cancelGuide(){
+ if(guideSession){guideSession.abort.abort();clearTimeout(guideSession.guideTimer);guideSession=null;}
 }
-function stop(keepSleep=false) {
- if(idleGuide){idleGuide.abort.abort();clearTimeout(idleGuide.guideTimer);idleGuide=null;}""")
-    patch("for(const link of fallbacks)link.hidden=true;\n updateControls();",
-          "for(const link of fallbacks)link.hidden=true;\n if(keepSleep!==true)startIdleGuide();\n updateControls();")
-    patch('window.FervorRadio = {setNarrating};', 'startIdleGuide();\nwindow.FervorRadio = {setNarrating};')
+function setRadioExpanded(open){
+ for(const view of views){
+  const meta=view.querySelector('.fv-radio-meta'),button=view.querySelector('[data-radio-disclosure]');
+  meta.hidden=!open;button.setAttribute('aria-expanded',String(open));
+  if(!open)meta.querySelector('details').open=false;
+ }
+ if(!open||active?.mode==='bulletin'){cancelGuide();showProgrammeGuide(false);return;}
+ if(!guideSession){guideSession={abort:new AbortController()};startProgrammeGuide(guideSession);}
+ if(!active)publishStatus('Paused');
+}
+for(const view of views){
+ const button=view.querySelector('[data-radio-disclosure]'),meta=view.querySelector('.fv-radio-meta');
+ meta.id=view.id+'-details';button.setAttribute('aria-controls',meta.id);
+ button.addEventListener('click',()=>setRadioExpanded(meta.hidden));
+}
+function startProgrammeGuide(session){""")
+    begin=data.index(b'async function refreshProgrammeGuide(session)')
+    end=data.index(b'let guideSession=null;',begin)
+    guide=data[begin:end].replace(b'active!==session',b'guideSession!==session').replace(b'active===session',b'guideSession===session')
+    guide=guide.replace(b'session.programmeTitle=',b"if(active?.mode==='live')active.programmeTitle=")
+    data=data[:begin]+guide+data[end:]
+    patch('if(sameMode){togglePause();return;}', 'if(sameMode){setRadioExpanded(true);togglePause();return;}')
+    patch('active = session;\n session.audio.addEventListener', 'active = session;setRadioExpanded(true);\n session.audio.addEventListener')
+    patch('  startProgrammeGuide(session);\n  session.sources', '  session.sources')
+    patch(" showProgrammeGuide(false);\n publishStatus('');", " cancelGuide();showProgrammeGuide(false);\n publishStatus('');")
+    marker='.fv-radio-schedule[open] summary {list-style:disclosure-open}'
+    patch(marker, RADIO_CSS+"""
+html body :is(#fv-radio,.fv-radio-panel) .fv-radio-schedule>summary{
+ display:block!important;width:fit-content!important;min-height:0!important;margin-inline:auto;
+ padding:5px 0!important;list-style:none!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;cursor:pointer}
+.fv-radio-schedule>summary::-webkit-details-marker{display:none}
+""")
     return data
 
 
 def company(landing):
+    marker = '<button type="button" data-transport aria-label="Play live radio" title="Play live radio">▶</button>'
+    landing = once(landing, marker, marker + ARROW.replace('aria-expanded', 'aria-controls="radio-details" aria-expanded'))
     marker = '<p class="radio-state" role="status"></p>'
-    landing = once(landing, marker, marker + """
-    <div class="radio-guide"><div class="radio-now" aria-live="polite">Checking the current programme…</div>
+    landing = once(landing, marker, '<div id="radio-details" hidden>' + marker + """
+    <div class="radio-guide" hidden><div class="radio-now" aria-live="polite">Checking the current programme…</div>
       <details><summary>Schedule · next 5 hours</summary><div class="radio-listings">
         <small>Local time</small><ol aria-label="Upcoming BBC World Service programmes"></ol>
         <p class="radio-notice"></p><a href="https://www.bbc.co.uk/sounds/schedules/bbc_world_service"
          target="_blank" rel="noopener noreferrer">Full schedule on BBC ↗</a>
       </div></details>
     </div>""")
-    landing = once(landing, '  function display(next, message) {',
-                   (ROOT / 'company-radio-guide.js').read_text()+'\n  function display(next, message) {\n    updateGuide();')
-    landing = once(landing, 'status.textContent = message;', "status.textContent = message || (mode==='live'?'Paused':'');")
-    css = """
+    landing = once(landing, '  function display(next, message) {\n    state = next;',
+                   (ROOT / 'company-radio-guide.js').read_text()+'\n  function display(next, message) {\n    state = next;\n    updateGuide();')
+    marker = '<a class="radio-fallback" hidden>Listen on BBC ↗</a>'
+    landing = once(landing, marker, marker + '</div>')
+    landing = once(landing, '  function select(next) {', '  function select(next) {\n    setRadioExpanded(true);')
+    css = RADIO_CSS + """
     .masthead #fv-radio .radio-state{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
     .masthead #fv-radio .radio-guide{margin:3px auto 0;line-height:1.5}
-    .masthead #fv-radio .radio-guide summary{display:list-item;list-style:revert;cursor:pointer;padding:4px}
+    .masthead #fv-radio .radio-guide summary{display:block;list-style:none;
+      width:fit-content;max-width:100%;min-height:0;margin-inline:auto;padding:5px 0;cursor:pointer;
+      border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+    .masthead #fv-radio .radio-guide summary::-webkit-details-marker{display:none}
+    .masthead #fv-radio .radio-guide summary::after{content:none}
     .masthead #fv-radio .radio-listings{position:absolute;z-index:25;left:50%;transform:translateX(-50%);
       box-sizing:border-box;width:min(340px,calc(100vw - 24px));max-height:45dvh;overflow:auto;
       text-align:left;padding:10px 12px;background:var(--paper);color:var(--ink);text-shadow:none;
