@@ -111,7 +111,10 @@
     const progress = age - hold;
     const blend = ease(progress / (fadeOut + hidden + fadeIn));
     const visibility = 1 - ease(progress / fadeOut) + ease((progress - fadeOut - hidden) / fadeIn);
-    drawing.style.opacity = (.65 * (onLoadingScreen ? 1 : visibility)).toFixed(3);
+    // Briefly sharpen the front of the settled form, away from either fade.
+    const peak = ease(1 - Math.abs(age - hold / 2) / 1.8);
+    drawing.style.opacity = ((.65 + .23 * peak) * (onLoadingScreen ? 1 : visibility)).toFixed(3);
+    layers[3][0].setAttribute('stroke-width', (.78 + .34 * peak).toFixed(2));
     const mix = (a,b) => a + (b-a)*blend;
     const height = mix(form.height, next.height);
     const yaw = seconds * Math.PI / 30 + .35;
