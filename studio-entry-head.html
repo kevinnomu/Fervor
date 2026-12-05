@@ -11,7 +11,8 @@
 })();
 </script>
 <style>
-  html[data-entry-pending] .studio-entry main {visibility:hidden}
+  html[data-entry-pending] .studio-entry :is(main,#wallpaper,footer),
+  html[data-entry-pending] .studio-entry::before {visibility:hidden}
   .studio-entry .actions {display:grid;justify-items:center;justify-content:stretch;gap:4px;width:100%}
   .studio-entry #gate {width:min(var(--entry-width),100%);margin:0;display:block}
   .studio-entry .password-pill {display:flex;align-items:center;box-sizing:border-box;height:var(--entry-height);min-height:var(--entry-height);padding:5px 6px 5px 22px;border:1px solid color-mix(in srgb,currentColor 60%,transparent);border-radius:999px;background:color-mix(in srgb,var(--paper) 72%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
@@ -57,11 +58,14 @@
   .studio-entry:has(#accounts[data-google-only]:not([hidden])) .actions {translate:0 var(--entry-offset,0px)}
   .entry-progress {display:none}
   .studio-entry.is-opening {background:var(--paper)}
-  .studio-entry.is-opening::before,.is-opening #wallpaper,.studio-entry.is-opening .actions,.is-opening .signature .summary {display:none}
+  .studio-entry.is-opening::before,.is-opening #wallpaper,.studio-entry.is-opening .actions,.is-opening .signature .summary,.studio-entry.is-opening > footer {display:none}
   .studio-entry.is-opening main {border:0}
   .studio-entry.is-opening .signature {padding:0;background:transparent;border:0;backdrop-filter:none}
-  .studio-entry.is-opening .entry-progress {display:grid;justify-items:center;gap:9px;margin-top:14px;color:var(--ink);font:600 13px/1.4 var(--mono)}
-  .studio-entry.is-opening .entry-progress {width:var(--handoff-w);max-width:100%;margin-inline:auto;gap:4px}
+  .studio-entry.is-opening .entry-progress {
+    position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);
+    display:grid;justify-items:center;gap:4px;width:var(--handoff-w);margin:0;
+    color:inherit;text-align:center;font:600 13px/1.4 var(--mono)
+  }
   @media(prefers-reduced-motion:no-preference){
     .is-opening .entry-progress,.is-opening #hero-vessels {animation:entry-loader-in .36s ease-out both}
     @keyframes entry-loader-in {from{filter:opacity(0)}to{filter:opacity(1)}}

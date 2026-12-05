@@ -4,7 +4,7 @@ body.studio-entry .company-intro,body.fervor-home-open #fervor-home:not(.fv-arca
 body.studio-entry .signature #wordmark-slot,
 html body.fervor-home-open #fervor-home #fv-home-stage .fv-home-main .fv-home-wordmark{
  box-sizing:border-box;position:relative!important;left:50%!important;transform:translateX(-50%)!important;margin-inline:0!important;
- width:var(--handoff-w)!important;height:var(--handoff-h)!important;min-height:0!important;max-height:none!important;max-width:none!important;
+ width:var(--handoff-w)!important;height:var(--handoff-h)!important;min-height:0!important;max-height:none!important;max-width:none!important;flex-shrink:0!important;
 }
 body.fv-app, #fv-startup{--handoff-image:var(--handoff-light);--mark-base:white;--mark-frame:#111;--mark-stripe:#111;--mark-outline:#111;--wide:block;--fine:none}
 body.fv-theme-dark, body.fv-theme-dark #fv-startup{--handoff-image:var(--handoff-dark);--mark-base:#090909;--mark-frame:#eee;--mark-stripe:#e8e8e8;--mark-outline:#080808;--wide:none;--fine:block}
@@ -21,23 +21,32 @@ html body #fv-startup-title strong,html body #fv-home-stage .fv-home-main .fv-ho
  html body #fv-startup-title,html body.fv-app #fervor-home #fv-home-stage .fv-home-main .fv-home-wordmark{background:none!important}
  #fv-startup-title{position:relative}
 }
+/* Use the same painted bounds even when Studio restores a different theme asset. */
+html[data-fv-handoff] body #fv-startup-title,
+html[data-company-logo] body.fv-app #fervor-home #fv-home-stage .fv-home-main .fv-home-wordmark {
+ background-size:100% 100%!important;
+}
 </style>
 <script>
 (() => {
   const root=document.documentElement;
-  const values=(new URLSearchParams(location.hash.slice(1)).get('logo')||'').split(',').map(Number);
+  const params=new URLSearchParams(location.hash.slice(1));
+  const sourceDpr=Number(params.get('logoDpr'));
+  const values=(params.get('logo')||'').split(',').map(Number);
   const [width,height,center,viewport]=values;
   const valid=values.length===4 && values.every(Number.isFinite) && width>0 && width<=1000 && height/width>.14 && height/width<.3 && center>.15 && center<.75 && viewport>=240;
   const pillValues=(new URLSearchParams(location.hash.slice(1)).get('pill')||'').split(',').map(Number);
   const [pillWidth,pillHeight,pillGap]=pillValues;
   const hasPill=pillValues.length===3 && pillValues.every(Number.isFinite) && pillWidth>=90 && pillWidth<=550 && pillHeight>=36 && pillHeight<=90 && pillGap>=0 && pillGap<220;
+  root.toggleAttribute('data-company-logo',valid);
   function align(){
     const available=root.clientWidth;
     if(!available)return;
-    const same=valid && Math.abs(available-viewport)<32;
-    const w=same?Math.min(width,available-12):Math.min(724,available*(available <= 760 ? .91 : .87));
-    const h=same?w*height/width:w*(available<=760?140/672:139/722);
-    const target=innerHeight*(same?center:.42);
+    const scale=sourceDpr>0 && sourceDpr<=12 ? sourceDpr/(window.devicePixelRatio||1) : 1;
+    const same=valid && Math.abs(available-viewport*scale)<32;
+    const w=valid?Math.min(width*scale,available-12):Math.min(724,available*(available <= 760 ? .91 : .87));
+    const h=valid?w*height/width:w*(available<=760?140/672:139/722);
+    const target=innerHeight*(valid?center:.42);
     root.style.setProperty('--handoff-w',w+'px');root.style.setProperty('--handoff-h',h+'px');
     const gate=document.body?.classList.contains('studio-entry');
     const mark=document.querySelector(gate?'#wordmark-slot':'#fervor-home:not(.fv-arcade-active,.fv-choice-open,.fv-home-panel-open) #fv-home-stage .fv-home-main .fv-home-wordmark');
