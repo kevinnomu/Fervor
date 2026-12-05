@@ -1,0 +1,47 @@
+/* High-resolution art images are swapped only after validation and decoding.
+ * Retain the last approved image during loading; never reveal a low-res preview. */
+#fv-art-wall img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;filter:saturate(.86) contrast(.93);transform:scale(1.045) translate(var(--fv-art-shift-x,0px),var(--fv-art-shift-y,0px));transition:opacity .55s ease,transform .7s ease-out;}
+#fv-art-wall img.fv-art-wall-contained{object-fit:contain;transform:none;}
+#fv-art-wall img.fv-art-wall-current{opacity:.86;}
+#fv-art-wall img.fv-art-wall-previous{opacity:0;}
+@media(prefers-reduced-motion:reduce){#fv-art-wall img{transition:none;}}
+
+/* 5.7: Art mode inherits Dark mode header geometry; only transparency differs. */
+body.fv-theme-art #fervor-home .fv-home-header{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ min-height:38px!important;height:38px!important;padding:0!important;
+ grid-template-columns:none!important;position:relative!important;gap:15px!important;
+}
+body.fv-theme-art #fervor-home .fv-home-mark{grid-column:auto!important;grid-row:auto!important;flex:0 0 43px!important;width:43px!important;height:43px!important;min-width:43px!important;justify-self:auto!important;}
+body.fv-theme-art #fervor-home #fv-theme-toggle{
+ position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+ inset:auto!important;transform:none!important;margin-left:auto!important;
+ grid-column:auto!important;grid-row:auto!important;justify-self:auto!important;
+ height:auto!important;min-height:30px!important;padding:7px 10px!important;
+ border:1px dotted rgba(255,255,255,.85)!important;border-radius:0!important;
+ background:rgba(6,6,6,.13)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+#fervor-home .fv-art-budget-label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:inherit;font:600 10px/1.2 var(--fx-mono,monospace);}
+#fervor-home #fv-art-budget{color:inherit;background:rgba(0,0,0,.25);border:1px dotted rgba(255,255,255,.64);border-radius:0;padding:4px 6px;font:600 11px var(--fx-mono,monospace);cursor:pointer;}
+#fervor-home #fv-art-budget option{color:#111;background:#fff;}
+#fervor-home [data-art="dislike"][aria-pressed="true"],#fv-art-viewer [data-view="dislike"][aria-pressed="true"]{background:#fff;color:#111;}
+#fervor-home .fv-art-controls{min-width:0;flex-wrap:wrap;justify-content:flex-end;}
+#fervor-home .fv-art-collection-controls{flex-wrap:wrap;row-gap:5px;}
+@media(max-width:650px){
+ body.fv-theme-art #fervor-home .fv-home-header{height:38px!important;min-height:38px!important;}
+ body.fv-theme-art #fervor-home .fv-home-mark{width:33px!important;min-width:33px!important;height:33px!important;flex-basis:33px!important;}
+ body.fv-theme-art #fervor-home #fv-theme-toggle{padding:6px 8px!important;min-width:94px!important;min-height:30px!important;}
+ #fervor-home .fv-art-collection-controls{justify-content:center;}
+}
+/* Exact Dark-mode emblem and theme-control sizing across both themes. */
+body.fv-theme-art #fervor-home .fv-home-mark,
+body.fv-theme-art #fervor-home .fv-home-header .fv-home-mark{
+ width:38px!important;height:38px!important;min-width:38px!important;flex:0 0 38px!important;
+}
+@media(max-width:650px){
+ body.fv-theme-art #fervor-home .fv-home-mark,
+ body.fv-theme-art #fervor-home .fv-home-header .fv-home-mark{
+  width:38px!important;height:38px!important;min-width:38px!important;flex:0 0 38px!important;
+ }
+ body.fv-theme-art #fervor-home #fv-theme-toggle{min-width:106px!important;}
+}

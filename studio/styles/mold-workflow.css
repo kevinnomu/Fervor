@@ -1,0 +1,21 @@
+/* The full Mold layout, original controls and shared Fervor frame are retained. */
+/* Design chat restored: retain the existing prompt buttons and panels. */
+#fv-mold.md-mvp #md-starter .md-start-card{max-height:calc(100dvh - 190px);overflow:auto}
+#fv-mold.md-mvp #md-starter .md-start-picking{width:min(740px,100%)}
+#fv-mold.md-mvp #md-start-cancel{margin-top:12px}
+#fv-mold.md-mvp #md-start-status:empty{display:none}
+#fv-mold.md-mvp #md-inspector-toggle{white-space:nowrap}
+@media(max-height:640px){#fv-mold.md-mvp #md-starter .md-start-card{max-height:calc(100dvh - 150px)}}
+
+/* Shape Builder is a persistent starting workspace, separate from model tabs. */
+#fv-mold.md-mvp #ms-tabs{scroll-padding-left:165px}
+#fv-mold.md-mvp #ms-tabs>.fv-mold-builder-tab{position:sticky;left:0;z-index:3;flex-shrink:0;align-self:stretch;display:flex;align-items:center;background:var(--fx-bg);border:0;border-radius:0;border-right:1px dotted var(--fv-frame-line,var(--fx-line-2));margin-right:10px;padding:2px 14px 2px 6px}
+#fv-mold.md-mvp #ms-tabs>.fv-mold-builder-tab>[role=tab]{font-weight:750;white-space:nowrap}
+#fv-mold.md-mvp #md-new-project{font-weight:700}
+@media(max-width:650px){#fv-mold.md-mvp #ms-tabs{scroll-padding-left:145px}#fv-mold.md-mvp #ms-tabs>.fv-mold-builder-tab{padding-right:10px;margin-right:7px}}
+
+/* Standalone fabrication keeps local simulation and review exports. */
+#fv-mold.md-mvp :is(#md-fdm-output,#md-app-handoff){display:none!important}
+#fv-mold.md-mvp #mvp-mold-print-note{font-size:12px;line-height:1.5;color:var(--fx-muted);margin:12px 0}
+
+#fv-mold.md-mvp .md-tabs{flex-wrap:wrap;gap:0}#fv-mold.md-mvp .md-tabs>button{flex:1 1 auto;min-width:55px;padding-inline:5px!important;font-size:11px!important}#fv-mold.md-mvp .ms-inspector-tabs>button{font-size:11px!important}#fv-mold.md-mvp #md-appearance[aria-expanded=true],#fv-mold.md-mvp #ms-material-tool[aria-pressed=true]{border-bottom-color:var(--fx-accent)!important;color:var(--fx-text)!important}

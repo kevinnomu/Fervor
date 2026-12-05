@@ -1,0 +1,81 @@
+/* FERVOR 5.6 · One homepage composition, irrespective of Dark or Art theme.
+ * Art changes the picture and banner translucency, not spacing or the grid system. */
+body.fv-theme-art #fervor-home.fv-home{
+  padding-bottom:24px!important;
+}
+body.fv-theme-art #fervor-home .fv-landing-wrap,
+body.fv-theme-art #fervor-home .fv-home-body{
+  flex:1 0 auto!important;
+  min-height:0!important;
+}
+body.fv-theme-art #fervor-home .fv-home-stage{
+  flex:0 0 auto!important;
+  margin-block:auto!important;
+  padding-block:clamp(14px,3vh,28px)!important;
+  transform:none;
+}
+body.fv-theme-art #fervor-home .fv-home-lede{
+  margin:9px 0 11px!important;
+}
+/* Museum caption sits below the main actions in page flow; on wide viewports
+ * it uses compact spacing, leaving the hero at the Dark mode's vertical rhythm. */
+body.fv-theme-art #fervor-home #fv-art-bar{
+  margin:8px auto 11px!important;
+  flex:0 0 auto!important;
+}
+/* Artwork is atmosphere. Preserve visibility without an opaque banner. */
+body.fv-theme-art #fervor-home .fv-home-main{
+  background:rgba(4,4,4,.055)!important;
+  backdrop-filter:blur(1.4px)!important;
+  box-shadow:none!important;
+}
+body.fv-theme-art #fervor-home .fv-home-wordmark{
+  background:rgba(4,4,4,.028)!important;
+  backdrop-filter:blur(.55px)!important;
+  box-shadow:none!important;
+}
+/* Art-theme Arcade keeps the selected painting as its wallpaper. A light
+ * charcoal scrim and the original 25px grid sit above the artwork so gameplay
+ * stays readable; Dark-mode Arcade remains an independent black drafting room. */
+body.fv-theme-art:has(#fervor-home.fv-arcade-active) #fv-art-wall{
+  opacity:1!important;
+  visibility:visible!important;
+}
+body.fv-theme-art #fervor-home.fv-arcade-active{
+  background-color:rgba(5,5,7,.22)!important;
+  background-image:
+    linear-gradient(90deg,rgba(255,255,255,.24) 1px,transparent 1px),
+    linear-gradient(rgba(255,255,255,.24) 1px,transparent 1px)!important;
+  background-size:25px 25px!important;
+  background-position:0 0!important;
+}
+body.fv-theme-art #fervor-home.fv-arcade-active .fv-arcade,
+body.fv-theme-art #fervor-home.fv-arcade-active .fv-arcade-shell,
+body.fv-theme-art #fervor-home.fv-arcade-active .fv-arcade-stage,
+body.fv-theme-art #fervor-home.fv-arcade-active .fv-arcade-board{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  backdrop-filter:none!important;
+}
+body.fv-theme-art #fervor-home.fv-arcade-active #fv-arcade-canvas{
+  background:transparent!important;
+}
+/* Retain the Dark monochrome contrast, with soccer kit colors left intact. */
+body.fv-theme-art #fervor-home.fv-arcade-active .fv-arcade-board{
+  outline:1.5px dotted rgba(255,255,255,.85)!important;
+  border-color:rgba(255,255,255,.65)!important;
+}
+@media(max-width:650px){
+  body.fv-theme-art #fervor-home .fv-home-stage{
+    padding-block:clamp(10px,2vh,18px)!important;
+  }
+  body.fv-theme-art #fervor-home #fv-art-bar{margin:7px auto 10px!important}
+}
+/* Match the Dark homepage's visual center while leaving the museum label
+ * in normal document flow. This offset does not reflow/overlap the label. */
+body.fv-theme-art #fervor-home:not(.fv-home-panel-open):not(.fv-arcade-active) .fv-home-stage{
+  position:relative!important;
+  top:clamp(38px,7vh,66px)!important;
+}
+body.fv-theme-art #fervor-home.fv-home-panel-open .fv-home-stage{top:0!important;}

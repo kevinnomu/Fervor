@@ -1,0 +1,1 @@
+if (!window.FervorHostedSession) location.replace("./" + location.search + location.hash)

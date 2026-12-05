@@ -1,0 +1,16 @@
+.fv-export-dialog{width:min(350px,calc(100vw - 30px));padding:16px;border:1px solid var(--fx-line-2,#aaa);border-radius:14px;background:var(--fx-bg,#faf9f6);color:var(--fx-text);font:inherit}
+.fv-export-dialog::backdrop{background:#1115}
+.fv-export-dialog header{display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px;border-bottom:1px dotted currentColor}
+.fv-export-dialog button{color:inherit;font:inherit;cursor:pointer;background:transparent}
+.fv-export-dialog header button{border:none;font-size:1.2em}
+.fv-export-dialog>button{display:grid;width:100%;text-align:left;gap:3px;border:0;border-radius:7px;padding:10px 8px}
+.fv-export-dialog>button span{font-size:.82em;opacity:.8}
+.fv-export-dialog>button:is(:focus-visible,:hover){background:var(--fx-hover,#8883)}
+:is(#stitch-lab,#fv-mold,#fervor-vector) .fv-export-dialog>button:disabled,.fv-export-dialog>button:disabled{opacity:1;color:var(--fx-muted);cursor:default}
+
+.fv-export-dialog>button:disabled span{opacity:1}
+
+.fv-machine-fields{display:grid;gap:7px;margin:10px 0}
+.fv-machine-fields label{display:grid;grid-template-columns:minmax(6em,.7fr) minmax(0,2fr);align-items:center;gap:8px}
+.fv-machine-fields label[hidden]{display:none}
+.fv-machine-fields :is(select,input){width:100%;min-width:0;padding:4px;font:inherit;color:var(--fx-text);background:var(--fx-bg);border:1px solid var(--fx-line-2);border-radius:6px}

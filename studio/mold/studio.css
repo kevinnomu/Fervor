@@ -1,0 +1,125 @@
+#fv-mold[open]{grid-template-rows:50px 35px 42px minmax(0,1fr) 29px}
+#ms-docs{display:flex;align-items:center;gap:6px;min-width:0;border-block-end:1px dotted var(--fx-line-2);padding:0 10px;background:var(--fx-bg)}
+#ms-tabs{display:flex;align-items:center;gap:5px;overflow:auto;scrollbar-width:thin;min-width:0}
+#ms-tabs>div{display:flex;align-items:center;border:1px solid transparent;border-radius:99px;padding:0 5px;flex:none;max-width:clamp(100px,25vw,250px)}
+#ms-tabs>div:has([aria-selected=true]){border-color:var(--fx-line-2);background:var(--fx-hover)}
+#ms-tabs button,#fv-mold #ms-add{background:transparent;border:0;border-radius:99px;padding:3px 5px;font-size:12px}
+#ms-tabs [role=tab]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ms-tabs button:focus-visible{outline-offset:-2px}
+#ms-body{display:grid;grid-template-columns:68px minmax(0,1fr) auto;min-height:0;overflow:hidden;position:relative}
+#ms-body .sl-tool{font-size:10px}#ms-stage{position:relative;min-width:0;min-height:0;overflow:hidden;touch-action:none;background:#e9e6df}
+#ms-stage canvas{display:block;width:100%;height:100%;touch-action:none}#ms-stage:focus{outline:0}
+#ms-grid-note{position:absolute;z-index:1;left:18px;bottom:12px;pointer-events:none;color:#57615a;font-size:10px;letter-spacing:.04em}
+body.fv-theme-dark #ms-grid-note{color:#adb4aa}
+#ms-panel{width:clamp(220px,21vw,290px);overflow:auto}
+#ms-panel>div{padding:18px 16px}#ms-panel h2{font:700 13px var(--fx-mono);margin:0 0 14px}#ms-panel label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0}
+#ms-panel :is(input,select){min-width:0;max-width:57%;padding:5px 6px;border-radius:5px;border:1px solid var(--fx-line-2);background:var(--fx-bg)}
+#ms-panel input[type=number]{width:74px}#ms-panel input[type=color]{width:54px;height:29px;padding:2px}
+#ms-panel p{font-size:11px;color:var(--fx-muted);line-height:1.5}
+#ms-panel .md-pill{margin:2px 2px 4px 0;font-size:11px}#ms-panel .ms-axes{margin-block:10px}
+.ms-output{margin-top:22px;padding-top:14px;border-top:1px dotted var(--fx-line-2)}
+#ms-size{margin-left:auto;font-size:11px;white-space:nowrap}
+#ms-strip{min-width:0;overflow-x:auto;scrollbar-width:none}#ms-strip>*{flex-shrink:0}#ms-strip>select{background:var(--fx-bg)}
+#fv-mold.md-gallery>.md-strip:not(#ms-strip),#fv-mold.md-gallery>.md-body{display:none}
+#fv-mold #ms-body .chosen{background:var(--fx-accent);color:var(--fx-ink)}
+@media(max-width:800px){#ms-body{grid-template-columns:56px minmax(0,1fr)}#ms-panel{position:absolute;right:0;top:0;bottom:0;z-index:2;max-width:68vw;background:var(--fx-bg);box-shadow:-6px 0 24px #0002}#ms-size{display:none}#ms-panel-toggle{margin-left:auto}}
+@media(max-height:580px){#fv-mold[open]{grid-template-rows:40px 30px 35px minmax(0,1fr) 24px}}
+
+
+#ms-tabs input{width:120px;padding:2px 5px;background:var(--fx-bg);color:var(--fx-text)}#fv-mold #ms-reopen{font-size:10px;padding:3px 8px}
+
+.ms-formats{font-size:11px;margin-top:10px}.ms-formats summary{cursor:pointer}
+
+#fv-mold #ms-cutout{width:100%;max-height:145px;object-fit:contain;background:#302e2a;border-radius:8px}
+#ms-repeat{display:block;width:95px;height:108px;margin:10px auto;touch-action:none;cursor:crosshair;background:#282b29}
+#ms-joints{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#ms-joints circle{pointer-events:all;cursor:grab;touch-action:none}#ms-joints circle:active{cursor:grabbing}
+#fv-mold #ms-type-dialog{margin:auto;color:var(--fx-text);background:var(--fx-bg);border:1px solid var(--fx-line-2);border-radius:12px;padding:20px;max-width:92vw;font:13px var(--fx-mono)}
+#ms-type-dialog form{display:grid;gap:14px}#ms-type-dialog label{display:flex;justify-content:space-between;gap:12px}#ms-type-dialog h2{margin:0;font-size:15px}
+
+#ms-mask-edit{display:block;width:100%;margin:8px 0;border-radius:6px;touch-action:none;cursor:crosshair}
+
+#ms-asset-menu{position:relative;z-index:8}#ms-asset-menu summary{list-style:none;cursor:pointer;white-space:nowrap}#ms-asset-menu summary::-webkit-details-marker{display:none}
+#ms-asset-menu>div{position:absolute;right:0;top:calc(100% + 6px);width:max-content;min-width:150px;padding:4px;border:1px solid var(--fx-line-2);border-radius:10px;background:var(--fx-bg);color:var(--fx-text);box-shadow:0 7px 18px #0002}
+#ms-asset-menu button{display:block;width:100%;text-align:left;padding:8px 12px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit}
+#ms-asset-menu button:hover,#ms-asset-menu button:focus-visible{background:var(--fx-hover)}#ms-strip:has(#ms-asset-menu[open]){overflow:visible;z-index:4}
+
+#fv-mold .ms-flyout{position:absolute;z-index:9;inset:10px auto auto 75px;width:min(320px,calc(100% - 86px));max-height:calc(100% - 20px);overflow:auto;border:1px solid var(--fx-line-2);border-radius:16px;background:var(--fx-bg);color:var(--fx-fg);padding:14px;box-sizing:border-box;box-shadow:0 9px 28px #0002;font:12px var(--fx-mono)}
+#fv-mold .ms-flyout header{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;letter-spacing:.09em}
+#fv-mold .ms-flyout header button{border:0;background:transparent;color:inherit;font:20px var(--fx-mono);cursor:pointer}
+#fv-mold .ms-brush-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#fv-mold .ms-brush-grid button{display:grid;place-items:center;gap:5px;background:var(--fx-bg);color:inherit;border:1px solid var(--fx-line-2);border-radius:9px;padding:9px 2px;cursor:pointer;font:inherit}
+#fv-mold .ms-brush-grid button[aria-pressed=true],#fv-mold .ms-subnav button[aria-pressed=true]{border-color:currentColor;font-weight:700}
+#fv-mold #ms-panel{overflow:auto;display:block}#fv-mold #ms-panel>div{padding:12px 14px}
+#fv-mold .ms-inspector-tabs{display:flex;position:sticky;top:0;background:var(--fx-bg);z-index:1;border-bottom:1px dotted var(--fx-line-2)}
+#fv-mold .ms-inspector-tabs button{flex:1;color:inherit;border:0;border-bottom:2px solid transparent;background:transparent;padding:11px 3px;font:600 12px var(--fx-mono);cursor:pointer}
+#fv-mold .ms-inspector-tabs button[aria-pressed=true]{border-bottom-color:currentColor}
+#fv-mold .ms-subnav{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 14px}
+#fv-mold .ms-subnav button{border-radius:99px;background:transparent;color:inherit;border:1px solid var(--fx-line-2);padding:4px 8px;font:11px var(--fx-mono);cursor:pointer}
+#fv-mold .md-body{position:relative}#fv-mold .ms-output{margin-top:10px}#fv-mold .ms-flyout[hidden],#fv-mold #ms-panel[hidden],#fv-mold #ms-panel [hidden]{display:none!important}
+@media(max-width:800px){#fv-mold .ms-flyout{left:58px;width:min(288px,calc(100% - 66px))}#fv-mold .md-body>.ms-flyout{left:8px;top:auto;bottom:52px}}
+
+#fv-mold #ms-body:not(.ms-no-panel):has(#ms-panel:not([hidden])){grid-template-columns:68px minmax(0,1fr) minmax(0,clamp(220px,21vw,290px))}
+#fv-mold #ms-panel{box-sizing:border-box;max-width:100%}
+#fv-mold #ms-export-settings,#fv-mold #ms-machine-pane{min-width:0;overflow-wrap:anywhere}
+#fv-mold #ms-machine-pane{grid-template-columns:minmax(0,1fr)}
+#fv-mold #ms-machine-pane .md-sim-line{flex-wrap:wrap}
+@media(max-width:800px){#fv-mold #ms-body:has(#ms-panel:not([hidden])){grid-template-columns:56px minmax(0,1fr)}}
+
+#fv-mold #ms-body [data-ms-tool="transform"]{padding-inline:0}
+#fv-mold #ms-body [data-ms-tool="transform"] span{font-size:9px;letter-spacing:0}
+
+/* 8.3.3 — model information and accessible, in-panel sculpt controls. */
+#fv-mold #ms-panel{width:clamp(250px,23vw,340px)}
+#fv-mold #ms-body:not(.ms-no-panel):has(#ms-panel:not([hidden])){grid-template-columns:68px minmax(0,1fr) minmax(0,clamp(250px,23vw,340px))}
+#fv-mold .ms-specs{margin:0;display:grid;grid-template-columns:1fr auto;gap:9px 10px;font-size:12px;align-items:baseline}
+#fv-mold .ms-specs dt{color:var(--fx-muted)}#fv-mold .ms-specs dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+#fv-mold .ms-section{margin-top:18px;padding-top:15px;border-top:1px dotted var(--fx-line-2)}
+#fv-mold #ms-panel input[type=range]{width:100%;max-width:none;padding:0;border:0;background:none;margin:2px 0 10px}
+#fv-mold #ms-brushes-inline{margin-bottom:15px}#fv-mold #ms-brushes-inline .ms-brush-grid button{min-height:58px;font-size:11px;gap:4px;padding:7px 1px}
+#fv-mold #ms-brushes-inline .ms-brush-grid button[aria-pressed=true]{background:var(--fx-accent)!important;color:var(--fx-ink)!important;border-color:var(--fx-accent)!important}
+#fv-mold #ms-symmetry-tool[aria-pressed=true]{background:var(--fx-accent)!important;color:var(--fx-ink)!important}#fv-mold #ms-symmetry-tool span{font-size:9px}
+#fv-mold #ms-body>.md-rail{overflow:auto;justify-content:flex-start;min-height:0}
+#fv-mold #ms-body .md-rail>.sl-tool{flex-shrink:0}
+#fv-mold #ms-subnav button[data-ms-select=typography]{font-size:11px}
+#fv-mold #ms-stage .ms-mirror-badge{position:absolute;left:12px;top:12px;z-index:2;pointer-events:none;font:11px var(--fx-mono);padding:5px 8px;border:1px solid var(--fx-line-2);border-radius:99px;background:var(--fx-bg);color:var(--fx-text)}
+@media(max-width:800px){#fv-mold #ms-body:has(#ms-panel:not([hidden])){grid-template-columns:56px minmax(0,1fr)}#fv-mold #ms-panel{max-width:72vw}}
+
+#ms-export-settings.ms-output { margin:0; padding:0; border:0; }
+#ms-export-settings .ms-output-section { padding:13px 0; border-bottom:1px dotted var(--fx-line-2); }
+#ms-export-settings .ms-output-section h2 { margin:0 0 9px; }
+#ms-export-settings .ms-output-section p { margin:6px 0; overflow-wrap:anywhere; }
+#ms-export-settings .ms-output-section p:empty { display:none; }
+#ms-export-settings .ms-output-dimensions { width:100%; border-collapse:collapse; font-size:11px; font-variant-numeric:tabular-nums; }
+#ms-export-settings .ms-output-dimensions caption { text-align:left; color:var(--fx-muted); margin:8px 0 4px; }
+#ms-export-settings .ms-output-dimensions :is(td,th) { text-align:right; padding:3px 0; }
+#ms-export-settings .ms-output-dimensions th { font-weight:500; color:var(--fx-muted); }
+#ms-export-settings .ms-output-dimensions th:first-child { text-align:left; }
+#ms-export-settings .ms-output-facts { display:grid; grid-template-columns:auto minmax(0,1fr); gap:5px 9px; margin:9px 0; font-size:12px; }
+#ms-export-settings .ms-output-facts dt { color:var(--fx-muted); }
+#ms-export-settings .ms-output-facts dd { margin:0; text-align:right; overflow-wrap:anywhere; }
+#ms-export-settings .ms-output-actions { display:flex; flex-wrap:wrap; gap:3px; }
+#ms-export-settings #ms-machine-pane { margin:6px 0 0; padding-bottom:0; border:0; }
+#ms-export-settings>.ms-formats { margin-block:12px; }
+
+#ms-export-settings #ms-machine-pane [data-check] { display:none; }
+
+#fv-mold .ms-pattern-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-bottom:10px; }
+#fv-mold .ms-pattern-grid button { display:grid; place-items:center; gap:3px; padding:6px; }
+#fv-mold .ms-pattern-grid svg { width:46px; height:16px; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; }
+#fv-mold .ms-pattern-grid [aria-pressed=true] { background:var(--fx-accent)!important; color:var(--fx-ink)!important; }
+#fv-mold #ms-wrap-patterns label[hidden], #fv-mold #ms-symmetry-settings label[hidden] { display:none!important; }
+
+#fv-mold :is(#ms-symmetry-settings,#ms-wrap-patterns) .ms-pattern-grid {gap:4px}
+#fv-mold :is(#ms-symmetry-settings,#ms-wrap-patterns) .ms-pattern-grid button,
+#fv-mold #ms-wrap-apply {
+ appearance:none!important;border:1px solid var(--fx-line-2)!important;border-radius:8px!important;
+ background:transparent!important;color:var(--fx-text)!important;box-shadow:none!important;
+ font:500 12px/1.25 var(--fx-mono)!important;min-height:32px;padding:5px 8px!important;cursor:pointer;
+}
+#fv-mold :is(#ms-symmetry-settings,#ms-wrap-patterns) .ms-pattern-grid button[aria-pressed=true],
+#fv-mold #ms-wrap-apply {background:var(--fx-text)!important;color:var(--fx-bg)!important;border-color:var(--fx-text)!important}
+#fv-mold #ms-wrap-patterns .ms-pattern-grid button {grid-template-columns:25px 1fr;text-align:left;justify-items:start}
+#fv-mold #ms-wrap-patterns .ms-pattern-grid svg {width:24px;max-width:100%}
+#fv-mold .ms-wrap-action {display:flex;align-items:center;justify-content:space-between;gap:5px;margin:7px 0 12px}
+#fv-mold .ms-wrap-action svg {width:30%;max-width:84px;color:var(--fx-text)}
+#fv-mold :is(#ms-wrap-patterns,#ms-symmetry-settings) button:focus-visible {outline:2px solid currentColor;outline-offset:2px}

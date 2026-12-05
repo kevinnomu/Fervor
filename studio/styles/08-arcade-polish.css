@@ -1,0 +1,71 @@
+/* FERVOR 4.0 · Arcade framing, NOMU Run and Brick Breaker layouts.
+   Rules keep their original order; legacy selectors are scoped away from Stitch Lab. */
+/* FERVOR Arcade · consistent menu, board treatment and native chess artwork. */
+#fervor-home .fv-arcade-shell{width:min(100%,1040px);gap:clamp(9px,1.5vh,14px)}
+#fervor-home .fv-arcade-title{font-weight:800;letter-spacing:.035em}
+#fervor-home .fv-arcade-tabs{gap:clamp(9px,2vw,27px)}
+#fervor-home .fv-arcade-hud{border-top:1px dotted currentColor;border-bottom:1px dotted currentColor;opacity:.96}
+#fervor-home .fv-arcade-board{border:1px solid rgba(40,51,42,.5)!important;outline-offset:8px!important;box-shadow:0 4px 0 rgba(27,45,29,.06)!important}
+#fervor-home .fv-arcade-actions button,#fervor-home .fv-arcade-touch button{border-radius:5px!important;min-height:34px;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+#fervor-home .fv-arcade-actions button:active,#fervor-home .fv-arcade-touch button:active{transform:translateY(1px)}
+#fervor-home .fv240-chess-captures[hidden]{display:none!important}
+#fervor-home .fv240-chess-captures{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:108px;min-width:108px;min-height:110px;color:#5d7061;font:700 12px/1.5 var(--fx-mono);text-align:center;flex-shrink:0}
+#fervor-home .fv240-captured-list{display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:2px;max-width:100px;min-height:40px}
+#fervor-home .fv240-captured-list svg{width:26px;height:26px;fill:#202820;stroke:#f8f8f5;stroke-width:2.1;stroke-linejoin:round}
+#fervor-home .fv240-chess-captures[data-side="right"] svg{fill:#f0f0eb;stroke:#263027}
+#fervor-home .fv240-captured-list span{font-size:18px;opacity:.4}
+body.fv-theme-dark #fervor-home .fv240-chess-captures{color:#d6d6d6}
+body.fv-theme-dark #fervor-home .fv240-captured-list svg{fill:#141414;stroke:#eee}
+body.fv-theme-dark #fervor-home .fv240-chess-captures[data-side="right"] svg{fill:#f4f4f4;stroke:#141414}
+body.fv-theme-dark #fervor-home .fv-arcade-board{border:1px solid #e9e9e9!important;outline:1.5px dotted #bfbfbf!important;outline-offset:8px!important;box-shadow:none!important}
+body.fv-theme-dark #fervor-home .fv-arcade-hud{border-color:rgba(255,255,255,.4)}
+body.fv-theme-dark #fervor-home .fv-arcade-tabs button[aria-current="true"]{color:#fff!important;border-bottom-color:#fff!important}
+@media(max-height:800px) and (min-width:641px){
+#fervor-home .fv-arcade-bottom{display:grid;grid-template-columns:auto auto;justify-content:center;gap:5px 12px}
+#fervor-home .fv-arcade-help{grid-column:1/-1}
+}
+@media(max-width:720px){
+#fervor-home .fv-arcade-stage:has(.fv240-chess-captures:not([hidden])){
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;gap:18px 6px
+}
+#fervor-home .fv240-chess-captures{grid-row:2;width:100%;min-width:0;min-height:26px;padding:2px;gap:4px}
+#fervor-home .fv-arcade-stage:has(.fv240-chess-captures:not([hidden])) .fv-arcade-board{grid-column:1/-1;grid-row:1}
+#fervor-home .fv240-captured-list{min-height:22px}
+#fervor-home .fv240-captured-list svg{width:20px;height:20px}
+}
+@media(prefers-reduced-motion:reduce){
+#fervor-home .fv-arcade-actions button,#fervor-home .fv-arcade-touch button{transition:none!important}
+}
+/* FERVOR 3.0 · Arcade. The 25 px drafting grid remains the governing unit. */
+#fervor-home .fv-arcade-stage{padding:22px 16px 16px;overflow:visible}
+#fervor-home .fv-arcade-board{overflow:visible!important;border:1px solid rgba(39,48,42,.65);outline:1px dotted rgba(68,84,73,.7);outline-offset:8px;image-rendering:pixelated}
+body.fv-theme-dark #fervor-home .fv-arcade-board{outline:1.5px dotted rgba(255,255,255,.65)!important;outline-offset:8px!important;border-color:#d7d7d7!important}
+#fervor-home .fv30-chess-files,#fervor-home .fv30-chess-ranks{pointer-events:none;position:absolute;display:grid;color:#50685a;font:700 12px/1 var(--fx-mono);letter-spacing:0;text-align:center;user-select:none;opacity:.85}
+#fervor-home .fv30-chess-files{height:16px;bottom:-20px;left:0;width:100%;grid-template-columns:repeat(8,minmax(0,1fr));align-items:center}
+#fervor-home .fv30-chess-ranks{width:16px;left:-20px;top:0;height:100%;grid-template-rows:repeat(8,minmax(0,1fr));align-items:center}
+#fervor-home .fv30-chess-files[hidden],#fervor-home .fv30-chess-ranks[hidden]{display:none!important}
+body.fv-theme-dark #fervor-home .fv30-chess-files,body.fv-theme-dark #fervor-home .fv30-chess-ranks{color:#e8e8e8}
+#fervor-home .fv30-run-setup{display:flex;flex-direction:column;align-items:center;gap:8px;padding:7px 10px;width:100%;color:#566c5c;font:12px/1.5 var(--fx-sans)}
+#fervor-home .fv30-run-setup[hidden]{display:none!important}
+#fervor-home .fv30-run-setup .fv236-chess-settings{gap:9px;flex-wrap:wrap}
+#fervor-home .fv30-run-narrative{margin:2px 0 0;text-align:center;font:12px/1.5 var(--fx-sans);color:inherit;max-width:700px}
+body.fv-theme-dark #fervor-home .fv30-run-setup{color:#efefef!important}
+#fervor-home .fv30-run-setup select,#fervor-home .fv30-run-setup button{padding:7px 11px!important;min-height:34px!important;border:1px solid #b1c0b4!important;background:#fff!important;color:#233829!important;border-radius:4px!important;font:700 12px var(--fx-sans)!important;cursor:pointer}
+body.fv-theme-dark #fervor-home .fv30-run-setup select,body.fv-theme-dark #fervor-home .fv30-run-setup button{background:#121212!important;color:#eee!important;border-color:#ccc!important}
+#fervor-home .fv-arcade[data-arcade-mode="platformer"] .fv-arcade-board canvas{cursor:pointer}
+#fervor-home .fv-arcade[data-arcade-mode="platformer"] .fv-arcade-stage{padding-top:18px;padding-bottom:21px}
+#fervor-home .fv-arcade[data-arcade-mode="platformer"] .fv-arcade-board{box-shadow:0 0 0 7px rgba(255,255,255,.30)!important}
+body.fv-theme-dark #fervor-home .fv-arcade[data-arcade-mode="platformer"] .fv-arcade-board{box-shadow:none!important}
+#fervor-home .fv-arcade[data-arcade-mode="platformer"] .fv-arcade-touch button[data-arcade-control="jump"],#fervor-home .fv-arcade[data-arcade-mode="platformer"] .fv-arcade-touch button[data-arcade-control="dash"]{font-weight:800!important;min-width:72px!important}
+/* The arcade navigation can scroll horizontally without obscuring games. */
+#fervor-home .fv-arcade-tabs{scrollbar-width:thin;overflow-x:auto;overscroll-behavior-inline:contain;padding-bottom:5px}
+#fervor-home .fv-arcade-tabs button{white-space:nowrap;flex:0 0 auto}
+@media(max-width:640px){
+#fervor-home .fv-arcade-stage{padding:18px 9px 14px}
+#fervor-home .fv30-chess-files{bottom:-17px;font-size:12px}
+#fervor-home .fv30-chess-ranks{left:-16px;font-size:12px}
+#fervor-home .fv30-run-setup .fv236-chess-settings{gap:6px}
+#fervor-home .fv30-run-setup select,#fervor-home .fv30-run-setup button{font-size:12px!important;padding:6px 8px!important}
+}
+/* Pixel-perfect snapping must not be animated; the morph happens on a separate layer. */
+#fervor-home .fv-arcade-board{transition:outline-color .25s ease,box-shadow .25s ease,opacity .25s ease!important}

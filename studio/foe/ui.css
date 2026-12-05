@@ -1,0 +1,15 @@
+#fv-object-engine{--fv-dialog-width:min(760px,calc(100vw - 28px));max-height:88dvh;min-width:min(620px,calc(100vw - 28px))}
+#fv-object-engine header{position:sticky;top:-22px;background:var(--fv-control-paper);z-index:2;margin:-22px -22px 0;padding:22px 22px 14px}
+#fv-object-engine nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;border-bottom:1px dotted var(--fx-line-2);padding-bottom:16px}
+#fv-object-engine .foe-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 14px}
+#fv-object-engine .foe-fields label{min-width:0;margin:12px 0}
+#fv-object-engine .foe-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#fv-object-engine details{border-top:1px dotted var(--fx-line-2);padding:15px 0;margin-top:16px}
+#fv-object-engine summary{cursor:pointer;font-weight:650}
+#fv-object-engine li{margin:12px 0}#fv-object-engine li>div{display:inline-flex;gap:8px;margin-left:12px}
+#fv-object-engine fieldset{border:1px solid var(--fx-line-2);border-radius:8px;margin:12px 0;padding:12px}
+#fv-object-engine legend{font-size:12px}#fv-object-engine dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--fx-line-2);padding:8px 0}
+#fv-object-engine dt{font-weight:600}#fv-object-engine dd{margin:0}#fv-object-engine p{line-height:1.65}#fv-object-engine [role=status]{color:inherit;max-width:none;overflow-wrap:anywhere}
+#fv-object-engine :is(button,summary,input,select){transition-property:border-color,transform,outline-color!important}
+#fv-object-engine footer{flex-wrap:wrap}#fv-object-engine small{font-size:11px}
+@media(max-width:650px){#fv-object-engine{min-width:0;width:calc(100vw - 28px)}}

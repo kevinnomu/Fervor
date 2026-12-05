@@ -1,0 +1,314 @@
+/* Stitch Lab's drafting frame and control measurements are shared by the editors. */
+body {
+ --fv-editor-header:54px;
+ --fv-editor-rail:68px;
+ --fv-editor-tool-height:50px;
+ --fv-editor-tool-width:54px;
+ --fv-editor-control:34px;
+ --fv-draft-line:rgba(0,0,0,.064);
+ --fv-draft-major:rgba(0,0,0,.055);
+ --fv-editor-grid:linear-gradient(var(--fv-draft-line) 1px,transparent 1px),linear-gradient(90deg,var(--fv-draft-line) 1px,transparent 1px),linear-gradient(var(--fv-draft-major) 1px,transparent 1px),linear-gradient(90deg,var(--fv-draft-major) 1px,transparent 1px);
+}
+body.fv-theme-dark{--fv-draft-line:#ffffff1b;--fv-draft-major:#ffffff12}
+body.fv-theme-art{--fv-draft-line:var(--fv-art-draft-line);--fv-draft-major:var(--fv-art-draft-major)}
+#stitch-lab{--sl-rail:var(--fv-editor-rail)}
+#fervor-vector{--editor-rail:var(--fv-editor-rail)}
+html body :is(#stitch-lab .sl-top,#fervor-vector .fvv-header,#fervor-bay .bay-header):not(#fx-none){
+ color:var(--fx-text)!important;
+ background:linear-gradient(var(--fv-draft-line) 1px,transparent 1px) center/25px 25px,
+            linear-gradient(90deg,var(--fv-draft-line) 1px,transparent 1px) center/25px 25px,
+            var(--fx-bg)!important;
+ border-bottom:1px dotted var(--fv-frame-line)!important;
+}
+@media(min-width:691px){
+ #stitch-lab{--sl-top:var(--fv-editor-header)}
+ html body :is(#fervor-vector .fvv-header,#fervor-bay .bay-header):not(#fx-none){height:var(--fv-editor-header)!important;min-height:var(--fv-editor-header)!important}
+}
+#stitch-lab .sl-rail>.sl-tool,
+html body #fervor-vector .fvv-tools button {
+ width:var(--fv-editor-tool-width)!important;min-height:var(--fv-editor-tool-height)!important;
+}
+html body :is(#stitch-lab,#fervor-vector,#fervor-bay,#fv-mold) .fv30-suite-nav:not(#fx-none){
+ align-items:center;justify-content:center;flex:none;gap:2px;padding:3px!important;
+ border:1.5px solid var(--fx-line-2)!important;border-radius:999px!important;background:var(--fx-bg)!important;
+}
+html body :is(#stitch-lab,#fervor-vector,#fervor-bay,#fv-mold) .fv30-suite-nav button:not(#fx-none){
+ display:flex;align-items:center;justify-content:center;gap:5px;height:28px;min-height:28px;padding:0 10px!important;
+ border:1px solid transparent!important;border-radius:999px!important;white-space:nowrap;
+ background:transparent!important;color:var(--fx-muted)!important;font:700 12px var(--fx-mono)!important;box-shadow:none!important;
+}
+html body :is(#stitch-lab,#fervor-vector,#fervor-bay,#fv-mold) .fv30-suite-nav button:not(#fx-none):hover{
+ background:var(--fx-hover)!important;color:var(--fx-text)!important;
+}
+html body :is(#stitch-lab,#fervor-vector,#fervor-bay,#fv-mold) .fv30-suite-nav button:not(#fx-none)[aria-current=page]{
+ background:var(--fx-accent)!important;color:var(--fx-ink)!important;
+}
+:is(#stitch-lab,#fervor-vector,#fervor-bay,#fv-mold) .fv30-suite-nav button svg{width:15px;height:15px;margin:0}
+@media(min-width:1021px){
+ html body :is(#stitch-lab,#fervor-vector,#fervor-bay,#fv-mold) .fv30-suite-nav:not(#fx-none){display:inline-flex!important}
+ html body :is(#stitch-lab,#fervor-vector,#fervor-bay,#fv-mold) .fv30-suite-select:not(#fx-none){display:none!important}
+}
+@media(max-width:1020px){
+ html body :is(#stitch-lab,#fervor-vector,#fervor-bay,#fv-mold) .fv30-suite-nav:not(#fx-none){display:none!important}
+ html body :is(#stitch-lab,#fervor-vector,#fervor-bay,#fv-mold) .fv30-suite-select:not(#fx-none){
+  display:block!important;min-height:32px;max-width:108px;padding:0 6px!important;background:var(--fx-bg)!important;
+  border:1px solid var(--fx-line-2)!important;color:var(--fx-text)!important;border-radius:999px!important;font:700 11px var(--fx-mono)!important;
+ }
+}
+html body :is(#stitch-lab #fv-editor-theme-toggle,#fervor-vector #fvv-theme,#fervor-bay #bay-theme):not(#fx-none){
+ height:34px!important;min-height:34px!important;padding:0 10px!important;border-radius:2px!important;border:1px dotted var(--fv-frame-line)!important;
+ color:var(--fx-text)!important;background:var(--fx-bg)!important;font:700 12px var(--fx-mono)!important;
+}
+:is(#stitch-lab #fv-editor-theme-toggle,#fervor-vector #fvv-theme,#fervor-bay #bay-theme)::before{display:none!important}
+:is(#stitch-lab,#fervor-vector,#fervor-bay) .fv-radio-switch button.fv-radio-icon{width:34px!important;height:34px!important;min-height:34px!important;border-radius:50%!important}
+@media(max-width:540px){
+ html body :is(#stitch-lab #fv-editor-theme-toggle,#fervor-vector #fvv-theme,#fervor-bay #bay-theme):not(#fx-none){padding:0 5px!important;font-size:10px!important}
+}
+
+body.fervor-home-open #fervor-home #fv-workspace-choice{
+ width:min(100%,630px)!important;padding:clamp(14px,3.8vw,31px)!important;
+}
+#fervor-home #fv-workspace-choice .fv-choice-buttons{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:clamp(5px,1.6vw,13px)!important}
+body.fervor-home-open #fervor-home #fv-workspace-choice .fv-choice-buttons .fv-choice-launch{
+ display:flex!important;align-items:center;justify-content:center;gap:8px;min-width:0;max-width:100%;
+ min-height:49px;height:auto;width:100%;padding:8px 6px!important;white-space:normal;
+ border:1.5px solid currentColor!important;border-radius:999px!important;box-shadow:none!important;
+ color:inherit!important;background:transparent!important;font:800 clamp(11px,2.1vw,15px)/1.12 var(--fx-mono)!important;
+}
+body.fervor-home-open #fervor-home #fv-workspace-choice .fv-choice-buttons .fv-choice-launch:hover{
+ background:var(--fx-accent)!important;color:var(--fx-ink)!important;border-color:var(--fx-accent)!important;
+}
+#fervor-home :is(.fv-choice-buttons,.fv-choice-secondary,.fv-choice-mold,.fv-home-more-link) svg{vertical-align:middle;filter:none!important;flex:none}
+#fervor-home .fv-home-more-link>svg{margin-right:5px}
+body.fervor-home-open #fervor-home #fv-workspace-choice .fv-choice-secondary button,
+body.fervor-home-open #fervor-home #fv-workspace-choice .fv-choice-mold{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;color:inherit!important;background:transparent!important;
+ border:1px dotted currentColor!important;border-radius:999px!important;box-shadow:none!important;padding:7px 10px!important;
+}
+body.fervor-home-open #fervor-home #fv-workspace-choice :is(.fv-choice-secondary button,.fv-choice-mold):hover{color:var(--fx-ink)!important;background:var(--fx-accent)!important}
+#fv-workspace-choice .fv-choice-mold{margin:12px auto 0;font:700 12px var(--fx-mono)!important}
+#fv-workspace-choice .fv-choice-mold small{font:11px var(--fx-mono)}
+@media(max-width:500px){
+ body.fervor-home-open #fervor-home #fv-workspace-choice .fv-choice-buttons .fv-choice-launch{flex-direction:column;gap:5px;min-height:57px}
+}
+
+.fv-editor-dialog{
+ width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 28px);padding:clamp(14px,2.7vw,25px);overflow:auto;
+ color:var(--fx-text);background:var(--fx-bg);border:1px dotted var(--fv-frame-line);border-radius:12px;box-shadow:0 18px 60px #0005;
+ font:13px/1.45 var(--fx-mono);
+}
+.fv-editor-dialog::backdrop{background:#100d0a62;backdrop-filter:blur(4px)}
+.fv-editor-dialog[open]{animation:fv-dialog-arrive .16s ease-out}
+@keyframes fv-dialog-arrive{from{opacity:0;transform:translateY(5px) scale(.99)}}
+.fv-editor-dialog header{display:flex;align-items:start;justify-content:space-between;gap:12px;margin-bottom:11px}
+.fv-editor-dialog header small,.fv-editor-dialog article small{display:block;color:var(--fx-muted);font:700 11px var(--fx-mono);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.fv-editor-dialog header small:empty{display:none}
+.fv-editor-dialog h2{margin:0;color:inherit;font:900 clamp(20px,4vw,30px) var(--fx-mono)}
+.fv-editor-dialog :is(button,summary){font:700 12px var(--fx-mono)!important;color:var(--fx-text)!important;cursor:pointer}
+.fv-editor-dialog button{background:var(--fx-bg)!important;border:1px solid var(--fx-line-2)!important;border-radius:8px!important;box-shadow:none!important;padding:7px 10px}
+.fv-editor-dialog button[data-dialog-close]{border-radius:50%!important;width:34px;height:34px;padding:0;font-size:21px!important}
+.fv-editor-dialog button:hover{background:var(--fx-hover)!important}
+.fv-editor-dialog button[aria-pressed=true]{background:var(--fx-accent)!important;color:var(--fx-ink)!important;border-color:var(--fx-accent)!important}
+.fv-editor-dialog svg{color:inherit}
+.fv-editor-dialog :is(figure>svg,.fv-help-intro>svg,#fv-help-cards>button>svg){
+ fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
+}
+.fv-editor-dialog svg .draft{opacity:.48;stroke-dasharray:3 4}
+.fv-help-search{
+ display:flex;align-items:center;gap:8px;padding:3px 9px;min-height:39px;border:1px dotted var(--fv-frame-line);
+ border-radius:7px;margin-bottom:11px;
+}
+.fv-help-search:focus-within{outline:1px solid var(--fv-focus)}
+.fv-help-search input{flex:1;min-width:0;border:0!important;color:inherit!important;background:transparent!important;box-shadow:none!important;padding:4px 0!important;font:13px var(--fx-mono)!important;outline:none!important}
+.fv-help-search kbd{color:var(--fx-muted);white-space:nowrap}
+#fv-help-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px}
+#fv-help-cards>button{display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:left;align-items:center;gap:4px;padding:7px}
+#fv-help-cards>button svg{width:100%;max-height:88px;grid-column:1/-1;background:var(--fv-editor-grid);background-size:16px 16px,16px 16px,80px 80px,80px 80px;color:var(--fx-text)}
+#fv-help-cards>button strong{min-width:0}
+.fv-help-intro{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;background:var(--fx-raise);border:1px dotted var(--fx-line-2);padding:4px 12px;margin-bottom:6px;border-radius:6px}
+.fv-help-intro svg{height:58px;width:auto}
+#fv-help-results article{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px dotted var(--fx-line-2)}
+#fv-help-results article h3{margin:0;font:800 13px var(--fx-mono)}
+#fv-help-results article p{margin:3px 0 0;color:var(--fx-muted);font:13px/1.45 var(--fx-sans)}
+#fv-help-results article button{white-space:nowrap;flex:none}
+#fv-help-results:empty{display:none}
+#fv-help-results .fv-guide-topic{color:var(--fx-text);border-bottom:1px dotted var(--fx-line-2)}
+#fv-help-results .fv-guide-topic summary{display:flex;justify-content:space-between;gap:8px;padding:9px 4px}
+#fv-help-results .fv-guide-answer{padding:0 7px 9px;color:var(--fx-muted)}
+#fv-help-results .fv-guide-topic summary>strong{margin-right:auto}
+:is(#stitch-lab,#fervor-vector,#fervor-bay,#fervor-compose,#fervor-radar,#fv-arcade,#fv-art-viewer,#fv-art-puzzle) button.fv-editor-help{
+ display:grid!important;place-items:center;flex:none!important;width:var(--fv-editor-control)!important;height:var(--fv-editor-control)!important;
+ min-width:var(--fv-editor-control)!important;min-height:var(--fv-editor-control)!important;padding:0!important;
+ border:1px solid var(--fx-line-2)!important;border-radius:50%!important;color:var(--fx-text)!important;background:var(--fx-bg)!important;
+ font:800 14px var(--fx-mono)!important;box-shadow:none!important;
+}
+:is(#stitch-lab,#fervor-vector,#fervor-bay,#fervor-compose,#fervor-radar,#fv-arcade,#fv-art-viewer,#fv-art-puzzle) button.fv-editor-help:hover{
+ background:var(--fx-accent)!important;color:var(--fx-ink)!important;
+}
+.fv-help-found{outline:2px solid var(--fv-focus)!important;outline-offset:3px;animation:fv-help-ping .55s ease-in-out 2 alternate}
+@keyframes fv-help-ping{to{box-shadow:0 0 0 6px color-mix(in srgb,var(--fv-focus) 36%,transparent)}}
+@media(prefers-reduced-motion:reduce){.fv-editor-dialog[open],.fv-help-found{animation:none}}
+#fervor-vector .fvv-canvas-area>.fvv-stage-bar {
+ margin:-13px clamp(-20px,-1.3vw,-9px) 11px;
+ border-bottom:1px dotted var(--fv-frame-line);
+}
+@media(max-width:760px){#fervor-vector .fvv-canvas-area>.fvv-stage-bar{margin:-6px -6px 6px}}
+#fv-suite-guide.fv-help-anchored{
+ position:fixed;inset:var(--fv-help-top,62px) 12px auto auto;margin:0;
+ width:min(505px,calc(100vw - 24px));max-height:calc(100dvh - var(--fv-help-top,62px) - 12px);
+}
+
+@media (max-width: 900px) {
+ body.fv13-focus #stitch-lab .sl-body {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);
+ }
+ body.fv13-focus #stitch-lab .sl-rail {display:none}
+}
+@media (max-width: 690px) {
+ #fervor-bay .bay-work {grid-template-rows:minmax(0,1fr) auto auto 58px}
+ #fervor-bay .bay-work > * {grid-column:1}
+ #fervor-bay #bay-inspector {grid-row:3}
+ #fervor-bay .bay-rail {grid-row:4}
+}
+@media (max-width: 600px) {
+ #stitch-lab {--sl-top:90px}
+ #stitch-lab .sl-top {
+  display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr 1fr;
+  gap:2px 8px;padding:3px 8px;
+ }
+ #stitch-lab .sl-suite {justify-self:end}
+ #stitch-lab .sl-top-right {grid-column:1/-1;justify-content:flex-end}
+ html body #fervor-vector .fvv-header:not(#fx-none) {
+  height:auto!important;flex-wrap:wrap;row-gap:3px;padding-block:4px!important;
+ }
+ #fervor-vector .fvv-header-actions {flex-wrap:wrap;max-width:100%}
+}
+
+/* Keep the stage and toolbar inside the same viewport-width grid track.
+   Navigation is moved into sl-top-right when the suite initializes. */
+#stitch-lab {
+ grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto minmax(0,1fr);
+}
+#stitch-lab .sl-body {position:relative;min-width:0}
+#stitch-lab .sl-top {
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto;
+ grid-template-rows:auto;min-width:0;min-height:var(--fv-editor-header);
+}
+#stitch-lab .sl-top-right {margin:0!important}
+#stitch-lab .sl-docs {min-width:0}
+#stitch-lab .sl-top-left {min-width:0}
+@media (max-width:900px) {
+ #stitch-lab .sl-inspector {position:absolute;top:0}
+}
+@media (max-width:700px) {
+ #stitch-lab .sl-top {
+  grid-template-columns:minmax(0,1fr);gap:4px!important;padding:4px 8px;
+ }
+ #stitch-lab .sl-top-right {
+  grid-column:1;justify-content:flex-start!important;flex-wrap:wrap;gap:4px!important;
+ }
+}
+
+/* The workflow occupies its own row so it also fits above the mobile inspector. */
+#stitch-lab.sl-app{grid-template-rows:auto auto minmax(0,1fr)}
+#stitch-lab .sl-guided-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 12px;background:var(--sl-bg);border-bottom:1px dotted var(--sl-line-2);min-width:0}
+.sl-guided-steps{display:flex;gap:4px;flex-wrap:wrap}
+.sl-guided-steps button,.sl-guided-bar>button{font:inherit;font-weight:650;color:var(--sl-text);padding:5px 9px;border:1px solid transparent;border-radius:4px}
+.sl-guided-bar [aria-current=step]{background:var(--sl-accent);color:var(--sl-ink)}
+#sl-tool-mode{border:1px dotted var(--sl-line-2);margin-left:auto}
+#stitch-lab:not(.sl-guided) .sl-guided-steps{display:none}
+#stitch-lab.sl-guided :is(.sl-stages,.sl-tabs,.sl-next,.sl-rail-gap),
+#stitch-lab.sl-guided .sl-rail .md-tool-list>.sl-tool:not([data-tool="select"],[data-tool="pan"],[data-tool="text"],#sl-layers,.garment-tool,.chosen),
+#stitch-lab.sl-guided .sl-section[aria-labelledby="sl-t-preset"],
+#stitch-lab.sl-guided #sl-adv-size{display:none!important}
+#stitch-lab.sl-guided[data-guide-step="prepare"] .sl-preview-tools,
+#stitch-lab.sl-guided[data-guide-step="export"] .sl-preview-tools{display:none!important}
+#stitch-lab.sl-guided[data-guide-step="prepare"] .sl-rail :is([data-tool="brush"],[data-tool="erase"]):not(.disabled-panel){display:grid!important}
+@media(max-width:520px){#stitch-lab .sl-guided-bar{padding:3px 5px;gap:3px}.sl-guided-steps{gap:0}.sl-guided-steps button,.sl-guided-bar>button{font-size:11px;padding:6px 4px}}
+
+/* Keep live measurements in document flow, away from the canvas view picker. */
+#stitch-lab .sl-guided-bar{justify-content:flex-start;flex-wrap:wrap;row-gap:5px}
+#stitch-lab .sl-plan-summary{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;min-width:0;margin-left:auto}
+#stitch-lab .sl-plan-summary .sl-stats{display:flex;flex-wrap:wrap;height:auto;min-height:28px;border:0;background:none;backdrop-filter:none;border-radius:0;padding:0}
+#stitch-lab .sl-plan-summary .sl-stats-size{display:inline}
+#stitch-lab .sl-plan-summary #hoop-fit-status{min-height:28px;height:auto;padding:3px 9px}
+#stitch-lab #sl-tool-mode{margin-left:0;flex:none}
+#stitch-lab.sl-guided .sl-plan-summary,#stitch-lab:not(.sl-guided) #sl-guide-next{display:none}
+#stitch-lab.sl-guided #sl-guide-next{margin-left:auto;background:var(--sl-accent);color:var(--sl-ink);border-radius:3px}
+body.fv18-empty #stitch-lab.sl-guided #sl-tool-mode{margin-left:auto}
+#stitch-lab.sl-guided .sl-guided-steps{gap:2px}
+#stitch-lab.sl-guided .sl-guided-steps button{border-radius:0;border:0;border-bottom:2px solid transparent;color:var(--sl-muted)}
+#stitch-lab.sl-guided .sl-guided-steps [aria-current=step]{background:transparent;color:var(--sl-text);border-color:currentColor}
+.sl-guide-intro{display:none}
+#stitch-lab.sl-guided .sl-guide-intro{padding:18px 16px 12px;border-bottom:1px dotted var(--sl-line-2);background:var(--sl-bg)}
+#stitch-lab.sl-guided .sl-inspector:has(:is(#panel-design,#panel-sequence,#panel-tools):not([hidden])) .sl-guide-intro{display:block}
+.sl-guide-intro h2{font:500 24px/1.1 var(--fx-display);color:var(--sl-text)}
+.sl-guide-intro p{font-size:12px;line-height:1.5;margin-top:6px;color:var(--sl-muted)}
+.sl-guide-intro [data-guide-copy]{display:none}
+.sl-inspector:has(#panel-design:not([hidden])) [data-guide-copy=prepare],
+.sl-inspector:has(#panel-sequence:not([hidden])) [data-guide-copy=preview],
+.sl-inspector:has(#panel-tools:not([hidden])) [data-guide-copy=export]{display:block}
+#stitch-lab.sl-guided #panel-design :is(.sl-recent,#source-info,.sl-section[aria-labelledby=sl-t-source]>.sl-actions,.sl-section[aria-labelledby=sl-t-size]>.sl-row),
+#stitch-lab.sl-guided #panel-sequence :is(#sim-time-breakdown,#sim-machine-note,#sl-adv-player,#seq-visualize),
+#stitch-lab.sl-guided #panel-tools :is(#sl-about-jef,.sl-actions:has(#export-svg),.sl-actions:has(#export-jef-bottom)),
+#stitch-lab.sl-guided .sl-top #export-jef{display:none}
+#stitch-lab.sl-guided .sl-empty-card{border-radius:4px;box-shadow:none;border:1px dotted var(--sl-line-2);padding:clamp(20px,4vw,46px)}
+#stitch-lab.sl-guided .sl-empty-card h2{font:600 clamp(25px,3vw,38px)/1.15 var(--fx-display);letter-spacing:-.015em;text-transform:none}
+@media(max-width:640px){
+ #stitch-lab .sl-preview-tools{flex-basis:100%}
+ #stitch-lab .sl-plan-summary{margin-left:0;gap:2px}
+ #stitch-lab.sl-guided .sl-guided-steps{flex:1 1 100%}
+ #stitch-lab.sl-guided .sl-guided-steps button{flex:1}
+}
+
+@media(max-width:480px){
+ #stitch-lab:not(.sl-guided) .sl-guided-bar{display:flex}
+ #stitch-lab:not(.sl-guided) .sl-plan-summary{flex:1 1 100%}
+ #stitch-lab:not(.sl-guided) #sl-tool-mode{margin-left:auto}
+}
+
+#stitch-lab .sl-preview-tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;max-width:100%;min-width:0;position:relative}
+#stitch-lab .sl-preview-tools .view-switch{max-width:100%;min-width:0;overflow-x:auto;scrollbar-width:thin}
+#stitch-lab .sl-preview-tools [data-view]{flex:none;white-space:nowrap}
+#stitch-lab .sl-preview-tools #sl-appearance{display:inline-flex;align-items:center}
+#stitch-lab .sl-preview-tools .sl-pop{left:auto;right:0;top:calc(100% + 5px);max-height:55dvh;overflow-y:auto;z-index:60}
+@media(max-width:700px){
+ #stitch-lab .sl-preview-tools{flex-basis:100%}
+ #stitch-lab .sl-preview-tools [data-view]{font-size:11px;padding-inline:7px}
+ #stitch-lab .sl-preview-tools .sl-pop-wrap{position:static}
+ #stitch-lab .sl-preview-tools .sl-pop{left:0;right:auto;max-width:100%}
+}
+
+#fervor-home #fv-workspace-choice .fv-choice-buttons{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ grid-template-areas:"mold mold mold" "bay vector stitch";row-gap:clamp(12px,2vh,20px)!important;
+}
+#fervor-home #fv-workspace-choice .fv-choice-featured{
+ grid-area:mold;justify-self:center;width:min(100%,240px)!important;
+}
+#fv-workspace-choice [data-home-workspace="bay"]{grid-area:bay}
+#fv-workspace-choice [data-home-workspace="vector"]{grid-area:vector}
+#fv-workspace-choice [data-home-workspace="stitch"]{grid-area:stitch}
+body.fervor-home-open #fervor-home #fv-workspace-choice .fv-choice-featured .fv-choice-launch{
+ flex-direction:row;min-height:49px;background:var(--fx-text)!important;color:var(--fx-bg)!important;
+}
+
+#fv-art-viewer .fv-view-more{position:relative;flex:none}
+#fv-art-viewer .fv-view-more summary{cursor:pointer;list-style:none;border:1px solid currentColor;border-radius:var(--fx-pill);padding:.45em .9em}
+#fv-art-viewer .fv-view-overflow{position:absolute;bottom:calc(100% + .5rem);right:0;display:grid;gap:.3rem;max-height:58vh;overflow:auto;padding:.6rem;border-radius:var(--fx-r2);background:var(--fx-bg);color:var(--fx-text);box-shadow:0 2px 12px #0004}
+#fv-art-viewer .fv-view-overflow .fv-view-group{justify-content:flex-start;flex-wrap:wrap}
+body.fv-theme-art #fervor-home .fv217-home-footer{background:linear-gradient(0deg,rgba(18,14,11,.65),transparent);text-shadow:0 1px 3px #111}
+body.fv-theme-art #fv-art-title,body.fv-theme-art #fv-art-credit{color:white;text-shadow:0 1px 4px black,0 0 8px black}
+#fv-art-puzzle-stage{overflow:hidden}
+
+.fv-stitch-key:not([hidden]){display:flex;align-items:center;gap:.55rem;margin:.25rem 0}
+.fv-stitch-key canvas{width:52px;height:25px;flex:none}
+#fv-art-info-toggle .fv-art-mini-hint{position:static;inset:auto;display:block;grid-column:1/-1}
+
+.fv-tool-popover[hidden]{display:none!important} /* Rail flex rules must yield to the disclosure's hidden state. */
+.fv-tool-popover:not([hidden]){position:fixed;z-index:90;display:grid;grid-template-columns:repeat(2,minmax(62px,1fr));gap:4px;padding:7px;background:var(--fx-bg);color:var(--fx-text);border:1px solid var(--fx-line-2);border-radius:var(--fx-r2);max-height:80vh;overflow:auto}
+:is(.fvv-tools,.bay-rail,.md-rail) .fv-tool-more{font:600 11px var(--fx-mono);min-height:36px}
+
+body.fv-theme-art #fervor-home .fv-home-wordmark{border-color:currentColor}

@@ -1,0 +1,1 @@
+window.FervorRelease={version:"9.1.12",build:"9112.0"};

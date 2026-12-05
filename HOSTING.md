@@ -1,21 +1,31 @@
-# Hosting FERVOR
+# Build and restore FERVOR
 
-| Address | Render service | Publish directory |
+A clean checkout and Python 3.10 or newer can build the frontend without network access or additional packages. From the repository root, run
+
+```sh
+python3 build_fervor.py
+python3 demo/build.py
+python3 -m unittest discover -s tests -v
+```
+
+With Node.js installed, run `python3 tests/check_scripts.py` to parse the executable inline JavaScript in every release page. GitHub also runs this check.
+
+| Product | Editable source | Publish directory |
 | --- | --- | --- |
-| app.usefervor.com | usefervor-studio | dist/app |
-| usefervor.com | usefervor-landing | dist/landing |
+| Studio at app.usefervor.com | `studio/document.html`, its named scripts, styles and assets, and the shared files in `studio/shared-inputs.json` | `dist/app` |
+| Company at usefervor.com | `landing.html`, article templates, and `company/` | `dist/landing` |
+| Public demo | `demo/`, `shared/wrapped-geometry.js`, and the Mold and Gallop showcase templates | `dist/demo` |
 
-Both services build from the main branch of kevinnomu/Fervor with `python3 build_fervor.py`. The app opens the Studio loading screen and local workspace. The company site introduces FERVOR and links to Studio.
+## Making a change
 
-## Ship a Studio release
+Open the named source file for the feature. The Studio document sets the execution order and embeds each module with `{{FV:file:path}}`. Binary assets use `{{FV:base64:path}}`. Paths start at the repository root. Studio checks every source file under its directory and the shared inputs listed in its inventory. Missing, duplicate, circular, and unused module includes fail the build. The release check also validates the mapping between the editor and its standalone preview.
 
-1. Build the current editable Studio source with `python3 build_fervor.py`. Run the source checkout’s welcome and workspace regression checks.
-2. Copy its `dist/app/FERVOR_Studio_Offline.zip` to the root of this repository. Copy the matching `devlog.json`. The ZIP contains one file, FERVOR_Studio.html, with the fonts, assets and editor embedded.
-3. Run the public build with Python 3.10 or later. It reads the packaged editor directly into `dist/app/index.html` and copies the same download to both publish directories. Preview with `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/app`.
-4. Commit the release and its documentation together. On the usefervor-studio service, deploy that commit. Open the app address in a fresh browser profile, watch the welcome sequence and enter the workspace. Compare the SHA-256 of the served HTML with the HTML inside the download.
+The company pages use one header, stylesheet, radio script and controls. The public demo and company showcases share their page templates. Named demo sections in those templates select the appropriate controls for each edition. The older root MVP HTML, release ZIP and Python patch scripts are historical inputs. The three current builds run independently of them.
 
-The root FERVOR_9_1_12_MVP.html and its patch scripts document an earlier build. The current editor comes from FERVOR_Studio_Offline.zip. The company homepage and articles come from landing.html, art.html, radio.html, stitch.html, mold.html and guide.html. Publish mold-demo.html for the interactive Mold showcase. Publish museum-slideshow.js, seurat-grande-jatte.jpg and wheat-field-cypresses.jpg alongside the company HTML for the Art theme. The slideshow and Studio are built from the same artwork repository. It includes all five discovery sources and keeps bundled paintings available while remote images load. The app also offers the company introduction at welcome.html and the Studio release log at devlog.html.
+## Hosting and offline use
 
-## Projects and backups
+Render runs `python3 build_fervor.py` for the company site and Studio. Serve a local preview with `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/app`. Production account and Drive features also require the configured account service.
 
-Bay keeps projects on the current device, browser profile and website address. Guest work is temporary. Download an editable .fer to move a project between installations or keep an independent backup. Public release files contain the application. A maker’s Bay projects stay in their browser unless they export or share them.
+Studio still ships as a single HTML file so a downloaded copy can run on its own. The hosted document has the entrance guard expected by the account service. The offline page sends the password to that service, which packages the current hosted document for download after access is granted. The ZIP in each public build contains only download directions.
+
+GitHub checks all three builds and the release tests on pushes and pull requests. A frontend source backup contains the code and public assets. Restoring the cloud service, its configuration, account records, or a user's projects requires the appropriate separate backup or Drive account.

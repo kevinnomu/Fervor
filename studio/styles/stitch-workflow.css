@@ -1,0 +1,39 @@
+/* Four workflow steps; the original controls, tool rail and views stay live. */
+#stitch-lab.fv-full-stitch #sl-inspector>.sl-stages,
+#stitch-lab.fv-full-stitch #sl-inspector>.sl-tabs,
+#stitch-lab.fv-full-stitch .sl-next,
+#stitch-lab.fv-full-stitch .sl-guide-intro,
+#stitch-lab.fv-full-stitch .sl-guided-steps,
+#stitch-lab.fv-full-stitch #sl-tool-mode,
+#stitch-lab.fv-full-stitch #sl-guide-next{display:none!important}
+#stitch-lab.fv-full-stitch .fv-stitch-process{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:12px 9px 9px;border-bottom:1px solid var(--sl-line);flex:none}
+html body.fv-app #stitch-lab .fv-stitch-step{min-width:0;min-height:32px;padding:7px 3px!important;border:1px solid transparent!important;border-radius:5px!important;background:transparent!important;color:var(--sl-muted)!important;font:600 11px var(--sl-mono)!important;white-space:nowrap!important}
+html body.fv-app #stitch-lab .fv-stitch-step[aria-selected=true]{color:var(--sl-text)!important;border-color:var(--sl-line-2)!important;background:var(--sl-hover)!important}
+#stitch-lab.fv-full-stitch .fv-stitch-settings{display:flex;flex-wrap:wrap;gap:4px;padding:10px 12px;border-bottom:1px dotted var(--sl-line-2);flex:none}
+html body.fv-app #stitch-lab .fv-stitch-setting{min-width:0;padding:5px 8px!important;min-height:28px;border:1px solid var(--sl-line-2)!important;border-radius:999px!important;background:transparent!important;color:var(--sl-text)!important;font:500 10px var(--sl-mono)!important}
+html body.fv-app #stitch-lab .fv-stitch-setting[aria-pressed=true]{background:var(--sl-text)!important;color:var(--sl-bg)!important;border-color:var(--sl-text)!important}
+#stitch-lab .fv-stitch-next-row{padding:9px 13px;border-top:1px dotted var(--sl-line-2);display:flex;justify-content:flex-end;flex:none}
+#stitch-lab .fv-stitch-next-row button{font-size:11px;min-height:29px;padding:5px 11px}
+#stitch-lab .fv-stitch-explanation{font-size:11px;margin:10px 0;color:var(--sl-muted)}
+#stitch-lab .fv-stitch-explanation>summary{cursor:pointer;font-weight:600}
+#stitch-lab .fv-stitch-explanation>p{font-size:11px;line-height:1.5}
+#stitch-lab.fv-full-stitch .sl-title{margin-bottom:11px}
+#stitch-lab.fv-full-stitch .sl-section{padding:16px}
+#stitch-lab .fv-thread-controls [hidden]{display:none!important}
+#mvp-thread-palette{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:12px 0}
+html body.fv-app #stitch-lab #mvp-thread-palette button{padding:3px!important;min-width:0;min-height:0;width:100%;aspect-ratio:1;border:1px solid var(--sl-line-2)!important;border-radius:50%!important;background:transparent!important;box-shadow:none}
+#stitch-lab #mvp-thread-palette button[aria-pressed=true]{outline:2px solid var(--sl-text);outline-offset:1px}
+.mvp-thread-dot{display:block;width:18px;height:18px;flex:none;border-radius:50%;border:1px solid #7778;box-sizing:border-box}
+#mvp-thread-palette .mvp-thread-dot{width:100%;height:100%;min-height:14px}
+#stitch-lab .mvp-thread-choice{font:600 11px/1.5 var(--sl-mono);margin:10px 0}
+#mvp-thread-parts{padding:0;margin:14px 0;list-style:none}
+#stitch-lab .mvp-thread-part{display:flex;align-items:center;border-bottom:1px solid var(--sl-line);gap:3px;padding:4px 0}
+#stitch-lab .mvp-thread-part.selected{background:var(--sl-hover)}
+html body.fv-app #stitch-lab .mvp-thread-select{display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left;padding:8px 4px!important;border:0!important;background:transparent!important;color:var(--sl-text)!important;font:inherit;box-shadow:none}
+#stitch-lab .mvp-thread-select>span:last-child{min-width:0}
+#stitch-lab .mvp-thread-select strong,#stitch-lab .mvp-thread-select small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+#stitch-lab .mvp-thread-select small{font-weight:400;color:var(--sl-muted);margin-top:3px}
+html body.fv-app #stitch-lab .mvp-order-step{padding:4px!important;min-width:25px;height:28px;border:1px solid var(--sl-line-2)!important;border-radius:50%!important;background:transparent!important;color:var(--sl-text)!important}
+#stitch-lab .mvp-thread-status{font:11px/1.5 var(--sl-mono);margin:10px 0 0}
+#stitch-lab .mvp-thread-status:empty{display:none}
+@media(max-width:900px){#stitch-lab.fv-full-stitch .fv-stitch-process{padding:9px 6px}#stitch-lab.fv-full-stitch .fv-stitch-settings{padding:8px}#stitch-lab.fv-full-stitch .sl-section{padding:13px}}

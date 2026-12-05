@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gallop · Stitch walkthrough</title>
+<!doctype html>{{FV:if-demo:layout}}<html lang="en" class="stitch">{{FV:else}}<html lang="en">{{FV:end}}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gallop · Stitch walkthrough</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#24211e;color:#f9f2e6;font:14px/1.45 ui-monospace,Menlo,monospace}main{max-width:1100px;margin:auto}nav{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #575049}button,input,select,a{font:inherit}button,select{cursor:pointer;color:inherit;background:#302c28;border:1px dotted #b6a48e;border-radius:18px;padding:8px 12px}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #ffc093;outline-offset:2px}nav button{border:0;border-radius:0;background:transparent;color:#d4c6b5;min-height:48px}nav button[aria-current=step]{background:#36302b;color:#fff;box-shadow:inset 0 -3px #e5ac7a}nav svg{width:17px;vertical-align:-3px;margin-right:6px}.pane{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(235px,1fr)}figure{margin:0;position:relative;min-width:0;background-color:#ede6d9;background-image:linear-gradient(#85786618 1px,transparent 1px),linear-gradient(90deg,#85786618 1px,transparent 1px);background-size:18px 18px;overflow:hidden;color:#4a423b;display:grid;align-content:center}canvas{display:block;width:100%;height:auto;aspect-ratio:5/3.5}figcaption{position:absolute;bottom:10px;left:12px;font-size:11px;background:#f6efe3eb;border-radius:4px;padding:3px 7px}.photo{position:absolute;inset:0;display:grid;place-items:center;background:#d1c3ac;overflow:hidden}.photo img{width:100%;height:100%;object-fit:contain;transition:transform .42s ease}.photo.detail img{transform:scale(1.8);transform-origin:54% 51%}.panel{padding:clamp(16px,3vw,30px);align-self:center;min-height:300px;display:flex;flex-direction:column;justify-content:center}h2{margin:0 0 8px;font-size:clamp(21px,3vw,31px);line-height:1.12;letter-spacing:-.05em}p{margin:0 0 14px;color:#d9cfc0;max-width:40ch}label{display:block;margin:5px 0}output{float:right;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#d39b6f}.settings{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.settings input{accent-color:#e5ac7a}.acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.primary{color:#211e19;background:#f0e5d4;border:1px solid #f0e5d4}.footer{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-top:1px solid #554c44;font-size:12px}.footer a{margin-left:auto;color:inherit}.footer button{padding:5px 10px}.footer output{color:#e4d4c2}.footer output:empty{display:none}[hidden]{display:none!important}
 @media(max-width:600px){.pane{grid-template-columns:1fr}figure{height:clamp(180px,55vw,245px)}canvas{width:100%;height:100%}.panel{min-height:178px;padding:16px}.footer{gap:8px}nav button{padding:7px 2px;font-size:12px}nav svg{width:14px;margin-right:3px}.footer output{flex-basis:100%;order:3}}
@@ -13,7 +13,7 @@ figure>canvas{height:100%;width:100%;min-height:0;aspect-ratio:auto}
 .photo{background-color:transparent}.photo.detail :is(img,canvas){transform:scale(1.8);transform-origin:52% 50%}
 .photo.flipped :is(img,canvas){scale:-1 1}.footer label{margin:0}.footer select{padding:4px 6px}
 @media(max-width:600px){nav button{display:grid;place-content:center;justify-items:center;gap:2px;min-height:48px}nav svg{margin:0}.panel{min-height:0}.footer{gap:6px 10px}}
-</style><main><nav aria-label="Gallop stages"></nav><div class="pane"><figure><canvas id="drawing" aria-label="Gallop artwork and simulated needle path"></canvas><div class="photo" id="photo" hidden><img id="sample-image" alt=""><canvas id="tinted" hidden></canvas></div><figcaption id="legend"></figcaption></figure>
+{{FV:if-demo:stylesheet}}</style><link rel="stylesheet" href="{{DEMO_STYLESHEET}}"><main>{{FV:else}}</style><main>{{FV:end}}<nav aria-label="Gallop stages"></nav><div class="pane"><figure><canvas id="drawing" aria-label="Gallop artwork and simulated needle path"></canvas><div class="photo" id="photo" hidden><img id="sample-image" alt=""><canvas id="tinted" hidden></canvas></div><figcaption id="legend"></figcaption></figure>
 <section class="panel"><h2 id="title"></h2><p id="copy"></p>
 <div id="styles" class="style-controls">
   <label>Stitch type<select id="stitch-type"><option value="tatami">Tatami</option><option value="motif">Motif</option><option value="ripple">Ripple</option></select></label>
@@ -22,7 +22,7 @@ figure>canvas{height:100%;width:100%;min-height:0;aspect-ratio:auto}
 <div id="edit" hidden><label>Design width <output id="mm" for="width"></output><input id="width" type="range" min="65" max="125" value="90"></label><div class="settings"><label>Thread <select id="thread"><option value="29">Indigo</option><option value="60">Ochre</option><option value="50">Graphite</option></select></label><label><input id="mirror" type="checkbox"> Mirror</label></div></div>
 <div id="sim" hidden><label>Stitch <output id="count" for="progress"></output><input type="range" id="progress" min="0" value="0"></label></div>
 <div class="acts"><button id="next" class="primary"></button><button id="control"></button></div></section></div>
-<div class="footer"><label>Format <select id="format"><option>JEF</option><option>PES</option><option>DST</option><option>EXP</option></select></label><button id="export">Download file ↓</button><output id="saved" role="status"></output><a href="stitch.html" target="_top">Stitch guide ↗</a></div></main><script>
+<div class="footer"><label>Format <select id="format"><option>JEF</option><option>PES</option><option>DST</option><option>EXP</option></select></label><button id="export">Download file ↓</button><output id="saved" role="status"></output><a {{FV:if-demo:website-link}}href="https://usefervor.com/stitch.html"{{FV:else}}href="stitch.html"{{FV:end}} target="_top">Stitch guide ↗</a></div></main><script>
 /* NOMU Stitch JEF codec. JEF distances are signed 0.1mm deltas.
    Writer follows pyembroidery's JEF header/record layout. */
 (function(root,factory){
@@ -393,7 +393,7 @@ function rebuild(){
  plan=JefCore.write(selectedPlan().events.map(e=>({...e,x:e.x*k*flip,y:e.y*k})),{palette:[Number($('thread').value)],hoopCode:39});
  segments=[];let prev={x:0,y:0};
  for(const point of plan.parsed.events){if(point.type==='stitch')segments.push([prev,point]);prev=point}
- $('mm').textContent=$('width').value+' mm';$('progress').max=segments.length;$('saved').textContent='';
+ $('mm').textContent=$('width').value+' mm';$('progress').max=segments.length;{{FV:if-demo:plan-specs}}updatePlanSpecs();{{FV:else}}{{FV:end}}$('saved').textContent='';
 }
 function draw(){
  const total=segments.length,index=Math.min(total,Number($('progress').value));
@@ -492,8 +492,8 @@ function tick(now){
 function go(next,auto){
  stage=next;elapsed=0;zoom=false;$('photo').classList.remove('detail');tour=auto&&next<SAMPLE;
  playing=next<SAMPLE&&(tour||(next===DIGITIZE||next===SIMULATE)&&!reduced.matches);
- $('progress').value=0;$('styles').hidden=stage!==STITCHES&&stage!==SAMPLE;
- $('edit').hidden=stage!==HOOP;$('sim').hidden=stage!==SIMULATE;$('photo').hidden=stage!==SAMPLE;
+ $('progress').value=0;{{FV:if-demo:show-styles}}$('styles').hidden=false;{{FV:else}}$('styles').hidden=stage!==STITCHES&&stage!==SAMPLE;{{FV:end}}
+ {{FV:if-demo:show-edit}}$('edit').hidden=false;{{FV:else}}$('edit').hidden=stage!==HOOP;{{FV:end}}$('sim').hidden=stage!==SIMULATE;$('photo').hidden=stage!==SAMPLE;
  if(stage===SAMPLE)showSample();
  $('title').textContent=stages[stage][1];$('copy').textContent=stages[stage][2];
  [...nav.children].forEach((b,i)=>i===stage?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
@@ -534,11 +534,12 @@ const main=document.querySelector('main');
 function fitFrame(){
  if(window.frameElement)window.frameElement.style.height=Math.ceil(main.getBoundingClientRect().height)+'px';
 }
-new ResizeObserver(fitFrame).observe(main);
+{{FV:if-demo:resize}}{{FV:else}}new ResizeObserver(fitFrame).observe(main);{{FV:end}}
 new ResizeObserver(draw).observe(c);
 new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule()}).observe(document.querySelector('main'));
 document.addEventListener('visibilitychange',schedule);reduced.addEventListener('change',()=>{if(reduced.matches){playing=tour=false;labels();schedule();draw()}});
-setPatterns($('stitch-type').value);rebuild();go(0,!reduced.matches);
+{{FV:if-demo:stitch-controls}}{{FV:file:demo/stitch-controls.js}}
+{{FV:else}}{{FV:end}}setPatterns($('stitch-type').value);rebuild();go(0,!reduced.matches);
 
 </script></html>
 

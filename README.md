@@ -2,7 +2,7 @@
 
 FERVOR is a local-first creative fabrication studio by Kevin Nomu. It brings two maker workflows into one browser workspace. An embroidery designer can turn a drawing into a needle path and a machine file. An object designer can shape a vessel, explore a finish, and prepare geometry and specifications for a manufacturer.
 
-[Open FERVOR Studio](https://app.usefervor.com) · [Download the offline edition](FERVOR_Studio_Offline.zip) · [Studio guide](https://app.usefervor.com/guide.html)
+[Open FERVOR Studio](https://app.usefervor.com) · [Download the offline edition](https://app.usefervor.com/offline.html) · [Studio guide](https://app.usefervor.com/guide.html)
 
 Open the app and choose **Enter workspace**. For offline use, unzip the download and open FERVOR_Studio.html in desktop Chrome. The download contains the same editor served at the app address.
 
@@ -31,6 +31,6 @@ In **Mold**, try a vessel, change the material in the right sidebar, then choose
 
 The browser stores projects in the current profile and origin. Download an editable project backup before switching browsers, moving between the offline file and the hosted app, or clearing site data. The built-in Prompt works offline. Online design chat requires a connected service on a supported origin.
 
-The repository includes the standalone browser app, the landing page, and the static-site build script. Run `python3 build_fervor.py` to produce `dist/app` and `dist/landing`. Each directory is a separate publish root.
+The editable Studio source is in `studio/`. The company pages share their header, design, and radio controls through `company/`. Run `python3 build_fervor.py` to produce `dist/app` and `dist/landing`. Each directory is a separate publish root.
 
 [Hosting and release instructions](HOSTING.md) · [Development log](https://app.usefervor.com/devlog.html) · [Kevin Nomu](https://kevinnomu.com)
