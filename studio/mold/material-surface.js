@@ -58,7 +58,8 @@ window.MoldSurface = (() => {
       else if (!process[id]) base = sample(0,0,.19,.0018,1.2);
     }
     if (base === brushed || (id === 'aluminum' && base[4] === 9)) character = grain.brushed;
-    if (base === polished || base === blasted) character = grain.smooth;
+    if (base === polished) character = grain.smooth;
+    if (base === blasted) character = grain.powder;
     if (guide.ceramicIds.has(id)) {
       const unglazed = /_none$|_unglazed$/.test(key) || ['clay','bisque','stonewareCharcoal'].includes(key)
         || (key === 'fp_'+id && id !== 'porcelain');
@@ -105,7 +106,8 @@ float fvHash(vec3 v) {
   return fract((p.x+p.y)*p.z);
 }
 float fvNoise(vec3 p) {
-  vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  vec3 i=floor(p), f=fract(p);
+  f=f*f*f*(f*(f*6.-15.)+10.);
   vec2 x=vec2(1.,0.);
   return mix(mix(mix(fvHash(i),fvHash(i+x.xyy),f.x),mix(fvHash(i+x.yxy),fvHash(i+x.xxy),f.x),f.y),
              mix(mix(fvHash(i+x.yyx),fvHash(i+x.xyx),f.x),mix(fvHash(i+x.yxx),fvHash(i+1.),f.x),f.y),f.z)-.5;
@@ -113,7 +115,10 @@ float fvNoise(vec3 p) {
 float fvGrain(vec3 p,float size,float stretch,vec3 footprint) {
   vec3 frequency=vec3(1./stretch,1.,1./stretch)/size;
   vec3 w=footprint*frequency;
-  return fvNoise(p*frequency)*(1.-smoothstep(.45,1.3,max(w.x,max(w.y,w.z))));
+  // Rotate after directional stretching so individual grains have no visible
+  // grid alignment while brushing and deposited layers keep their direction.
+  const mat3 frame=mat3(0.,.8,.6, .8,-.36,.48, .6,.48,-.64);
+  return fvNoise(frame*(p*frequency))*(1.-smoothstep(.34,.95,length(w)));
 }
 // All fields are fixed to the object. Filtering before the nonlinear profiles
 // removes subpixel pits, inclusions and scratches as the camera pulls back.
@@ -121,8 +126,13 @@ float fvStructure(vec3 p,float size,float stretch,vec3 footprint,float kind) {
   float n=fvGrain(p,size,stretch,footprint);
   if(kind<.5)return n;
   float other=fvGrain(p.zxy+vec3(7.1,3.7,9.2),size*1.7,1.,footprint.zxy);
-  if(kind<1.5)return n*.38-.65*smoothstep(.13,.34,-n); // pores in fired clay
-  if(kind<2.5)return .85*smoothstep(.03,.34,n)+.26*other; // fused powder grains
+  if(kind<2.5){
+    // Resolve the finer tooth up close. Larger pores and grain clusters remain
+    // in the field when the finer structure falls below the pixel footprint.
+    float tooth=fvGrain(p+vec3(3.1,9.7,1.8),size*.37,1.,footprint);
+    if(kind<1.5)return .32*n-.60*smoothstep(.09,.36,-n)+.29*other+.095*tooth;
+    return .69*smoothstep(-.04,.37,n)+.34*other+.13*tooth;
+  }
   if(kind<3.5)return min(abs(n),abs(other)) * 2.4; // irregular frit boundaries
   if(kind<4.5)return -smoothstep(.06,.31,n)*smoothstep(-.22,.19,other); // short brushing scratches
   if(kind<5.5)return smoothstep(.06,.37,fvGrain(p,size,2.4,footprint))*smoothstep(-.21,.16,other);
@@ -243,7 +253,7 @@ vec3 fvColor(vec3 s){
           }
           #endif`);
     };
-    material.customProgramCacheKey=()=>cache.call(material)+'-mold-surface-v3';
+    material.customProgramCacheKey=()=>cache.call(material)+'-mold-surface-v4';
     bound.set(material,{compile,cache,uniforms,key:finishName,pitch:layerPitch,texture:surfaceTexture});
     material.needsUpdate=true;
   }

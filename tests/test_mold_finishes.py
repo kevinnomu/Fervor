@@ -45,6 +45,11 @@ class MoldFinishes(unittest.TestCase):
           assert(finish('fp_wood').finish[1]<0);
           assert(rough('glassPate')>rough('glassBlown'));
           const field=key=>finish(key).character[0];
+          assert.equal(field('fp_steel_matte'),field('fp_lpbfSteel'));
+          assert.notEqual(field('fp_steel_matte'),field('fp_steel_polished'));
+          assert(finish('fp_steel_matte').layers[3]>finish('fp_steel_polished').layers[3]);
+          assert(finish('fp_stoneware_body_natural_none').layers[3]>
+                 finish('fp_porcelain_body_natural_clearGloss').layers[3]);
           const keys=['fp_pla','fp_stoneware','fp_sls','fp_glassPate','fp_steel_satin','fp_cf','fp_metalFilled'];
           assert.equal(new Set(keys.map(field)).size,keys.length);
           assert(finish('fp_stoneware_body_natural_celadon').character[2]);
