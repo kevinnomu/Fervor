@@ -148,7 +148,11 @@ def build():
     (home_dir / RELEASE).unlink(missing_ok=True)
     copyfile(ROOT / 'offline.html', app_dir / 'offline.html')
     for directory in (app_dir, home_dir):
-        (directory / STUDIO_PACKAGE).unlink(missing_ok=True)
+        # Render can retain a removed static asset across deploys. Overwrite the old
+        # artifact so even clients with its original filename receive only directions.
+        with ZipFile(directory / STUDIO_PACKAGE, 'w', ZIP_DEFLATED) as legacy:
+            legacy.writestr('Download Studio.txt',
+                'Download FERVOR Studio with your Studio password at https://app.usefervor.com/offline.html\\n')
         for name in ('privacy.html', 'terms.html'):
             copyfile(ROOT / name, directory / name)
         for page in directory.glob('*.html'):
