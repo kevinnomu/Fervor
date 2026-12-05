@@ -1,15 +1,15 @@
+<!-- HOMEPAGE_STYLES -->
 <script>
 (() => {
   const root = document.documentElement;
   const params = new URLSearchParams(location.hash.slice(1));
   const choices = ['art','art-light','auto','light','dark'];
-  const theme = [params.get('theme'),'art'].find(value => choices.includes(value));
+  const theme = [params.get('theme'),root.dataset.theme,'art'].find(value => choices.includes(value));
   root.dataset.theme = theme === 'art-light' ? 'art' : theme;
   root.toggleAttribute('data-art-light', theme === 'art-light');
   if (params.get('ink') === 'dark') root.dataset.entranceInk = 'dark';
 })();
 </script>
-<!-- HOMEPAGE_STYLES -->
 <style>
   html[data-entry-pending] .studio-entry main {visibility:hidden}
   .studio-entry .actions {display:grid;justify-items:center;justify-content:stretch;gap:4px;width:100%}

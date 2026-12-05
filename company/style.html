@@ -1,3 +1,4 @@
+{{FV:file:company/theme-preference.html}}
 <style>
     :root {--paper:#fff;--ink:#141414;--muted:#555;--line:#b4b4b4;--grid:rgba(20,20,20,.11);--step:25px;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono","Courier New",monospace;--display:var(--mono);--gutter:clamp(25px,5vw,75px);--columns-gap:25px;color-scheme:light}
     :root[data-theme="art"] {--paper:#211b17;--ink:#fff3e9;--muted:#d8c9bc;--line:#827467;--grid:rgba(255,241,212,.07);color-scheme:dark}
@@ -604,6 +605,7 @@
     :root[data-theme="art"] .hero-lower a.scroll-cue {
       color:var(--art-ink,#fff);text-shadow:var(--art-halo-shadow,0 1px 3px var(--art-halo,#151515))
     }
+    .hero-lower a.scroll-cue span {filter:drop-shadow(0 0 3px color-mix(in srgb,currentColor 58%,transparent))}
     .hero-lower a.scroll-cue svg {width:21px;height:20px;stroke:currentColor;filter:drop-shadow(0 0 4px currentColor);animation:demo-arrow-glow 2.8s ease-in-out infinite}
     @keyframes demo-arrow-glow {0%,100%{transform:translateY(0);opacity:.82;filter:drop-shadow(0 0 2px currentColor)}50%{transform:translateY(3px);opacity:1;filter:drop-shadow(0 0 5px currentColor)}}
     .hero-lower a.scroll-cue:is(:hover,:focus-visible) span {text-decoration:underline;text-underline-offset:3px}
