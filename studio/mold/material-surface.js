@@ -179,7 +179,7 @@ float fvStudioReflection(vec3 ray, vec3 key, float rough, float power){
     *(.7+.3*ray.y);
   float rim=pow(max(0.,dot(ray,normalize(-side-.52*front+vec3(0.,.22,0.)))),mix(14.,3.,rough));
   float overhead=smoothstep(-.45,.84,ray.y);
-  return .07+.21*bounce+.18*overhead+.31*rim+power*panel*(1.02-.50*rough);
+  return .025+.095*bounce+.085*overhead+.19*rim+power*panel*(.57-.26*rough);
 }
 vec3 fvSurface(vec3 p,vec3 footprint) {
   vec2 relief=fvRelief(p,footprint);
