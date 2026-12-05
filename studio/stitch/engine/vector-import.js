@@ -1,7 +1,5 @@
-// Use the codec's actual Janome index order for generated colors. The old
-// 30-color approximation assigned black to index 1 (white in a real JEF).
 const FV_JEF_THREADS=[];for(let code=1,hex;(hex=JefCore.threadHex(code));code++)FV_JEF_THREADS.push([code,hex]);
-function fvNearestJefThread(hex){if(!/^#[0-9a-f]{6}$/i.test(hex||''))return 2;const [r,g,b]=hexToRgb(hex);let best=2,score=Infinity;
+function fvNearestJefThread(hex){if(!/^#[0-9a-f]{6}$/i.test(hex||''))return 1;const [r,g,b]=hexToRgb(hex);let best=1,score=Infinity;
  for(const [code,h] of FV_JEF_THREADS){const [R,G,B]=hexToRgb(h),rm=(r+R)/2,d=(2+rm/256)*(r-R)**2+4*(g-G)**2+(2+(255-rm)/256)*(b-B)**2;if(d<score){score=d;best=code;}}return best;}
 function fvFlattenVectorContour(c,map){
  const nodes=(c&&Array.isArray(c.nodes)?c.nodes:[]).filter(p=>Number.isFinite(+p.x)&&Number.isFinite(+p.y));
@@ -556,7 +554,7 @@ function sharedTextileEdit(action,target){
 window.FervorWorkspace={
  embroideryState,assignThread,selectThreadPart,moveThreadPart,setEmbroideryMethod,undoEdit:undoEmbroidery,checkpointEdit:captureLayerUndo,
  sharedEdit:sharedTextileEdit,async restoreSharedEdit(before){const chat=stitchChat,id=currentProjectId;await this.restore({...structuredClone(before),fileId:id,designChat:chat});stitchChat=chat;await this.saveCurrent();},
- intelligenceContext(format=machine()[1]){rebuild();const assessment=machineAssessment(events),threadCodes=exportPalette.length?exportPalette:palette;let exportCheck;
+ intelligenceContext(format=machine()[1]){rebuild();const assessment=machineAssessment(events),threadCodes=machineThreadCodes();let exportCheck;
  try{if(format==='JEF'){const v=UI.hoop.value,result=JefCore.write(events,{hoopCode:v==='auto'?'auto':parseInt(v,10),palette:threadCodes,...trimOptions()});if(result.stats.stitches!==result.parsed.events.filter(e=>e.type==='stitch').length)throw Error('Round-trip stitch count differs.');exportCheck={ok:true,detail:'JEF encoded and parsed again; stitch count preserved. Structural validation only.'};}
  else{const bytes=machineFiles.write(format,events,{name:sourceName||'FERVOR',palette:threadCodes.map(i=>JefCore.threadHex(i)),cuts:JefCore.planTrims(events,trimOptions())});exportCheck={ok:bytes.byteLength>0,detail:format+' encoded by the native writer. No machine execution performed.'};}}
  catch(e){exportCheck={ok:false,detail:e.message};}
@@ -586,7 +584,7 @@ window.FervorWorkspace={
  restoreEditHistory(h){const states=window.FervorFer.unwind(portableLayerState(JSON.parse(snapshotLayerState())),portableLayerEdits(h.layers||[]),30);if(states.some(s=>!Array.isArray(s.jefLayers)))throw Error('Invalid portable layer history.');layerHistory=states.map(s=>JSON.stringify(s));futureLayerHistory=(h.layerRedo||[]).slice(-30).map(s=>JSON.stringify(portableLayerState(s)));const masks=values=>(values||[]).slice(-15).filter(v=>typeof v==='string'&&/^data:image\/png;base64,/.test(v));undoStack=masks(h.maskUndo);redoStack=masks(h.maskRedo);undoKinds.splice(0,undoKinds.length,...(h.undoKinds||[...layerHistory.map(()=> 'layer'),...undoStack.map(()=> 'mask')]).filter(k=>['layer','mask'].includes(k)).slice(-45));redoKinds.splice(0,redoKinds.length,...(h.redoKinds||[]).filter(k=>['layer','mask'].includes(k)).slice(-45));},
  editHistory(){return {layers:window.FervorFer.revisions([...layerHistory.map(v=>portableLayerState(JSON.parse(v))),portableLayerState(JSON.parse(snapshotLayerState()))]),layerRedo:futureLayerHistory.map(v=>portableLayerState(JSON.parse(v))),maskUndo:undoStack.slice(),maskRedo:redoStack.slice(),undoKinds:undoKinds.slice(),redoKinds:redoKinds.slice()};},
  exportMachine:doExportJef,exportPreview:downloadPreviewPng,exportStitches:doExportSvg,exportJSON:exportProject,hasContent:hasProjectContent,
- fabrication(){rebuild();return {events:structuredClone(events),palette:[...(exportPalette.length?exportPalette:palette)],cuts:JefCore.planTrims(events,trimOptions())};},
+ fabrication(){rebuild();return {events:structuredClone(events),palette:machineThreadCodes(),cuts:JefCore.planTrims(events,trimOptions())};},
  snapshot(){return {...projectSnapshot(),fv18Blank:document.body.classList.contains('fv18-empty')};},
  async restore(data){if(!await loadProject(data,{id:data?.fileId,name:data?.sourceName}))throw Error('This textile project could not be restored.');document.body.classList.toggle('fv18-empty',!!data?.fv18Blank);},
  async loadSample(){
