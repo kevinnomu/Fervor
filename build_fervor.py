@@ -142,6 +142,8 @@ def build():
     welcome = landing.replace('https://app.usefervor.com', './index.html').replace(
         f'href="/{RELEASE}" download', 'href="./index.html" download="FERVOR_Studio.html"')
     (app_dir / 'welcome.html').write_text(welcome, encoding='utf-8')
+    # Keep the public homepage verified for FERVOR's Google OAuth brand.
+    landing = landing.replace('</head>', '<meta name="google-site-verification" content="uFmerK9e9kKx9kn0UwcuT17QfPAu49WS88f6GFX0kfI"></head>', 1)
     (home_dir / 'index.html').write_text(landing.replace(f'/{RELEASE}', './' + RELEASE), encoding='utf-8')
     (home_dir / RELEASE).unlink(missing_ok=True)
     copyfile(ROOT / 'offline.html', app_dir / 'offline.html')
