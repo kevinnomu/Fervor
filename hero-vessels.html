@@ -1,12 +1,12 @@
 <style>
   #hero-vessels {
     position:absolute;left:50%;bottom:100%;top:var(--vessel-top,auto);transform:translateX(-50%);
-    width:var(--vessel-size,calc(5 * var(--step,25px)));opacity:.76;height:auto;overflow:visible;pointer-events:none;
+    width:var(--vessel-size,calc(5 * var(--step,25px)));opacity:.57;height:auto;overflow:visible;pointer-events:none;
     color:var(--ink);filter:drop-shadow(0 0 .45px currentColor);
   }
   :root[data-theme="art"] #hero-vessels {color:var(--art-ink,#fff2dc)}
   :root:is([data-theme="art"],[data-theme="dark"]) #hero-vessels {
-    filter:drop-shadow(0 0 .55px currentColor) drop-shadow(0 0 1.65px color-mix(in srgb,currentColor 36%,transparent));
+    filter:drop-shadow(0 0 .55px currentColor) drop-shadow(0 0 1.25px color-mix(in srgb,currentColor 25%,transparent));
   }
   .studio-entry.is-opening #hero-vessels {visibility:hidden}
 </style>
@@ -42,6 +42,30 @@
 
   let grid = null;
   let elapsed = 0;
+  let start = 0;
+  let current = 1;
+  let remaining = forms.map((_, i) => i).filter(i => i !== current);
+
+  function nextTransition() {
+    if (!remaining.length) remaining = forms.map((_, i) => i);
+    const choices = remaining.filter(i => i !== current);
+    const next = choices[Math.floor(Math.random() * choices.length)];
+    remaining.splice(remaining.indexOf(next), 1);
+    return {
+      next,
+      hold: 5 + Math.random() * 6,
+      fadeOut: 2.2 + Math.random() * 1.8,
+      hidden: .22 + Math.random() * .26,
+      fadeIn: 3 + Math.random() * 2.5
+    };
+  }
+
+  function ease(value) {
+    const t = Math.min(1, Math.max(0, value));
+    return t * t * (3 - 2 * t);
+  }
+
+  let transition = nextTransition();
   // Pull only nearby joints toward an intersection, with a smooth release.
   function registerPoint(x, y, weight) {
     if (!grid || grid.pitch > 100 / 3 + .001 || weight <= 0) return [x, y];
@@ -58,17 +82,24 @@
 
   function render(seconds) {
     const strokes = layers.map(() => [[], []]);
-    const phase = 1 + seconds / 8;
-    const form = forms[Math.floor(phase) % forms.length];
-    const next = forms[(Math.floor(phase) + 1) % forms.length];
-    const t = Math.min(1, Math.max(0, (phase % 1 - .32) / .62));
-    const blend = t * t * (3 - 2 * t);
-    // Hold at zero across the midpoint so the vessel disappears even at low frame rates.
-    const fade = Math.max(0, (Math.abs(t - .5) - .03) / .47);
-    drawing.style.opacity = (.76 * fade * fade * (3 - 2 * fade)).toFixed(3);
+    let age = seconds - start;
+    const duration = transition.hold + transition.fadeOut + transition.hidden + transition.fadeIn;
+    if (age >= duration) {
+      start += duration;
+      age -= duration;
+      current = transition.next;
+      transition = nextTransition();
+    }
+    const {next: nextIndex, hold, fadeOut, hidden, fadeIn} = transition;
+    const form = forms[current];
+    const next = forms[nextIndex];
+    const progress = age - hold;
+    const blend = ease(progress / (fadeOut + hidden + fadeIn));
+    const visibility = 1 - ease(progress / fadeOut) + ease((progress - fadeOut - hidden) / fadeIn);
+    drawing.style.opacity = (.57 * visibility).toFixed(3);
     const mix = (a,b) => a + (b-a)*blend;
     const height = mix(form.height, next.height);
-    const yaw = seconds * Math.PI / 22 + .35;
+    const yaw = seconds * Math.PI / 30 + .35;
     const footRadius = mix(form.radius[0], next.radius[0]);
     const footDepth = .24 * footRadius * 440 / (440 - footRadius);
     const centerX = grid ? grid.anchorX : 50;
@@ -188,7 +219,7 @@
   document.addEventListener('visibilitychange', resume);
   reduced.addEventListener('change', () => {
     if (reduced.matches) {
-      elapsed = 0;
+      start = elapsed;
       render(elapsed);
     }
     resume();
