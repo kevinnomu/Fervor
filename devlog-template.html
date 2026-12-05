@@ -1,1 +1,43 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FERVOR Studio devlog and guide</title><style>:root{color-scheme:light dark}body{font:16px/1.6 system-ui,sans-serif;max-width:48rem;margin:3rem auto;padding:0 1.4rem}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15}h3,summary{font-family:ui-monospace,monospace}details{border-bottom:1px dotted currentColor;padding:.8rem 0}summary{cursor:pointer;font-weight:600}summary:focus-visible{outline:2px solid currentColor}p{max-width:70ch}h3{font-size:1rem;font-weight:500}</style><main>{{DEVLOG}}</main></html>
+<!doctype html>
+<html lang="en" class="inner-page" data-theme="auto"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Devlog · FERVOR</title><meta name="description" content="Dated FERVOR release notes organized by edition and area, with changes to the workspaces and the public site.">
+<script>
+    try {
+      const theme = localStorage.getItem('fervor_theme_mode_v1');
+      if (['auto','art','light','dark'].includes(theme)) document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script><style>/* Shared styles are supplied by build_fervor.py. */</style><link rel="stylesheet" href="product-journal.css"></head><body>
+<div id="wallpaper" aria-hidden="true"></div><header class="masthead"></header><main class="journal-reading"><section class="section intro"><div class="wrap journal-column"><h1>Devlog</h1><p class="lead">Changes to FERVOR’s workspaces and public site, newest first.</p><a href="guide.html">Read the Studio guide ↗</a>
+{{DATES}}</div></section>
+{{DEVLOG}}</main>
+<footer><div class="wrap"><b>FERVOR™ by NOMU</b><a href="index.html#about">About Kevin</a>
+<a href="index.html">Return home</a><div class="art-caption" role="group" aria-label="Wallpaper slideshow">
+  <div class="art-playback">
+    <button type="button" data-art-play aria-label="Pause artwork slideshow" title="Pause artwork slideshow"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10"/></svg></button>
+    <button type="button" data-art-next aria-label="Next artwork" title="Next artwork"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+  </div>
+  <a class="art-credit"><b></b><span></span></a>
+</div>
+</div></footer><button class="scroll-cue" type="button" aria-label="Scroll down" title="Scroll down" hidden>
+  <svg viewBox="0 0 24 16" fill="none" aria-hidden="true" focusable="false">
+    <path d="m2 3 10 10L22 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</button>
+<script id="page-controls"></script>
+<script>
+  (() => {
+    let loaded = false;
+    function loadArtwork() {
+      if (loaded || document.documentElement.dataset.theme !== 'art') return;
+      loaded = true;
+      const script = document.createElement('script');
+      script.src = 'museum-slideshow.js?v=random-start';
+      script.onerror = () => { loaded = false; };
+      document.head.append(script);
+    }
+    new MutationObserver(loadArtwork).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    loadArtwork();
+  })();
+</script>
+<script>(() => { const root = document.getElementById('fv-radio'); })();</script>
+</body></html>

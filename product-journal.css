@@ -1,0 +1,14 @@
+.journal-reading .journal-column{max-width:820px;margin-inline:auto}
+.journal-column>h1,.journal-column>h2,.journal-column>.lead{text-align:center;text-wrap:balance}
+.journal-column>.lead{margin-inline:auto}
+.journal-column>p:not(.lead),.journal-column li,.journal-list dd{line-height:1.6;text-wrap:pretty}
+.journal-column>p,.journal-column ol,.journal-list,.devlog-edition{max-width:64ch;margin:1.1rem auto}
+.journal-column>ol{padding-inline-start:1.5em}.journal-column li+li{margin-top:.7em}
+.journal-column>a,.contents-links a{font-weight:700;text-underline-offset:.2em}
+.contents-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.65rem 1.4rem;margin-top:1.5rem}
+.bay-study{max-width:620px;margin:1.5rem auto}.bay-study img{display:block;width:100%;height:auto;border-radius:8px}.bay-study figcaption{font-size:.9em;margin-top:.5rem}
+.journal-list dt,.devlog-edition h3{font-weight:700}.journal-list dd{margin:.2em 0 1em}
+.journal-related{border-top:1px dotted currentColor;padding-top:1em}
+.devlog-edition h4{margin:1.25em 0 .45em}.devlog-edition details{border-top:1px dotted var(--line);padding:.65em 0}
+.devlog-edition summary{cursor:pointer;font-weight:650}.devlog-edition details p{margin:.7em 0;line-height:1.55}
+.journal-reading section[id]{scroll-margin-top:9rem}

@@ -1,5 +1,29 @@
 [
   {
+    "date": "2026-12-04",
+    "edition": "Public site and demos",
+    "entries": [
+      [
+        "Bay",
+        "Find the project behind a production file",
+        "The new Bay page follows artwork from import to an editable .fer project and on to export in Stitch or Mold.",
+        "The Product menu now opens the three workspaces directly."
+      ],
+      [
+        "Journal",
+        "Read the guide by task",
+        "The Studio guide covers finding projects, digitizing artwork, shaping objects, using design chat, and exporting. Dated changes have their own devlog.",
+        "Instructions and release history each have a permanent address."
+      ],
+      [
+        "Stitch",
+        "Try the route from drawing to embroidery",
+        "In the Gallop demo, digitize the drawing, choose the stitch and pattern, inspect the hoop, play the sewing order, and select a machine format.",
+        "The walkthrough keeps one design throughout. Other product examples show lettering, botanical embroidery, and garment placement."
+      ]
+    ]
+  },
+  {
     "date": "2026-12-03",
     "edition": "Studio and company site",
     "entries": [

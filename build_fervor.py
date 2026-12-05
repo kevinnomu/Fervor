@@ -5,7 +5,7 @@ from shutil import copyfile
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
-from guide_update import devlog_html
+from journal_devlog import render_devlog
 from account_sync import apply as add_account_sync
 from mold_menu import apply as group_mold_menu
 
@@ -62,9 +62,9 @@ def build():
     if b'id="fv-startup"' not in studio or b'id="fv-home-stage"' not in studio:
         raise ValueError('The release must contain the Studio loading screen and workspace.')
     landing = art_controls.company((ROOT / 'landing.html').read_text(encoding='utf-8'))
-    guide = devlog_html().replace('<h2>Studio devlog and guide</h2>',
-                                  '<h1>FERVOR Studio devlog and guide</h1>')
-    guide_page = (ROOT / 'devlog-template.html').read_text().replace('{{DEVLOG}}', guide)
+    dates, entries = render_devlog(ROOT / 'devlog.json')
+    devlog = (ROOT / 'devlog-template.html').read_text(encoding='utf-8')
+    devlog = devlog.replace('{{DATES}}', dates).replace('{{DEVLOG}}', entries)
     app_dir = ROOT / 'dist/app'
     home_dir = ROOT / 'dist/landing'
     for path in (app_dir, home_dir):
@@ -72,18 +72,21 @@ def build():
         for name in ('mold-demo.html', 'gallop-demo.html', 'gallop-sample.webp', 'museum-slideshow.js', 'seurat-grande-jatte.jpg', 'wheat-field-cypresses.jpg',
                      'journal-art-viewer.webp', 'journal-about-artwork.webp', 'journal-puzzle.webp', 'kevin-nomu-portrait.jpg'):
             copyfile(ROOT / name, path / name)
+        examples = path / 'product-examples'
+        examples.mkdir(exist_ok=True)
+        for example in (ROOT / 'product-examples').glob('*.jpg'):
+            copyfile(example, examples / example.name)
+        copyfile(ROOT / 'product-journal.css', path / 'product-journal.css')
         sample_dir = path / 'gallop-samples'
         sample_dir.mkdir(exist_ok=True)
         for sample in (ROOT / 'gallop-samples').glob('*.webp'):
             copyfile(sample, sample_dir / sample.name)
-        for filename in ('art.html', 'radio.html', 'stitch.html', 'mold.html', 'guide.html', 'fer.html'):
-            content = (ROOT / filename).read_text(encoding='utf-8')
+        for filename in ('art.html', 'radio.html', 'stitch.html', 'mold.html', 'guide.html', 'devlog.html', 'fer.html', 'bay.html'):
+            content = devlog if filename == 'devlog.html' else (ROOT / filename).read_text(encoding='utf-8')
             content = apply_site_template(content, landing, filename)
             if path == app_dir:
                 content = content.replace('href="index.html', 'href="welcome.html')
             (path / filename).write_text(content, encoding='utf-8')
-        (path / 'devlog.html').write_text(guide_page, encoding='utf-8')
-    (home_dir / 'devlog.html').write_bytes((home_dir / 'guide.html').read_bytes())
     (home_dir / 'fervor-share.png').write_bytes((ROOT / 'fervor-share.png').read_bytes())
     entrance = ROOT / 'studio-entrance.html'
     # Render the real Studio gate with the same hero artwork and responsive wordmark.
