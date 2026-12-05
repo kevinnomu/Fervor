@@ -663,10 +663,20 @@
     .fervor-home-open #workspaces > .wrap ~ .wrap {margin-top:var(--home-section-space)}
     :root .fervor-home-open main > .section > .wrap {border:1px dotted color-mix(in srgb,currentColor 30%,transparent)}
 
-:is(#fv-radio,.fv-radio-panel) button[data-radio-disclosure]{
- display:inline-grid;place-items:center;width:28px;min-width:28px;height:30px;padding:0!important;
- border:0!important;background:transparent!important;box-shadow:none!important;color:inherit;cursor:pointer}
-:is(#fv-radio,.fv-radio-panel) button[data-radio-disclosure][aria-expanded=true] svg{transform:rotate(180deg)}
+.masthead #fv-radio {display:flex;align-items:flex-start;gap:5px}
+.masthead #fv-radio button[data-radio-disclosure] {
+ display:inline-flex;align-items:center;justify-content:center;gap:3px;flex:none;
+ min-width:42px;min-height:32px;padding:0;border:0;background:transparent;
+ box-shadow:none;color:inherit;cursor:pointer}
+.masthead #fv-radio [aria-expanded=true] .radio-chevron {transform:rotate(180deg)}
+.masthead #radio-details {min-width:0}
+.masthead #radio-details .fv-radio-line {flex-wrap:wrap}
+.masthead #radio-details .fv-radio-station span {display:inline}
+@media(prefers-reduced-motion:no-preference) {
+ .masthead .radio-chevron {transition:transform .18s ease}
+ .masthead #radio-details:not([hidden]) {animation:radio-reveal .2s ease-out}
+ @keyframes radio-reveal {from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+}
 :is(#fv-radio,.fv-radio-panel) [hidden]{display:none!important}
 
     .masthead #fv-radio .radio-state{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
