@@ -9,6 +9,7 @@
 .fv-opening-wallpaper {display:none}
 body.fv-theme-art.fervor-home-open:not(:has(#fv-art-wall .fv-art-wall-current)) .fv-opening-wallpaper {
  display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+ background-color:var(--fv-home-art-accent,var(--fx-bg));
 }
 .fv-opening-wallpaper img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.79) saturate(.92)}
 #fervor-home #fv-radio[hidden] {display:none!important}

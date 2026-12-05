@@ -2,31 +2,22 @@
 // editor carries the same sources in inert blocks for use without a connection.
 (() => {
   {{FV:file:studio/home/opening-wallpaper.js}}
-  const pending = new Map();
-  function load(feature) {
-    if (pending.has(feature)) return pending.get(feature);
-    const blocks = [...document.querySelectorAll('[data-optional="' + feature + '"]')];
-    const dependencies = feature === 'art' ? load('art-catalog') : Promise.resolve();
-    const ready = Promise.all(blocks.map(async block => {
+  const load = {{FV:module:studio/core/feature-loader.js}}({
+    dependencies: {art:['art-catalog','art-dock']},
+    blocksFor: feature => [...document.querySelectorAll('[data-optional="' + feature + '"]:not([data-bundled])')],
+    async read(block,feature) {
       if (!block.dataset.asset) return block.textContent;
       const response = await fetch(block.dataset.asset);
       if (!response.ok) throw Error('Could not load ' + feature + '. Try again.');
       return response.text();
-    })).then(async sources => {
-      await dependencies;
-      blocks.forEach((block, index) => {
-        const live = document.createElement(block.tagName);
-        live.textContent = sources[index];
-        block.after(live);
-      });
-      window.dispatchEvent(new Event('fervor:' + feature + '-ready'));
-    }).catch(error => {
-      pending.delete(feature);
-      throw error;
-    });
-    pending.set(feature, ready);
-    return ready;
-  }
+    },
+    install(block,source) {
+      const live = document.createElement(block.tagName);
+      live.textContent = source;
+      block.after(live);
+    },
+    ready: feature => window.dispatchEvent(new Event('fervor:' + feature + '-ready'))
+  });
 
   async function openArt(button) {
     if (!document.body.classList.contains('fv-theme-art')) window.FervorTheme.set('art');
@@ -34,6 +25,38 @@
     window.FervorArt.view(button, false);
   }
 
+  const artControls = {{FV:module:studio/home/art-dock.js}}();
+  const home = document.getElementById('fervor-home');
+  let dockReady;
+  function syncDock() {
+    if (!home || !document.body.matches('.fv-theme-art.fervor-home-open') || dockReady) return;
+    dockReady = load('art-dock').then(() => {
+      const {mini} = artControls.homeDock(home);
+      mini.addEventListener('click', async event => {
+        const button = event.target.closest('[data-art], #fv-art-info-toggle');
+        if (!button || mini.hasAttribute('aria-busy')) return;
+        mini.setAttribute('aria-busy','true');
+        try {
+          await load('art');
+          window.FervorArt.homeAction(button);
+        } catch (error) { report(button,error); }
+        finally { mini.removeAttribute('aria-busy'); }
+      });
+      updateCredit(openingArtwork());
+    }).catch(error => { dockReady = null; console.debug('Artwork controls unavailable',error); });
+  }
+  function updateCredit(work) {
+    if (!work || window.FervorArt) return;
+    const title = home.querySelector('#fv-art-mini-title');
+    if (!title) return;
+    title.textContent = work.title;
+    home.querySelector('#fv-art-mini-credit').textContent = [work.artist,work.date,work.collection].filter(Boolean).join(' · ');
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    new MutationObserver(syncDock).observe(document.body,{attributes:true,attributeFilter:['class']});
+    window.addEventListener('online',syncDock);
+    syncDock();
+  }, {once:true});
   const foot = document.querySelector('#fv-home-guide');
   const art = document.createElement('button');
   art.type = 'button';
@@ -44,7 +67,7 @@
   const openingArtwork = mountOpeningWallpaper(async () => {
     await load('art-catalog');
     return window.FervorArtworkRepository;
-  }, art);
+  }, art, updateCredit);
   function report(button, error) {
     button.title = error.message;
     button.setAttribute('aria-label', error.message);
@@ -126,5 +149,5 @@
     }
     return added.size;
   }
-  window.FervorOptional = Object.freeze({load, openingArtwork, openArt, favoriteRecords, restoreFavorites});
+  window.FervorOptional = Object.freeze({load, artControls, openingArtwork, openArt, favoriteRecords, restoreFavorites});
 })();

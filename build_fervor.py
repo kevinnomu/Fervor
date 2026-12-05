@@ -1,5 +1,4 @@
 """Build the Studio and its optional companion landing page from local files."""
-import base64
 import hashlib
 import re
 from showcase_build import showcase
@@ -44,24 +43,41 @@ def write_editors(document, app_dir):
     offline_dir = ROOT / 'dist/offline'
     offline_dir.mkdir(exist_ok=True)
     offline = once(document, HOSTED_GUARD, '', 'offline Studio')
-    poster = base64.b64encode((ROOT / 'wheat-field-cypresses.jpg').read_bytes()).decode('ascii')
-    offline = once(offline, "poster.src = 'wheat-field-cypresses.jpg'",
-                   "poster.src = 'data:image/jpeg;base64," + poster + "'", 'offline wallpaper')
     (offline_dir / 'FERVOR_Studio.html').write_text(offline, encoding='utf-8')
 
     assets = app_dir / 'features'
     assets.mkdir(exist_ok=True)
 
+    pattern = re.compile(
+        r'<(script|style)([^>]*?)data-optional="(art|art-catalog|art-dock|radio)"([^>]*)>(.*?)</\1>', re.S)
+    # These self-contained scripts install the museum adapters used by both the
+    # wallpaper and gallery. Fetch them together and preserve their initialization order.
+    catalog_order = ('js-art-quality', 'js-art-index', 'js-art-contemporary', 'js-art-repository')
+    catalog = {}
+    for match in pattern.finditer(document):
+        tag, _, feature, rest, source = match.groups()
+        if feature == 'art-catalog':
+            name = re.search(r' id="([^"]+)"', rest)[1]
+            if tag != 'script' or name in catalog:
+                raise ValueError(f'Invalid catalog module: {name}')
+            catalog[name] = source
+    if set(catalog) != set(catalog_order):
+        raise ValueError('Unexpected museum catalog modules')
+
     def external_asset(match):
         tag, attributes, feature, rest, source = match.groups()
+        opening = f'<{tag}{attributes}data-optional="{feature}"{rest}'
+        if feature == 'art-catalog':
+            if f' id="{catalog_order[0]}"' not in rest:
+                return f'{opening} data-bundled></{tag}>'
+            source = ';\n'.join(catalog[name] for name in catalog_order)
         extension = 'js' if tag == 'script' else 'css'
         digest = hashlib.sha256(source.encode()).hexdigest()[:16]
         name = f'{feature}-{digest}.{extension}'
         (assets / name).write_text(source, encoding='utf-8')
-        return f'<{tag}{attributes}data-optional="{feature}"{rest} data-asset="features/{name}"></{tag}>'
+        return f'{opening} data-asset="features/{name}"></{tag}>'
 
-    pattern = r'<(script|style)([^>]*?)data-optional="(art|art-catalog|radio)"([^>]*)>(.*?)</\1>'
-    hosted = re.sub(pattern, external_asset, document, flags=re.S)
+    hosted = pattern.sub(external_asset, document)
     (app_dir / 'studio.html').write_text(hosted, encoding='utf-8')
 
 

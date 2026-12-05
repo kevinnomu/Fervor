@@ -1,6 +1,6 @@
 // Show one attributed museum work on the home screen. The full viewer owns
 // navigation and rotation after it opens.
-function mountOpeningWallpaper(loadCatalog, artButton) {
+function mountOpeningWallpaper(loadCatalog, artButton, updateCredit) {
   const home = document.getElementById('fervor-home');
   const layer = document.createElement('div');
   layer.className = 'fv-opening-wallpaper';
@@ -14,15 +14,16 @@ function mountOpeningWallpaper(loadCatalog, artButton) {
 
   function paint(image, work) {
     if (!active()) return;
-    const previous = layer.lastElementChild;
     image.alt = '';
-    layer.append(image);
+    layer.replaceChildren(image);
     selected = work;
+    updateCredit(work);
+    try { sessionStorage.setItem('fv-studio-opening-art', work.id); } catch { /* Storage is optional. */ }
     home.dataset.openingArt = work.id;
     artButton.title = [work.title, work.artist, work.collection].filter(Boolean).join(' · ');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) previous?.remove();
-    else image.animate([{opacity:0},{opacity:1}], {duration:previous ? 1450 : 550, easing:'ease-in-out'})
-      .finished.then(() => previous?.remove());
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      image.animate([{opacity:0},{opacity:1}], {duration:550, easing:'ease-in-out'});
+    }
   }
 
   async function start() {
@@ -30,28 +31,34 @@ function mountOpeningWallpaper(loadCatalog, artButton) {
     running = true;
     try {
       const repo = await loadCatalog();
-      if (!active()) return;
-      if (!selected) {
-        const poster = new Image();
-        poster.src = 'wheat-field-cypresses.jpg';
-        await poster.decode();
-        paint(poster, repo.seeds.find(work => work.id === repo.backup));
-      }
       if (!navigator.onLine || !active()) return;
+      let previous;
+      try { previous = sessionStorage.getItem('fv-studio-opening-art'); } catch { /* Storage is optional. */ }
+      let repeat;
       const candidates = [];
       let scanFinished = false;
       let wake;
       const scan = repo.scan({round:1 + Math.floor(Math.random()*120), limit:12, randomOrder:true,
         active:() => active() && !finished,
-        onBatch(items) { candidates.push(...items); wake?.(); }
+        onBatch(items) {
+          for (const work of items) {
+            if (work.id === previous) repeat = work;
+            else candidates.push(work);
+          }
+          wake?.();
+        }
       }).finally(() => { scanFinished = true; wake?.(); });
       while (active() && !finished) {
         if (!candidates.length) {
-          if (scanFinished) break;
-          await new Promise(resolve => { wake = resolve; });
-          continue;
+          if (!scanFinished) {
+            await new Promise(resolve => { wake = resolve; });
+            continue;
+          }
+          if (!repeat) break;
+          candidates.push(repeat);
+          repeat = null;
         }
-        const work = candidates.shift();
+        const [work] = candidates.splice(Math.floor(Math.random()*candidates.length),1);
         if (!work.source || !window.FervorArtQuality.known(work)) continue;
         const image = new Image();
         const timeout = setTimeout(() => image.removeAttribute('src'), 5000);
@@ -62,7 +69,7 @@ function mountOpeningWallpaper(loadCatalog, artButton) {
             paint(image, work);
             finished = true;
           }
-        } catch { /* Try the next museum record while the current painting stays visible. */ }
+        } catch { /* Try the next museum record while the theme color stays visible. */ }
         finally { clearTimeout(timeout); }
       }
       await scan;

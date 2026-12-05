@@ -466,46 +466,9 @@ async function listNotes(){
 async function draft(name,value){if(typeof name!=='string'||name.length>120)throw Error('Invalid draft name.');const id='form-draft:'+name,db=await database();if(arguments.length===1)return request(db.transaction('settings').objectStore('settings').get(id));return transaction(db,['settings'],'readwrite',async({settings})=>{if(value===null)settings.delete(id);else settings.put(structuredClone(value),id);return true;});}
 async function studioPreview(kind,id,value){if(kind!=='mold'||typeof id!=='string'||!id||id.length>120)throw Error('Invalid model preview.');const key='studio-preview:'+kind+':'+id,db=await database();if(arguments.length===2)return request(db.transaction('settings').objectStore('settings').get(key));return transaction(db,['settings'],'readwrite',async({settings})=>{settings.put(structuredClone(value),key);return true;});}
 async function studioPreviews(kind){if(kind!=='mold')return [];const prefix='studio-preview:'+kind+':',db=await database();return request(db.transaction('settings').objectStore('settings').getAll(IDBKeyRange.bound(prefix,prefix+'\uffff')));}
-// Verify the real container before committing it, and retain one prior verified
-// revision. Never replace the recovery copy with an unreadable current file.
-async function validatePortable(blob,id,workspace){
- if(!(blob instanceof Blob)||!blob.size)throw Error('Saved .fer file is missing or empty.');
- const decoded=await window.FervorObjectFormat.decode(await blob.arrayBuffer());
- if(decoded.document.id!==id||workspace&&decoded.document.workspace!==workspace)throw Error('Saved .fer identity does not match its Bay entry.');
- return blob;
-}
-const portableWrites=new Map();
-function savePortable(value){
- const {id}=value;
- const previous=portableWrites.get(id)||Promise.resolve();
- const next=previous.catch(()=>{}).then(()=>commitPortable(value));
- portableWrites.set(id,next);
- next.finally(()=>{if(portableWrites.get(id)===next)portableWrites.delete(id);}).catch(()=>{});
- return next;
-}
-async function commitPortable({id,name,workspace,blob,thumbnail}){
- if(typeof id!=='string'||!id||!['stitch','vector','mold','screen','pattern','laser'].includes(workspace))throw Error('Invalid .fer project.');
- await validatePortable(blob,id,workspace);
- const db=await database(),mk='fer-meta:'+id,bk='fer-bytes:'+id,rk='fer-recovery:'+id;
- // Read and verify outside the write transaction (cryptographic checks are async).
- const prior=await transaction(db,['settings'],'readonly',async({settings})=>({meta:await request(settings.get(mk)),blob:await request(settings.get(bk))}));
- let lastGood=null;
- if(prior.meta&&prior.blob instanceof Blob){try{await validatePortable(prior.blob,id,prior.meta.workspace);lastGood=prior;}catch(_){/* preserve the existing recovery instead */}}
- const record={id,name:title(name),workspace,thumbnail,modified:Date.now(),bytes:blob.size,portable:true,saveToken:key()};
- await transaction(db,['settings'],'readwrite',async({settings})=>{
-  const current=await request(settings.get(mk));
-  if((current?.saveToken??current?.modified)!==(prior.meta?.saveToken??prior.meta?.modified))throw Error('Another window saved this project. Reopen or save a copy before overwriting.');
-  if(lastGood)settings.put(lastGood,rk);
-  record.hasRecovery=!!lastGood||!!await request(settings.get(rk));
-  settings.put(record,mk);settings.put(blob,bk);
- });saveEvent();return record;
-}
-async function listPortable(){const db=await database();return request(db.transaction('settings').objectStore('settings').getAll(IDBKeyRange.bound('fer-meta:','fer-meta:\uffff')));}
-async function openPortable(id,{previous=false}={}){
- const db=await database();
- const data=await transaction(db,['settings'],'readonly',async({settings})=>previous?await request(settings.get('fer-recovery:'+id)):{meta:await request(settings.get('fer-meta:'+id)),blob:await request(settings.get('fer-bytes:'+id))});
- if(!data?.meta)throw Error(previous?'No previous verified revision is available.':'Saved .fer file not found.');
- try{return await validatePortable(data.blob,id,data.meta.workspace);}catch(e){throw Error((previous?'Recovery copy could not be opened: ':'Saved project failed integrity verification. Use Recover previous in Bay if available. ')+e.message);}
-}
-window.FervorProjectFiles= {savePortable,listPortable,openPortable,studioPreview,studioPreviews,draft,revisions,importHistory,reconstruct,restoreRevision,localAuthor,key,list,open,save,edit,isActive,signature,artworkNotes,saveArtworkNote,listNotes,exportProjects,importProjects};
+const portable = {{FV:module:studio/bay/portable-project-store.js}}({
+ database, transaction, request, title, key, saveEvent,
+ decode: buffer => window.FervorObjectFormat.decode(buffer)
+});
+window.FervorProjectFiles= {...portable,studioPreview,studioPreviews,draft,revisions,importHistory,reconstruct,restoreRevision,localAuthor,key,list,open,save,edit,isActive,signature,artworkNotes,saveArtworkNote,listNotes,exportProjects,importProjects};
 })();

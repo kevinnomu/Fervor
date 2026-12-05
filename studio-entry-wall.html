@@ -3,11 +3,12 @@
   if (document.documentElement.dataset.theme !== 'art') return;
   const wall = document.getElementById('wallpaper');
   const params = new URLSearchParams(location.hash.slice(1));
-  const art = params.get('art') || 'bundled';
+  const art = params.get('art');
+  if (!art) return;
   let source;
   const image = new Image();
   if (art === 'bundled') {
-    // Use the local painting for direct visits and matching homepage handoffs.
+    // Honor an explicit handoff from a page already displaying this painting.
     source = getComputedStyle(wall).getPropertyValue('--bundled-landscape').trim().slice(1,-1);
     if (!source.startsWith('data:image/')) return;
   } else {

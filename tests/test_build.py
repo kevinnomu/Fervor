@@ -68,13 +68,18 @@ class ReleaseTests(unittest.TestCase):
         self.assertNotIn('data-asset="features/', offline)
         pattern = r'<(script|style)\b([^>]*data-optional="([^"]+)"[^>]*) data-asset="(features/[^"]+)"></\1>'
         blocks = re.findall(pattern, hosted)
-        self.assertEqual({feature for _, _, feature, _ in blocks}, {'art', 'art-catalog', 'radio'})
-        for tag, attrs, _, asset in blocks:
+        self.assertEqual({feature for _, _, feature, _ in blocks}, {'art', 'art-catalog', 'art-dock', 'radio'})
+        self.assertEqual(sum(feature == 'art-catalog' for _, _, feature, _ in blocks), 1)
+        for tag, attrs, feature, asset in blocks:
             with self.subTest(asset=asset):
                 self.assertIn('type="text/plain"' if tag == 'script' else 'media="not all"', attrs)
                 payload = (app / asset).read_text()
                 self.assertTrue(payload.strip())
-                self.assertIn(payload, offline)
+                if feature == 'art-catalog':
+                    originals = re.findall(r'<script[^>]*data-optional="art-catalog"[^>]*>(.*?)</script>', offline, re.S)
+                    self.assertEqual(payload, ';\n'.join(originals))
+                else:
+                    self.assertIn(payload, offline)
                 self.assertNotIn(payload, hosted)
 
     def test_site_assets_and_templates(self):
