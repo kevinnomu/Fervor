@@ -15,7 +15,6 @@
     </button>
     <div id="radio-details" hidden>
     <div class="fv-radio-line">
-      <a class="fv-radio-station" href="radio.html" aria-label="BBC World Service"><span>BBC World Service</span></a>
       <button type="button" data-mode="bulletin" aria-pressed="false">Hourly News</button>
       <button type="button" data-mode="live" aria-pressed="false">Live</button>
       <button type="button" data-album-toggle aria-controls="radio-album" aria-expanded="false">Music</button>
@@ -37,7 +36,7 @@
       <div data-album-player hidden></div>
     </div>
     <div id="radio-programme">
-    <p class="radio-state" role="status"></p>
+    <div class="radio-station-status"><a class="fv-radio-station" href="radio.html" aria-label="BBC World Service"><span>BBC World Service</span></a><span class="radio-state" role="status"></span></div>
     <div class="radio-guide" hidden><div class="radio-now" aria-live="polite">Checking the current programme…</div>
       <details><summary>Schedule · next 5 hours</summary><div class="radio-listings">
         <small>Local time</small><ol aria-label="Upcoming BBC World Service programmes"></ol>
