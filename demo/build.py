@@ -1,20 +1,63 @@
-"""Publish the two public sample editors and their media."""
+"""Build the standalone workspaces from FERVOR's shared sample editors."""
+import re
 from pathlib import Path
 from shutil import copyfile
-
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = ROOT / "dist" / "demo"
 OUT.mkdir(parents=True, exist_ok=True)
-copyfile(HERE / "index.html", OUT / "index.html")
-for name in ("mold-demo.html", "gallop-sample.webp"):
-    copyfile(ROOT / name, OUT / name)
-stitch = (ROOT / "gallop-demo.html").read_text(encoding="utf-8")
-(OUT / "gallop-demo.html").write_text(
-    stitch.replace('href="stitch.html"', 'href="https://usefervor.com/stitch.html"'),
-    encoding="utf-8",
-)
+
+
+def insert_once(source, marker, replacement):
+    if source.count(marker) != 1:
+        raise ValueError(f"Could not locate the demo integration point: {marker[:80]}")
+    return source.replace(marker, replacement, 1)
+
+
+def editor(filename, workspace):
+    page = (ROOT / filename).read_text(encoding="utf-8")
+    page = insert_once(page, '<html lang="en">', f'<html lang="en" class="{workspace}">')
+    marker = "</style></head>" if workspace == "mold" else "</style><main>"
+    return insert_once(page, marker, marker.replace("</style>", '</style><link rel="stylesheet" href="editor.css">'))
+
+
+landing = (ROOT / "landing.html").read_text(encoding="utf-8")
+wordmark = re.search(r'<svg class="mobile-wordmark".*?</svg>', landing, re.S)
+if wordmark is None:
+    raise ValueError("Missing the FERVOR bar wordmark")
+shell = (HERE / "index.html").read_text(encoding="utf-8")
+(OUT / "index.html").write_text(insert_once(shell, "<!-- FERVOR_WORDMARK -->", wordmark[0]), encoding="utf-8")
+copyfile(HERE / "editor.css", OUT / "editor.css")
+
+mold = editor("mold-demo.html", "mold")
+marker = "syncTheme();fit();rebuild();choose(sampleCup?'orbit':'shape');"
+mold = insert_once(mold, marker, (HERE / "vessel-controls.js").read_text() + "\nsyncTheme();")
+mold = insert_once(mold, "by('handle').value=state.handleStyle;", "by('handle').value=state.handleStyle;updateVesselSpecs();")
+marker = "ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);"
+mold = insert_once(mold, marker, marker + """
+    ctx.save();
+    ctx.beginPath();
+    for (let x = .5; x < w; x += 25) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    for (let y = .5; y < h; y += 25) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    ctx.strokeStyle = 'rgba(221,211,191,.14)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+""")
+(OUT / "mold-demo.html").write_text(mold, encoding="utf-8")
+
+stitch = editor("gallop-demo.html", "stitch")
+stitch = insert_once(stitch, 'href="stitch.html"', 'href="https://usefervor.com/stitch.html"')
+marker = "setPatterns($('stitch-type').value);rebuild();go(0,!reduced.matches);"
+stitch = insert_once(stitch, marker, (HERE / "stitch-controls.js").read_text() + "\n" + marker)
+stitch = insert_once(stitch, "$('progress').max=segments.length;", "$('progress').max=segments.length;updatePlanSpecs();")
+stitch = insert_once(stitch, "$('styles').hidden=stage!==STITCHES&&stage!==SAMPLE;", "$('styles').hidden=false;")
+stitch = insert_once(stitch, "$('edit').hidden=stage!==HOOP;", "$('edit').hidden=false;")
+stitch = insert_once(stitch, "new ResizeObserver(fitFrame).observe(main);", "")
+(OUT / "gallop-demo.html").write_text(stitch, encoding="utf-8")
+
+copyfile(ROOT / "gallop-sample.webp", OUT / "gallop-sample.webp")
 samples = OUT / "gallop-samples"
 samples.mkdir(exist_ok=True)
 for image in (ROOT / "gallop-samples").glob("*.webp"):

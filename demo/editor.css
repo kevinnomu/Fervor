@@ -1,0 +1,53 @@
+
+:root{--work-ink:#faf5ed;--work-panel:#242322;--work-line:#514e49;--work-muted:#d0c7bb;--work-gold:#f0c38b;--grid-step:25px}
+body{font-family:ui-monospace,"SF Mono",Menlo,monospace}
+button,input,select{accent-color:var(--work-gold)}
+.project-label{display:block;color:var(--work-muted);font-size:12px;font-weight:600;letter-spacing:.02em}
+.workspace-spec{padding:16px 0 0;border-top:1px solid var(--work-line);margin-top:22px}
+.workspace-spec h2{font:650 13px/1.4 ui-monospace,Menlo,monospace;margin:0 0 8px}
+.workspace-spec dl{margin:0;display:grid;gap:4px;font-size:12px;font-variant-numeric:tabular-nums}
+.workspace-spec dl div{display:flex;gap:12px;align-items:baseline;justify-content:space-between}
+.workspace-spec dt{color:var(--work-muted)}.workspace-spec dd{margin:0;text-align:right}
+html.mold nav,html.mold aside,html.stitch nav,html.stitch .panel,html.stitch .footer{background:var(--work-panel);color:var(--work-ink)}
+html.mold nav{border-right:1px solid var(--work-line)}
+html.mold aside{display:flex;flex-direction:column;gap:0;min-width:0;color:var(--work-ink);border-color:var(--work-line)}
+html.mold .preset-picker{margin-bottom:19px}html.mold .preset-picker select{font-weight:650;padding:8px 9px}
+html.mold #profile{max-height:175px}
+html.mold aside header{padding-bottom:12px;margin-bottom:14px}
+html.mold #guide{margin-bottom:0}html.mold .replay{margin-bottom:0}
+html.mold .workspace-spec{margin-top:auto;padding-top:15px}html.mold #controls{margin-bottom:20px}
+html.stitch,html.stitch body{height:100%;background:#22211f}
+html.stitch main{max-width:none;height:100%;display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+html.stitch nav{grid-row:1;display:flex;flex-direction:column;justify-content:start;padding:10px 4px;gap:4px;border:0;border-right:1px solid var(--work-line);overflow:auto}
+html.stitch nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:50px;padding:4px;font-size:11px;border:1px solid transparent;border-radius:7px}
+html.stitch nav svg{margin:0}html.stitch nav button[aria-current]{background:#efe7db;color:#23201d;box-shadow:none}
+html.stitch .pane{min-height:0;min-width:0;display:grid;align-items:stretch;grid-template-columns:minmax(0,1fr) clamp(234px,25vw,330px)}
+html.stitch .pane figure{min-height:0;min-width:0;margin:0;aspect-ratio:auto;height:100%;display:block;background-color:#eae4d8;background-image:linear-gradient(#8d807033 1px,transparent 1px),linear-gradient(90deg,#8d807033 1px,transparent 1px);background-size:25px 25px}
+html.stitch #drawing{display:block;position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+html.stitch .panel{min-height:0;align-self:stretch;justify-content:start;overflow:auto;border-left:1px solid var(--work-line);padding:clamp(14px,2vw,26px)}
+html.stitch .panel h2{font-size:clamp(18px,2vw,25px);margin-top:5px}html.stitch #copy{font-size:13px;color:var(--work-muted)}
+html.stitch .design-properties{padding:12px 0;border-block:1px dotted #81796f;margin:12px 0}
+html.stitch summary{font-weight:650;cursor:pointer}html.stitch .style-controls{margin-top:9px}
+html.stitch .style-controls,html.stitch .settings{grid-template-columns:1fr 1fr;gap:6px}
+html.stitch .style-controls select{font-size:13px}html.stitch .settings{display:flex;flex-wrap:wrap}
+html.stitch .acts{display:flex;flex-wrap:wrap;gap:5px}html.stitch .acts button{padding:6px 10px;font-size:13px}
+html.stitch .footer{grid-column:1/-1;align-items:center;border-top:1px solid var(--work-line);padding:7px 14px}
+html.stitch #legend{max-width:calc(100% - 26px)}
+html.stitch .workspace-spec{margin-top:auto}html.stitch .acts{margin-bottom:18px}
+html.stitch .photo{background:#d9ccba}
+html.stitch .photo img,html.stitch .photo canvas{object-fit:contain}
+@media(min-width:701px){html.mold main{grid-template-columns:76px minmax(0,1fr) clamp(234px,25vw,330px);grid-template-rows:100%}
+html.mold aside{padding:clamp(14px,2vw,26px)}html.mold nav button{min-height:47px}}
+@media(max-width:700px){
+ html.mold main,html.stitch main{height:auto;min-height:100%;display:flex;flex-direction:column;overflow:visible}
+ html.mold nav,html.stitch nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto;gap:2px;padding:4px;border:0;border-bottom:1px solid var(--work-line);overflow:visible}
+ html.mold nav strong{display:none}html.mold nav button,html.stitch nav button{display:flex;align-items:center;justify-content:center;flex-direction:row;gap:3px;padding:3px;min-height:32px;font-size:11px}
+ html.mold nav .fit{margin:0}html.mold #stage{height:clamp(250px,49dvh,480px);flex:none}
+ html.mold aside,html.stitch .panel{max-height:none;border:0;border-top:1px solid var(--work-line);display:flex;padding:14px;overflow:visible}
+ html.mold aside header{margin-bottom:10px}html.mold .preset-picker{margin-bottom:10px}
+ html.stitch nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+ html.stitch .pane{display:flex;flex:1;flex-direction:column}html.stitch .pane figure{height:clamp(250px,46dvh,480px);flex:none}
+ html.stitch nav button{flex-direction:column;min-height:36px}
+ html.stitch .panel{flex:1}html.stitch .footer{display:flex;flex-wrap:wrap}
+ html.stitch .workspace-spec,html.mold .workspace-spec{margin-top:10px}
+}
