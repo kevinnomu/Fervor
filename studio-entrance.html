@@ -23,11 +23,11 @@
   .studio-entry input::placeholder {color:inherit;opacity:.85}
   .studio-entry .submit {flex:none;border:1px dotted currentColor;border-radius:50%;width:calc(var(--entry-height) - 14px);height:calc(var(--entry-height) - 14px);background:transparent;cursor:pointer}
   .studio-entry button:disabled {opacity:.55}
-  .studio-entry .entry-links,.studio-entry .account-links {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 7px}
-  .studio-entry .entry-links {margin-top:4px}
+  .studio-entry .account-links {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 7px}
+  .studio-entry .entry-links {display:grid;justify-items:center;gap:4px;margin-top:4px}
   .studio-entry .entry-links :is(a,button),.studio-entry .account-links :is(a,button) {display:inline-flex;align-items:center;min-height:36px;padding:3px 2px;color:inherit;font:600 13px/1.5 var(--mono);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-  .studio-entry :is(.entry-links,.account-links)>span:has(>[hidden]) {display:none}
-  .studio-entry :is(.entry-links,.account-links)>span:has(>:not([hidden]))~span:has(>:not([hidden]))::before {content:"·";margin-right:7px}
+  .studio-entry .account-links>span:has(>[hidden]) {display:none}
+  .studio-entry .account-links>span:has(>:not([hidden]))~span:has(>:not([hidden]))::before {content:"·";margin-right:7px}
   .studio-entry .demo-option {display:inline-grid;justify-items:center}
   .studio-entry #demo-note {margin:0;font:500 11px/1.4 var(--mono)}
   :root[data-theme="art"] .studio-entry :is(.entry-links,.account-links,#demo-note,#heading) {color:var(--art-ink,#fff);text-shadow:0 1px 3px var(--art-halo,#17130f)}
@@ -55,8 +55,7 @@
   .studio-entry #google {display:grid;place-items:center;overflow:hidden}
   .studio-entry #accounts[data-google-only] .account-links,.studio-entry:has(#accounts[data-google-only]:not([hidden])) .demo-option {display:none}
   .studio-entry:has(#accounts[data-google-only]:not([hidden])) #back-home::before {content:none}
-  .studio-entry:has(#accounts[data-google-only]:not([hidden])) .entry-links>span::before {content:none!important}
-  .studio-entry #accounts[data-google-only] #heading {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .studio-entry #accounts #heading.visually-hidden {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   .studio-entry:has(#accounts[data-google-only]:not([hidden])) .actions {translate:0 var(--entry-offset,0px)}
   .entry-progress {display:none}
   .studio-entry.is-opening {background:var(--paper)}
@@ -117,10 +116,10 @@
 <form id="request-form" hidden><label for="request-note">What would you like to make? (optional)</label>
 <textarea id="request-note" maxlength="500" rows="3"></textarea><button class="action" type="submit">Send request</button></form>
 <button id="access-option" class="link return-link" type="button" hidden></button>
-<section id="accounts" hidden aria-labelledby="heading"><h2 id="heading">Sign in to FERVOR</h2>
+<section id="accounts" hidden aria-labelledby="heading"><h2 id="heading" class="visually-hidden">Sign in to FERVOR</h2>
 <div id="google-primary"><div id="google" hidden></div><button id="oauth" type="button" hidden>Sign in with Google</button><button id="retry" type="button" hidden>Retry Google sign-in</button></div><div class="account-links"><span><button id="switch">Create account</button></span><span><button id="guest">Sign in as guest</button></span></div></section>
 <p id="notice" role="status" aria-live="polite"></p>
-<nav class="entry-links" aria-label="Studio entrance"><span class="demo-option"><a id="open-demo" href="https://demo.usefervor.com/" aria-describedby="demo-note">Try Stitch and Mold</a><small id="demo-note">(No account needed)</small></span><span><button id="returning" type="button">Sign in</button></span><span><a id="back-home" href="https://usefervor.com/">Back to home</a></span></nav>
+<nav class="entry-links" aria-label="Studio entrance"><span class="demo-option"><a id="open-demo" href="https://demo.usefervor.com/" aria-describedby="demo-note">Try Stitch and Mold</a><small id="demo-note">(No account needed)</small></span><span class="account-links"><span><button id="returning" type="button">Sign in</button></span><span><a id="back-home" href="https://usefervor.com/">Back to home</a></span></span></nav>
 </div></div></main><script>
 (() => {
   'use strict';
@@ -258,6 +257,7 @@
     el('switch').hidden=returning;
     el('guest').hidden=returning;
     gate.hidden=true;choices.hidden=false;busy(false);
+    el('heading').classList.toggle('visually-hidden',!create);
     el('heading').textContent=create?'Create a FERVOR account':returning&&entry==='request'?'Request access to FERVOR':'Sign in to FERVOR';
     el('switch').textContent=create?'Sign in to account':'Create account';
     el('google').replaceChildren();el('google').hidden=true;el('retry').hidden=true;
