@@ -24,6 +24,8 @@ window.MoldViewport = function(stage, backdropGrid = false) {
     MoldSurface.glsl, 'uniform float fvPixel;',
     FervorWood.glsl,'uniform float woodKind,woodSeed;', 'vec3 neutral(vec3 c){float x=min(c.r,min(c.g,c.b));float off=x<.08?x-6.25*x*x:.04;c-=off;float peak=max(c.r,max(c.g,c.b));if(peak<.76)return c;float d=.24;float next=1.-d*d/(peak+d-.76);c*=next/peak;float sat=1.-1./(.15*(peak-next)+1.);return mix(c,vec3(next),sat);}',
     'void main(){vec3 N=normalize(n);vec3 L=normalize(keyDir);',
+    derivatives?'float recess=fvRecess(dFdx(p),dFdy(p),dFdx(N),dFdy(N));':'float recess=0.;',
+    'float alpha=fvOpacity(surfaceOpacity,dot(N,eye));',
     'vec3 pt=vec3(p.x,p.z,-p.y);',
     derivatives?'vec3 foot=fwidth(pt);':'vec3 foot=vec3(fvPixel/max(.15,abs(dot(N,eye))));',
     'vec3 surface=fvSurface(pt,foot);',
@@ -35,7 +37,7 @@ window.MoldViewport = function(stage, backdropGrid = false) {
     'float edge=pow(1.-abs(dot(N,eye)),3.);',
     'float ring=sin(p.z*6.283185/max(.05,spacing));',
     'float fill=max(dot(N,normalize(vec3(.7,-.3,.5))),0.);',
-    'vec3 body=pow(pigment,vec3(2.2))*fvColor(surface);vec3 color=body*(.24+.18*sky+.58*diffuse*keyPower+.10*fill)+vec3(mix(.15,.64,glossy))*spec*keyPower+.02*edge;',
+    'vec3 body=fvGlaze(pow(pigment,vec3(2.2))*fvColor(surface),recess);vec3 color=body*(.24+.18*sky+.58*diffuse*keyPower+.10*fill)+vec3(mix(.15,.64,glossy))*spec*keyPower+.02*edge;',
     'vec3 R=reflect(-normalize(eye),N);float blur=.025+roughness*.24;float windowX=(R.x+.36)/(.10+roughness*.32);float windowReflection=exp(-windowX*windowX)*smoothstep(-.1,.45,R.z);color+=vec3(glossy*(.075*windowReflection+.04*edge))*(1.-metalness);',
     'float strip=pow(max(dot(R,L),0.),mix(140.,5.,roughness))*keyPower;',
     'float ceiling=smoothstep(.15,.85,R.z);float d=(R.z+.16)/(.13+roughness*.35);float darkBand=1.-.48*exp(-d*d);',
@@ -43,7 +45,7 @@ window.MoldViewport = function(stage, backdropGrid = false) {
     'color=mix(color,reflective,metalness);if(woodKind>.5){float timber=fvWood(vec3(p.x,p.z,-p.y),woodKind,woodSeed);color*=max(.18,timber*timber);}',
     'color*=1.-band*.055*(1.-ring)*(.9-.8*abs(N.z));',
     'if(slicing>.5 && N.z>.95 && abs(p.z-cut)<.04)color=mix(color,vec3(.98,.72,.41),.55);',
-    'gl_FragColor=vec4(pow(max(neutral(color),vec3(0.)),vec3(1./2.2)),surfaceOpacity);}'
+    'gl_FragColor=vec4(pow(max(neutral(color),vec3(0.)),vec3(1./2.2)),alpha);}'
   ].join('\n');
   function setup(){
     const shaders=[vertex,fragment].map((src,i)=>{
@@ -59,7 +61,7 @@ window.MoldViewport = function(stage, backdropGrid = false) {
       const loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc,3,gl.FLOAT,false,24,i*12);
     });
-    for(const name of ['basis','frame','depthRange','pigment','eye','spacing','band','cut','slicing','metalness','roughness','keyDir','keyPower','surfaceOpacity','woodKind','woodSeed','fvLayers','fvFinish','fvDetail','fvOptics','fvPixel'])locations[name]=gl.getUniformLocation(program,name);
+    for(const name of ['basis','frame','depthRange','pigment','eye','spacing','band','cut','slicing','metalness','roughness','keyDir','keyPower','surfaceOpacity','woodKind','woodSeed','fvLayers','fvFinish','fvDetail','fvOptics','fvCharacter','fvPixel'])locations[name]=gl.getUniformLocation(program,name);
     gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
   }
   if(gl){try{setup();}catch(err){console.warn("Builder compatibility shader unavailable",err);gl=null;}}
@@ -77,12 +79,18 @@ window.MoldViewport = function(stage, backdropGrid = false) {
     faces=triangles;model=m;
     {
       const data=new Float32Array(faces.length*18), slopes=new Map();let i=0;
+      // Analytic profile normals describe only the undecorated wall. A wrapped
+      // band needs its modeled flanks to catch the light, just like a stamp.
+      const sculptedVessel=m.mode==='vessel' && (FervorUtensils.has(m)
+        || (m.crossSection && m.crossSection!=='circle') || MoldForms.active(m)
+        || m.marks?.length || m.bands?.length || m.clay?.length
+        || MoldMesh.lipDepth(m) || MoldBuilderDetails.active(m));
       for(const face of faces){
         const n=MoldMesh.normal(face);
         for(const v of face){
           data.set(v,i);
           let smooth=n;
-          if(m.mode==='vessel' && !FervorUtensils.has(m) && (!m.crossSection||m.crossSection==='circle') && !MoldForms.active(m) && !m.marks?.length && !m.clay?.length && !MoldMesh.lipDepth(m) && !MoldBuilderDetails.active(m) && Math.abs(n[2])<.99999 && (v[0]!==0||v[1]!==0)){
+          if(m.mode==='vessel' && !sculptedVessel && Math.abs(n[2])<.99999 && (v[0]!==0||v[1]!==0)){
             const outward=(v[0]*n[0]+v[1]*n[1])>=0?1:-1;
             const h=m.height, delta=.0005,t=v[2]/h;
             const low=Math.max(0,t-delta),high=Math.min(1,t+delta);
@@ -96,7 +104,7 @@ window.MoldViewport = function(stage, backdropGrid = false) {
       }
       // Marks, clay and textures must not switch an otherwise smooth vessel to flat shading.
       // Use crease-aware normals from the actual relief geometry, preserving the rim and base.
-      if(m.mode==='vessel'&&(FervorUtensils.has(m)||(m.crossSection&&m.crossSection!=='circle')||MoldForms.active(m)||m.marks?.length||m.clay?.length||MoldMesh.lipDepth(m)||MoldBuilderDetails.active(m))){
+      if(sculptedVessel){
         const smooth=MoldMesh.smoothNormals(data,data,6,3);
         for(let j=0;j<smooth.length/3;j++)data.set(smooth.subarray(j*3,j*3+3),j*6+3);
         if(!FervorUtensils.has(m))MoldMesh.vesselBackgroundNormals(m,faces,data,6,3);
@@ -206,7 +214,7 @@ window.MoldViewport = function(stage, backdropGrid = false) {
       gl.uniform1f(locations.woodSeed,model.woodSeed??FervorWood.seedFor(model.foeDocumentId));gl.uniform1f(locations.woodKind,FervorWood.species[model.finish?.wood]||0);gl.uniform3fv(locations.pigment,pigment);gl.uniform3f(locations.eye,-sa*ce,-ca*ce,se);
       const profile=MoldSurface.settings(model.finish?.finishName||'',model.finish?.layerPitch,model.texture);
       gl.uniform4fv(locations.fvLayers,profile.layers);gl.uniform2fv(locations.fvFinish,profile.finish);
-      gl.uniform3fv(locations.fvOptics,profile.optics);gl.uniform3fv(locations.fvDetail,profile.detail);gl.uniform1f(locations.fvPixel,1/(s*dpr));
+      gl.uniform4fv(locations.fvCharacter,profile.character);gl.uniform3fv(locations.fvOptics,profile.optics);gl.uniform3fv(locations.fvDetail,profile.detail);gl.uniform1f(locations.fvPixel,1/(s*dpr));
       gl.uniform1f(locations.spacing,model.spacing);gl.uniform1f(locations.band,model.layers?Math.min(1,model.spacing*s*.65):0);
       gl.uniform1f(locations.cut,model.cut);gl.uniform1f(locations.slicing,model.layers?1:0);
       gl.drawArrays(gl.TRIANGLES,0,count);
