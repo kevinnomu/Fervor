@@ -868,12 +868,48 @@
   if(!media?.original)throw Error('The original image is unavailable in this Bay library.');
   download(media.original,photo.name);
  }
+ // Read EXIF DateTimeOriginal without decoding image pixels. JPEG APP1 and classic TIFF/DNG.
+ async function cameraDate(file){
+  try{
+   const bytes=async(offset,length)=>{if(offset<0||length<0||offset+length>file.size)throw Error('Invalid metadata');return new DataView(await file.slice(offset,offset+length).arrayBuffer());};
+   let start=0,end=file.size,header=await bytes(0,8);
+   if(header.getUint16(0)===0xffd8){
+    let pos=2,found=false;
+    for(let n=0;n<128&&pos+4<=Math.min(file.size,16*1024*1024);n++){
+     const marker=await bytes(pos,4);const tag=marker.getUint16(0),length=marker.getUint16(2);
+     if((tag&0xff00)!==0xff00||tag===0xffda||tag===0xffd9||length<2)break;
+     if(tag===0xffe1&&length>=16){const sig=await bytes(pos+4,6);if(sig.getUint32(0)===0x45786966&&sig.getUint16(4)===0){start=pos+10;end=pos+2+length;found=true;break;}}
+     pos+=length+2;
+    }
+    if(!found)return null;
+    header=await bytes(start,8);
+   }
+   const order=header.getUint16(0),le=order===0x4949;
+   if((!le&&order!==0x4d4d)||header.getUint16(2,le)!==42)return null;
+   const read=async(offset,length)=>{if(offset<0||start+offset+length>end)throw Error('Invalid EXIF pointer');return bytes(start+offset,length);};
+   const seen=new Set();let original=null,digitized=null,modified=null;
+   function parse(value){const m=/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec(value);if(!m)return null;const a=m.slice(1).map(Number),d=new Date(a[0],a[1]-1,a[2],a[3],a[4],a[5]);return a[0]>=1900&&d.getFullYear()===a[0]&&d.getMonth()===a[1]-1&&d.getDate()===a[2]?d.getTime():null;}
+   async function visit(offset){
+    if(!offset||seen.has(offset)||seen.size>=8)return;seen.add(offset);
+    const count=(await read(offset,2)).getUint16(0,le);if(count>1024)return;
+    const table=await read(offset+2,count*12);
+    for(let i=0;i<count;i++){
+     const at=i*12,tag=table.getUint16(at,le),type=table.getUint16(at+2,le),num=table.getUint32(at+4,le),ptr=table.getUint32(at+8,le);
+     if(tag===0x8769&&type===4&&num===1){await visit(ptr);continue;}
+     if(![0x9003,0x9004,0x0132].includes(tag)||type!==2||num<19||num>128)continue;
+     const value=await read(ptr,num),date=parse(String.fromCharCode(...new Uint8Array(value.buffer)));
+     if(tag===0x9003)original=date;else if(tag===0x9004)digitized=date;else modified=date;
+    }
+   }
+   await visit(header.getUint32(4,le));return original||digitized||null;
+  }catch{return null;}
+ }
  async function persistPhoto(file,settings,key,rawDecoded=null,folderId=null){
   await ready();
   let p=items.find(item=>item.id===key&&!item.deleted);
   if(!p){
    const ext=(file.name.split('.').pop()||'').toLowerCase(),decoded=rawDecoded||await decode(file,ext,'photo'),{rendered,...info}=decoded;
-   p={id:id(),name:file.name,ext,kind:'photo',bytes:file.size,added:Date.now(),rating:0,flag:false,albumIds:[],edit:D.normalize(settings),versions:[],...info};
+   p={id:id(),name:file.name,ext,kind:'photo',bytes:file.size,added:Date.now(),captureDate:await cameraDate(file),fileModified:file.lastModified||null,rating:0,flag:false,albumIds:[],edit:D.normalize(settings),versions:[],...info};
    if(folderId)p.albumIds.push(folderId);
    await db.insert(p,{original:file,rendered});items.push(p);
   }else{p.edit=D.normalize(settings);if(folderId&&!p.albumIds.includes(folderId))p.albumIds.push(folderId);await db.update(D.copy(p));}
@@ -883,5 +919,5 @@
   const saved=await persistPhoto(file,settings,key,rawDecoded),p=items.find(item=>item.id===saved);
   collection='all';$('search').value='';selected=p.id;panel='edit';paintLibrary();setView('detail');await loadSelection();return p.id;
  }
- window.FervorBay={persistPhoto,async photoFolders(){await ready();return D.copy(albums.filter(a=>a.photoProject));},async createPhotoFolder(name){await ready();const album={id:id(),name,photoProject:true,created:Date.now()};await db.saveAlbum(album);albums.push(album);return D.copy(album);},async folderPhotos(key){await ready();return D.copy(items.filter(p=>!p.deleted&&p.albumIds.includes(key)));},async savedPhoto(key){await ready();const p=items.find(item=>item.id===key&&!item.deleted);if(!p)throw Error('Photo not found.');return {record:D.copy(p),media:await db.media(key)};},decodeRawFile:file=>decode(file,'dng','photo'),openDevelopFile,readDevelopEdit:key=>{const p=items.find(item=>item.id===key);return p?D.copy(p.edit):null;},refreshDevelop(){renderPanel();setLayout();scheduleRender();},exportDevelop:exportFile,importFiles:async files=>{await ready();return addFiles(Array.from(files));},currentId:()=>active()?.id,async flush(){if(lastWriteError&&active())await save(active());await Promise.allSettled([...pendingWrites]);if(lastWriteError)throw lastWriteError;},toggleInspector(){showInspector=!showInspector;updateInspector();scheduleRender();},open,close,saveGenerated,openGenerated,saveOriginal,get active(){return !root.hidden;}};
+ window.FervorBay={persistPhoto,async photoFolders(){await ready();return D.copy(albums.filter(a=>a.photoProject));},async createPhotoFolder(name){await ready();const album={id:id(),name,photoProject:true,created:Date.now()};await db.saveAlbum(album);albums.push(album);return D.copy(album);},async folderPhotos(key){await ready();const photos=items.filter(p=>!p.deleted&&p.albumIds.includes(key));for(const p of photos){if(!Object.hasOwn(p,'captureDate')){const media=await db.media(p.id);p.captureDate=media?.original?await cameraDate(media.original):null;p.fileModified=media?.original?.lastModified||null;await db.update(D.copy(p));}}return D.copy(photos);},async savedPhoto(key){await ready();const p=items.find(item=>item.id===key&&!item.deleted);if(!p)throw Error('Photo not found.');return {record:D.copy(p),media:await db.media(key)};},decodeRawFile:file=>decode(file,'dng','photo'),openDevelopFile,readDevelopEdit:key=>{const p=items.find(item=>item.id===key);return p?D.copy(p.edit):null;},refreshDevelop(){renderPanel();setLayout();scheduleRender();},exportDevelop:exportFile,importFiles:async files=>{await ready();return addFiles(Array.from(files));},currentId:()=>active()?.id,async flush(){if(lastWriteError&&active())await save(active());await Promise.allSettled([...pendingWrites]);if(lastWriteError)throw lastWriteError;},toggleInspector(){showInspector=!showInspector;updateInspector();scheduleRender();},open,close,saveGenerated,openGenerated,saveOriginal,get active(){return !root.hidden;}};
 })();

@@ -30,7 +30,7 @@ const photoTabs=by('mvp-bay-photo-tabs');
 const projectPage=library.querySelector('.mvp-bay-content');
 let activeFolder=null,folderList=[],folderGeneration=0,folderOrder=[],navigating=false;
 const folderPage=document.createElement('section');folderPage.className='mvp-bay-content bay-folder-page';folderPage.hidden=true;
-folderPage.innerHTML='<header class="mvp-bay-heading"><div><button type="button" data-folders-back>← All folders</button><h1 data-folder-name></h1><p data-folder-count></p></div><label>Sort <select data-folder-sort aria-label="Sort photos"><option value="recent">Recently added</option><option value="oldest">Oldest added</option><option value="name">Name A–Z</option><option value="type">File type</option></select></label><button type="button" data-folder-upload>+ Import photos</button></header><div class="bay-folder-drop">Drop photographs here or choose Import photos.</div><div class="bay-folder-grid"></div>';
+folderPage.innerHTML='<header class="mvp-bay-heading"><div><button type="button" data-folders-back>← All folders</button><h1 data-folder-name></h1><p data-folder-count></p></div><label>Sort <select data-folder-sort aria-label="Sort photos"><option value="date-new">Date taken · newest</option><option value="date-old">Date taken · oldest</option><option value="recent">Recently added</option><option value="oldest">Oldest added</option><option value="name">Name A–Z</option><option value="type">File type</option></select></label><button type="button" data-folder-upload>+ Import photos</button></header><div class="bay-folder-drop">Drop photographs here or choose Import photos.</div><div class="bay-folder-grid"></div>';
 library.append(folderPage);
 const folderCards=document.createElement('div');folderCards.className='bay-folder-grid';projectPage.querySelector('#mvp-bay-projects').before(folderCards);
 async function refreshFolders(){
@@ -51,13 +51,14 @@ async function paintFolderPhotos(){
  const folder=activeFolder;if(!folder)return;const token=++folderGeneration;
  const photos=await window.FervorBay.folderPhotos(folder.id);
  const order=folderPage.querySelector('[data-folder-sort]').value,cmp=(a,b)=>names.compare(a.name,b.name)||names.compare(a.id,b.id);
- photos.sort((a,b)=>order==='name'?cmp(a,b):order==='type'?names.compare((a.ext||a.name.split('.').pop()).toLowerCase(),(b.ext||b.name.split('.').pop()).toLowerCase())||cmp(a,b):(order==='oldest'?(a.added||0)-(b.added||0):(b.added||0)-(a.added||0))||cmp(a,b));
+ const date=p=>p.captureDate||p.fileModified||p.added||0;
+ photos.sort((a,b)=>order==='date-new'?date(b)-date(a)||cmp(a,b):order==='date-old'?date(a)-date(b)||cmp(a,b):order==='name'?cmp(a,b):order==='type'?names.compare((a.ext||a.name.split('.').pop()).toLowerCase(),(b.ext||b.name.split('.').pop()).toLowerCase())||cmp(a,b):(order==='oldest'?(a.added||0)-(b.added||0):(b.added||0)-(a.added||0))||cmp(a,b));
  if(token!==folderGeneration||activeFolder?.id!==folder.id)return;
  folderOrder=photos.map(p=>p.id);syncNav();
  folderPage.querySelector('[data-folder-count]').textContent=photos.length+' photos · Stored on this device';
  const grid=folderPage.querySelector('.bay-folder-grid');grid.replaceChildren();
  for(const p of photos){
-  const card=button('',()=>openSavedPhoto(p.id));card.className='bay-folder-card';const img=new Image();img.alt='';img.src=p.thumb||'';img.loading='lazy';const label=document.createElement('span');label.textContent=p.name;card.append(img,label);grid.append(card);
+  const card=button('',()=>openSavedPhoto(p.id));card.className='bay-folder-card';const img=new Image();img.alt='';img.src=p.thumb||'';img.loading='lazy';const label=document.createElement('span');label.textContent=p.name;const stamp=document.createElement('small');const date=p.captureDate||p.fileModified||p.added;stamp.textContent=date?new Date(date).toLocaleDateString()+(p.captureDate?' · Taken':p.fileModified?' · Modified':' · Imported'):'';card.append(img,label,stamp);grid.append(card);
  }
 }
 async function createFolder(name){
