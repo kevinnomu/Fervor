@@ -63,8 +63,9 @@
     const next = forms[(Math.floor(phase) + 1) % forms.length];
     const t = Math.min(1, Math.max(0, (phase % 1 - .32) / .62));
     const blend = t * t * (3 - 2 * t);
-    // Dim the wireframe midway between silhouettes, then restore its resting opacity.
-    drawing.style.opacity = (.76 - .18 * 4 * blend * (1 - blend)).toFixed(3);
+    // Hold at zero across the midpoint so the vessel disappears even at low frame rates.
+    const fade = Math.max(0, (Math.abs(t - .5) - .03) / .47);
+    drawing.style.opacity = (.76 * fade * fade * (3 - 2 * fade)).toFixed(3);
     const mix = (a,b) => a + (b-a)*blend;
     const height = mix(form.height, next.height);
     const yaw = seconds * Math.PI / 22 + .35;
@@ -185,7 +186,13 @@
   observer.observe(drawing);
   render(0);
   document.addEventListener('visibilitychange', resume);
-  reduced.addEventListener('change', resume);
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) {
+      elapsed = 0;
+      render(elapsed);
+    }
+    resume();
+  });
   resume();
 })();
 </script>
