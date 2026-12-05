@@ -429,7 +429,6 @@
     .customer-entry-links .customer-signin {display:inline-flex;align-items:center;min-height:44px}
     .company-intro .customer-entry-links {display:grid;justify-items:center;gap:0}
     .customer-entry-links .demo-link {white-space:nowrap}
-    .customer-entry-links .account-row {display:inline-flex;align-items:center;justify-content:center}
     .company-intro .customer-entry-links .customer-signin {min-height:32px}
     .company-intro .customer-signin {
       align-self:center;width:fit-content;padding:4px 10px;
@@ -565,6 +564,15 @@
     #workspaces .workspace-overview {margin-top:clamp(20px,3vw,40px)}
     @media(max-width:700px){#workspaces > #mold-demo {padding:14px 10px}#mold-demo iframe {height:560px}}
     .masthead {isolation:isolate}
+    .masthead-tools {grid-area:1 / 3;justify-self:end;display:flex;align-items:center;gap:10px}
+    .masthead .top-signin {display:inline-flex;align-items:center;min-height:36px;padding-inline:3px;font:700 13px/1.4 var(--mono);white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+    @media(max-width:560px) {
+      .masthead:has(.masthead-tools) #fv-radio {justify-self:start;max-width:calc(100% - 100px)}
+      .masthead-tools {gap:5px}
+    }
+    @media(max-width:370px) {
+      .masthead:has(.masthead-tools) .fv-radio-line {gap:3px}
+    }
     .header-backdrop {position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--paper);opacity:0}
     .masthead[data-pinned] .header-backdrop {opacity:1}
     [data-theme="art"] .header-backdrop {background:#393630}
@@ -726,10 +734,11 @@
     <p class="radio-state" role="status"></p>
     <a class="radio-fallback" hidden>Listen on BBC ↗</a>
   </div>
+  <div class="masthead-tools"><a class="top-signin customer-signin" data-studio-entry href="https://app.usefervor.com?entry=signin">Sign in</a>
   <button type="button" id="theme" class="theme-switch" aria-label="Theme Auto. Change appearance" title="Theme · Auto"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
     <path d="M20.6 12.1c-.5 1.8-2.2 2.7-4.1 2.5l-2-.2c-1.3-.1-2.1 1.2-1.5 2.3l.5.9c.7 1.4-.2 3-1.9 3C6.8 20.6 3 16.8 3 12S6.9 3.4 12 3.4c5.5 0 9.9 3.9 8.6 8.7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
     <g fill="currentColor"><circle cx="7.4" cy="11.6" r="1.2"/><circle cx="9.2" cy="7.9" r="1.2"/><circle cx="13.3" cy="7.0" r="1.2"/><circle cx="16.9" cy="9.2" r="1.2"/></g>
-  </svg></button>
+  </svg></button></div>
   <div class="station">
     <a id="wordmark-dock" href="#home" aria-label="FERVOR home">
       <svg class="dock-monogram" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
@@ -759,7 +768,7 @@
       </svg></span></h1>
       <p class="summary"><b>A workspace for making ideas tangible.</b></p></div>
       <div class="actions"><a class="pill primary launch" data-studio-entry href="https://app.usefervor.com?entry=password"><span class="entry-label">Open FERVOR app ↗</span></a>
-        <span class="customer-entry-links"><a class="customer-signin demo-link" href="https://demo.usefervor.com/">Try Stitch and Mold</a><span class="account-row"><a class="customer-signin" data-studio-entry href="https://app.usefervor.com?entry=request">Request access</a><span aria-hidden="true">·</span><a class="customer-signin" data-studio-entry href="https://app.usefervor.com?entry=signin">Sign in</a></span></span></div>
+        <span class="customer-entry-links"><a class="customer-signin demo-link" href="https://demo.usefervor.com/">Try Stitch and Mold</a></span></div>
     </div>
     <div class="hero-lower">
       <a class="scroll-cue" href="#mold-demo">
