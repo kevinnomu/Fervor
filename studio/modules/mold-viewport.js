@@ -42,7 +42,7 @@ window.MoldViewport = function(stage, backdropGrid = false) {
     'float strip=pow(max(dot(R,L),0.),mix(140.,5.,roughness))*keyPower;',
     'float ceiling=smoothstep(.15,.85,R.z);float d=(R.z+.16)/(.13+roughness*.35);float darkBand=1.-.48*exp(-d*d);',
     'vec3 reflective=body*(.12+.31*ceiling+.13*darkBand+strip*.90)+vec3(.07)*spec*keyPower;',
-    'color=mix(color,reflective,metalness);if(woodKind>.5){float timber=fvWood(vec3(p.x,p.z,-p.y),woodKind,woodSeed);color*=max(.18,timber*timber);}',
+    'reflective+=mix(body,vec3(1.),pow(1.-abs(dot(N,eye)),5.))*fvStudioReflection(vec3(R.x,R.z,-R.y),vec3(L.x,L.z,-L.y),localRoughness,keyPower);color=mix(color,reflective,metalness);if(woodKind>.5){float timber=fvWood(vec3(p.x,p.z,-p.y),woodKind,woodSeed);color*=max(.18,timber*timber);}',
     'color*=1.-band*.055*(1.-ring)*(.9-.8*abs(N.z));',
     'if(slicing>.5 && N.z>.95 && abs(p.z-cut)<.04)color=mix(color,vec3(.98,.72,.41),.55);',
     'gl_FragColor=vec4(pow(max(neutral(color),vec3(0.)),vec3(1./2.2)),alpha);}'

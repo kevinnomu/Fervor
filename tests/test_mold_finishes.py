@@ -38,6 +38,11 @@ class MoldFinishes(unittest.TestCase):
           const rough=id=>MoldLook.presets['fp_'+id].roughness;
           assert(rough('petg')<rough('pla') && rough('pla')<rough('cf'));
           assert(rough('lpbfSteel')>rough('steel'));
+          assert(rough('gold')<rough('bronze') && rough('bronze')<rough('aluminum'));
+          assert.equal(MoldLook.presets.fp_gold.color,'#ffd891');
+          assert(finish('fp_gold').layers[3]<finish('fp_bronze').layers[3]);
+          assert(finish('fp_aluminum').finish[0]>finish('fp_gold').finish[0]);
+          assert(finish('fp_wood').finish[1]<0);
           assert(rough('glassPate')>rough('glassBlown'));
           const field=key=>finish(key).character[0];
           const keys=['fp_pla','fp_stoneware','fp_sls','fp_glassPate','fp_steel_satin','fp_cf','fp_metalFilled'];

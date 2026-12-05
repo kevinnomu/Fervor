@@ -14,10 +14,10 @@ window.MoldBuilderDetails=(()=>{
   enamelNavy:{color:[0.1, 0.18, 0.29],metalness:0,roughness:0.14},
 
   titanium:{color:[.64,.67,.71],metalness:1,roughness:.33}, polishedTitanium:{color:[.72,.75,.78],metalness:1,roughness:.13},
-  steel:{color:[.72,.75,.77],metalness:1,roughness:.26}, aluminum:{color:[.78,.80,.81],metalness:1,roughness:.39},
-  bronze:{color:[.67,.44,.26],metalness:1,roughness:.42}, brass:{color:[.78,.61,.30],metalness:1,roughness:.27},
+  steel:{color:[.72,.75,.77],metalness:1,roughness:.26}, aluminum:{color:[.910,.918,.918],metalness:1,roughness:.39},
+  bronze:{color:[.843,.663,.506],metalness:1,roughness:.42}, brass:{color:[.78,.61,.30],metalness:1,roughness:.27},
   copper:{color:[.81,.47,.32],metalness:1,roughness:.3}, silver:{color:[.86,.86,.88],metalness:1,roughness:.22},
-  gold:{color:[.91,.71,.31],metalness:1,roughness:.23}
+  gold:{color:[1,.847,.569],metalness:1,roughness:.23}
  };
  const styles=['vertical','horizontal','wave','angular','twist','double','offset','arch','ribbon','oval','softsquare','tapered','sculptural','horizontal-ribbon','recurve','beaded'];
  const supported=p=>p.mode==='vessel'&&p.hollow!==false;
