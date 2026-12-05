@@ -1,5 +1,6 @@
 """Wire the shared relief picker into both editors in the packaged Studio."""
 from pathlib import Path
+import vessel_details
 
 ROOT = Path(__file__).resolve().parent
 
@@ -23,13 +24,13 @@ def apply(data):
  if(id==='spark')path([[128,12],[153,102],[236,128],[153,154],[128,244],[103,154],[20,128],[103,102]],true,true);
  if(id==='square')x.fillRect""")
     change('const visibleNames=[...names.slice(0,8),...symbols];',
-           """const symbolIds=['circle','diamond','leaf','drop','hexagon','spark','arch-single','crescent','oval','triangle','cross','arrow'];
+           """const symbolIds=['nomu-emblem','nomu','nomu-ring','circle','diamond','leaf','drop','hexagon','spark','arch-single','crescent','oval','triangle','cross','arrow'];
  const patternIds=['waves','herringbone','diamonds','dots','checker','flutes','arch','basket','honeycomb','scales','scallop','reed'];
  const visibleNames=[...symbolIds,...patternIds].map(id=>names.find(([key])=>key===id));""")
     change("label.textContent='Symbols & marks';el.before(label);", "label.hidden=true;")
     change(' return {fonts,names,visibleNames,pattern,legacy,fromLegacy,loadFont,patterns,fontPicker};',
            (ROOT / 'relief-menu.js').read_text() +
-           ' return {fonts,names,visibleNames,pattern,legacy,fromLegacy,loadFont,patterns,fontPicker,reliefMenu,readReliefImage,uploadPreview};')
+           ' return {fonts,names,visibleNames,pattern,legacy,fromLegacy,loadFont,patterns,fontPicker,reliefMenu,bandHeight,patternIds,readReliefImage,uploadPreview};')
     change("placing=false,markKind='text'", "placing=false,wrapArmed=false,markKind='text'")
     change("function selectTool(name){\n    placing=false;", "function selectTool(name){\n    wrapArmed=false;placing=false;")
     change("pane=name;for(const v of ['shape'", "if(name!=='surface')wrapArmed=false;pane=name;for(const v of ['shape'")
@@ -67,4 +68,39 @@ def apply(data):
            '<button data-ms-select="emboss">Emboss</button><button data-ms-select="typography">Text</button><button data-ms-select="cut">Cut</button>')
     change("button.title='Create a separate mesh copy for further sculpting and cutting. Shape Builder stays available.';",
            "button.title='Add detail and prepare for production';button.setAttribute('aria-description',button.title);")
+    change("const q=b.style==='dashdot'", """if(b.style?.startsWith('band-')){
+        const v=b.rise*FervorEmbossLibrary.bandHeight(b.style.slice(5),x/b.period,(y-b.z)/b.w+.5);
+        high=Math.max(high,v);low=Math.min(low,v);continue;
+      }const q=b.style==='dashdot'""")
+    change("for(const b of bands){if(horizontal){if(b.style==='solid'", """for(const b of bands){if(b.style?.startsWith('band-')){
+        const samples=horizontal?b.count*20:20;
+        if(!horizontal||Math.abs(y-b.z)<=b.w*.51)for(let i=0;i<=samples;i++)
+          out.add(quant(horizontal?(i/samples-.5)*wrap:b.z+(i/samples-.5)*b.w));
+        continue;
+      }if(horizontal){if(b.style==='solid'""")
+    # The original buttons keep their tool shortcuts and pointer handlers.
+    change('<button type="button" id="md-mold-tab"', '<button type="button" id="md-form-tab" aria-controls="md-form-sections" aria-pressed="true">Form</button>'
+           '<button type="button" id="md-lip-tab" aria-controls="md-lip-pane" aria-pressed="false">Lip</button><button type="button" id="md-mold-tab"')
+    change("sections.append(by('md-mold-tab'), material, by('md-surface-tab'), by('md-handles-tab'));",
+           """sections.append(by('md-form-tab'), material, by('md-surface-tab'));
+  const parts=document.createElement('div');
+  parts.className='md-shape-sections';parts.id='md-form-sections';
+  parts.setAttribute('role','group');parts.setAttribute('aria-label','Form settings');
+  parts.append(by('md-mold-tab'),by('md-handles-tab'),by('md-lip-tab'));""")
+    change("querySelector('.md-tabs').append(sections);","querySelector('.md-tabs').append(sections,parts);")
+    start=data.index(b'<div class="md-source" id="md-vessel-details">')
+    end=data.index(b'</button>',data.index(b'id="md-open-handles"',start))+len(b'</button>')
+    end=data.index(b'</div>',end)+len(b'</div>')
+    details=data[start:end].decode().replace('<h3>Vessel details</h3>','<h2>Lip</h2>').replace('id="md-open-handles"','hidden id="md-open-handles"')
+    data=data[:start]+data[end:]
+    change('<section id="md-handles-pane" hidden>', '<section id="md-lip-pane" hidden>'+details+'</section><section id="md-handles-pane" hidden>')
+    change("for(const v of ['shape','handles','print','look','surface'])","for(const v of ['shape','handles','lip','print','look','surface'])")
+    change("pressed($('handles-tab'),name==='handles');", """pressed($('form-tab'),['shape','handles','lip'].includes(name));pressed($('lip-tab'),name==='lip');
+    pressed($('handles-tab'),name==='handles');""")
+    change("$('mold-tab').onclick=$('shape-tab').onclick=", "$('lip-tab').onclick=()=>tab('lip');$('form-tab').onclick=$('mold-tab').onclick=$('shape-tab').onclick=")
+    change("$('vessel-details').hidden=!vase||p.hollow===false;", """$('vessel-details').hidden=!vase||p.hollow===false;
+    $('lip-tab').disabled=$('vessel-details').hidden;
+    $('lip-tab').title=$('lip-tab').disabled?'Lip settings require a hollow vessel.':'';
+    if(pane==='lip'&&$('lip-tab').disabled)tab('shape',false);""")
+    vessel_details.install(change)
     return data

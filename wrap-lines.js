@@ -51,13 +51,66 @@ function wrapTube(kernel, contour, start, end, z, width, depth, closed) {
   return new kernel.Manifold(new kernel.Mesh({numProp:3,vertProperties:Float32Array.from(positions),triVerts:Uint32Array.from(triangles)}));
 }
 
+// Build a closed relief band against horizontal slices of the selected mesh.
+// One shared column at the seam keeps the surface watertight over a full turn.
+function patternedBand(kernel, solid, height, settings, reference) {
+  const {width,depth,repeats,indent,motif}=settings;
+  const steps=20, count=Math.max(96,steps*repeats), vertices=[], faces=[];
+  const origin=reference.at(0);
+  const overlap=Math.min(.05,depth*.2);
+  function quad(a,b,c,d){faces.push(a,b,c,a,c,d);}
+  for(let j=0;j<=steps;j++){
+    const across=j/steps, z=height+width*(across-.5);
+    const slice=solid.slice(z);
+    let contour;
+    try{
+      const loop=outerLoop(slice);
+      if(!loop)throw Error('Move the entire pattern band onto the side wall.');
+      contour=wrapContour(loop);
+    }finally{slice.delete();}
+    // The kernel may start each slice at a different vertex. Align their
+    // origins to the same point before mapping distance around each loop.
+    let start=0,nearest=Infinity;
+    for(let k=0;k<contour.edges.length;k++){
+      const e=contour.edges[k],len=(contour.edges[k+1]?.start??contour.length)-e.start;
+      const t=Math.max(0,Math.min(len,(origin.x-e.a[0])*e.dx+(origin.y-e.a[1])*e.dy));
+      const dist=Math.hypot(e.a[0]+t*e.dx-origin.x,e.a[1]+t*e.dy-origin.y);
+      if(dist<nearest){nearest=dist;start=e.start+t;}
+    }
+    for(let i=0;i<count;i++){
+      const u=i/count, d=start+u*contour.length, p=contour.at(d);
+      const delta=contour.length/count*.25, a=contour.at(d-delta), b=contour.at(d+delta);
+      const dx=b.x-a.x,dy=b.y-a.y,n=Math.hypot(dx,dy)||1;
+      const v=FervorEmbossLibrary.bandHeight(motif,u*repeats,across);
+      const relief=(depth+overlap)*v-overlap;
+      const inside=indent?-relief:-2*overlap, outside=indent?2*overlap:relief;
+      for(const r of [inside,outside])vertices.push(p.x+r*dy/n,p.y-r*dx/n,z);
+      const at=2*(j*count+i),next=2*(j*count+(i+1)%count);
+      if(j===0)quad(at,next,next+1,at+1);
+      if(j===steps)quad(at,at+1,next+1,next);
+      if(j<steps){
+        const up=2*count;
+        quad(at+1,next+1,next+up+1,at+up+1);
+        quad(at,at+up,next+up,next);
+      }
+    }
+  }
+  const mesh=new kernel.Mesh({numProp:3,vertProperties:Float32Array.from(vertices),triVerts:Uint32Array.from(faces)});
+  return new kernel.Manifold(mesh);
+}
+
+function outerLoop(slice){
+  const area=loop=>loop.reduce((sum,p,i)=>{const q=loop[(i+1)%loop.length];return sum+p[0]*q[1]-p[1]*q[0];},0);
+  return slice.toPolygons().filter(loop=>area(loop)>0).sort((a,b)=>area(b)-area(a))[0];
+}
+
 function wrapRow(kernel, solid, height, settings, preview=false) {
   const slice=solid.slice(height), strokes=[];
   try {
-    const signedArea=loop=>loop.reduce((sum,p,i)=>{const q=loop[(i+1)%loop.length];return sum+p[0]*q[1]-p[1]*q[0];},0);
-    const outside=slice.toPolygons().filter(loop=>signedArea(loop)>0).sort((a,b)=>signedArea(b)-signedArea(a))[0];
+    const outside=outerLoop(slice);
     if (!outside) throw Error('This height misses the part. Move the ring onto its side wall.');
     const contour=wrapContour(outside), {style,width,depth,repeats,gap}=settings;
+    if(settings.motif)return patternedBand(kernel,solid,height,settings,contour);
     if (style==='straight') return wrapTube(kernel,contour,0,contour.length,height,width,depth,true);
     const pitch=contour.length/repeats;
     if (style==='dotted' && pitch<=width || style==='dashed' && pitch<=gap ||
@@ -131,7 +184,7 @@ function wrappedGeometry(kernel, prepared, settings, previewOnly=false) {
 const wrapPanel=(()=>{
   const panel=Ee('wrap-patterns'), part=Ee('wrap-part'), status=Ee('wrap-result');
   const input=name=>Ee('wrap-'+name);
-  let meshes=[], style='straight', busy=false;
+  let meshes=[], style='straight', motif=null, busy=false;
   let preview=null, previewGeometry=null, timer, revision=0;
   let prepared=null, placing=false, pinned=false, pointer=null, placementDoc=null;
   const stage=Ee('stage');
@@ -149,7 +202,7 @@ const wrapPanel=(()=>{
     ++revision;clearTimeout(timer);timer=null;removePreview();
   }
   function readSettings() {
-    const settings={style,indent:Ee('finish').value==='-1'};
+    const settings={style,motif,indent:Ee('finish').value==='-1'};
     for(const name of ['height','width','depth','rows','spacing','repeats','gap']){
       const field=input(name);
       if(!field.parentElement.hidden && !field.validity.valid)throw Error('Check '+field.parentElement.firstChild.textContent.trim()+'.');
@@ -193,10 +246,11 @@ const wrapPanel=(()=>{
   // A preview belongs only to the visible tool and current document.
   new IntersectionObserver(entries=>{if(!entries[0]?.isIntersecting&&!placing){clearPreview();releasePrepared();}}).observe(panel);
   function controls() {
-    for(const button of panel.querySelectorAll('[data-wrap-style]'))button.setAttribute('aria-pressed',String(button.dataset.wrapStyle===style));
+    for(const button of panel.querySelectorAll('[data-wrap-style]'))button.setAttribute('aria-pressed',String(!motif&&button.dataset.wrapStyle===style));
+    panel.querySelector('.ms-wrap-action').hidden=!!motif;
     panel.querySelector('ellipse').setAttribute('stroke-dasharray',{straight:'none',dotted:'.1 5',dashed:'8 4',dashdot:'8 4 .1 4'}[style]);
-    input('repeats').parentElement.hidden=style==='straight';
-    input('gap').parentElement.hidden=style!=='dashed'&&style!=='dashdot';
+    input('repeats').parentElement.hidden=!motif&&style==='straight';
+    input('gap').parentElement.hidden=!!motif||(style!=='dashed'&&style!=='dashdot');
     input('spacing').parentElement.hidden=input('rows').valueAsNumber<=1;
   }
   function defaultHeight(){
@@ -267,7 +321,7 @@ const wrapPanel=(()=>{
   stage.addEventListener('pointercancel',()=>{pointer=null;},true);
   stage.addEventListener('keydown',e=>{if(placing&&e.key==='Escape'){e.preventDefault();e.stopPropagation();setPlacement(false);}});
   for(const button of panel.querySelectorAll('[data-wrap-style]'))button.onclick=()=>{
-    style=button.dataset.wrapStyle;controls();setPlacement(true);schedulePreview();
+    style=button.dataset.wrapStyle;motif=null;menu.sync('wrap');controls();setPlacement(true);schedulePreview();
   };
   part.onchange=()=>{pinned=true;defaultHeight();schedulePreview();};
   panel.addEventListener('input',event=>{
@@ -309,9 +363,10 @@ const wrapPanel=(()=>{
   mark.add(new Option('Wrap around','wrap'));
   const grid=Ee('designs'), drawer=grid.closest('details');
   const previewUpload=FervorEmbossLibrary.uploadPreview(drawer);
-  const menu=FervorEmbossLibrary.reliefMenu(grid,Ee('mark-row'),id=>{
+  const menu=FervorEmbossLibrary.reliefMenu(grid,Ee('mark-row'),(id,selected)=>{
     if(id==='image'){Ee('logo-file').click();return;}
-    mark.value=id;mark.onchange();
+    if(selected)motif=selected;
+    controls();mark.value=id;mark.onchange();
   },()=>true);
   const changeMark=mark.onchange;
   let lastMark='pattern';
@@ -322,7 +377,7 @@ const wrapPanel=(()=>{
     emboss.classList.toggle('ms-wrap-selected',wrap);
     clearPreview();releasePrepared();
     if(wrap){
-      drawer.hidden=grid.hidden=false;drawer.open=true;menu.sync('wrap');setPlacement(true);return;
+      drawer.hidden=grid.hidden=false;drawer.open=true;menu.sync('wrap',true,motif);setPlacement(true);return;
     }
     if(placing)setPlacement(false);
     if(_a==='emboss')zt?.setMode('emboss');

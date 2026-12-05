@@ -1,31 +1,46 @@
-// Both editors use the same stamp masks and the same two relief categories.
+// A repeat is sampled in turns around the contour and across the band width.
+const bandRecipes = new Map(patternIds.map(id => [id, {
+  pattern: ({diamonds:'lattice', arch:'deco'})[id] || id,
+  texture:'smooth', pitch:1, relief:1
+}]));
+function bandHeight(id, turns, across) {
+  const edge = Math.min(1, Math.max(0, (1-Math.abs(across*2-1))*6));
+  return edge * MoldForms.reliefAt(bandRecipes.get(id), turns, across);
+}
+
 function reliefMenu(grid, anchor, choose, canWrap) {
-  const row=document.createElement('div'), choices=document.createElement('div');
-  row.className='md-switch md-wide fv-relief-categories';
-  row.setAttribute('role','group');row.setAttribute('aria-label','Emboss category');
-  choices.className='md-wide fv-relief-options';
-  anchor.before(row,choices);
+  const row=document.createElement('nav');
+  row.className='md-wide fv-relief-categories';
+  row.setAttribute('aria-label','Emboss category');
+  const pane=grid.closest('[data-ms-pane="emboss"]');
+  if(pane)pane.prepend(row);else anchor.before(row);
   const tiles=[...grid.querySelectorAll('[data-pattern]')];
-  function button(host,label,action){
-    const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;host.append(b);return b;
+  function tab(label,action){
+    const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;row.append(b);return b;
   }
-  const symbol=button(row,'Symbol',()=>tiles.find(t=>t.dataset.pattern==='circle').click());
-  const patternTab=button(row,'Pattern',()=>canWrap()?choose('wrap'):tiles.find(t=>t.dataset.pattern==='waves').click());
-  const wrap=button(choices,'Wrap around',()=>choose('wrap'));
-  const upload=button(row,'Upload',()=>choose('image'));
-  function sync(id,visible=true){
-    const patterned=id==='wrap'||patternIds.includes(id);
-    for(const [b,on] of [[symbol,!patterned&&id!=='image'],[patternTab,patterned],[wrap,id==='wrap']])b.setAttribute('aria-pressed',String(on));
-    row.hidden=!visible;wrap.hidden=!patterned||!canWrap();
-    upload.setAttribute('aria-pressed',String(id==='image'));
-    choices.hidden=!visible||wrap.hidden;
+  const symbol=tab('Symbol',()=>grid.querySelector('[data-pattern="circle"]').click());
+  const patterns=tab('Pattern',()=>choose('wrap'));
+  const upload=tab('Upload',()=>choose('image'));
+  for(const tile of tiles){
+    const id=tile.dataset.pattern;
+    if(!bandRecipes.has(id))continue;
+    tile.onclick=()=>choose('wrap',id);
+  }
+  function sync(id,visible=true,motif=null){
+    const wrapping=id==='wrap', image=id==='image';
+    symbol.setAttribute('aria-pressed',String(!wrapping&&!image));
+    patterns.setAttribute('aria-pressed',String(wrapping));
+    upload.setAttribute('aria-pressed',String(image));
+    patterns.disabled=!canWrap();
+    patterns.title=patterns.disabled?'Wraparound patterns require a vessel in Shape Builder.':'';
+    row.hidden=!visible;
     for(const tile of tiles){
-      tile.hidden=patternIds.includes(tile.dataset.pattern)!==patterned;
-      tile.setAttribute('aria-pressed',String(tile.dataset.pattern===id));
+      tile.hidden=bandRecipes.has(tile.dataset.pattern)!==wrapping;
+      tile.setAttribute('aria-pressed',String(tile.dataset.pattern===(wrapping?motif:id)));
     }
     const drawer=grid.closest('details');
-    drawer.querySelector('summary').textContent=patterned?'Pattern stamps':'Symbols';
-    drawer.querySelector('.fv-relief-preview').hidden=id==='wrap'||id==='image';
+    drawer.querySelector('summary').textContent=wrapping?'Wraparound patterns':'Symbols';
+    drawer.querySelector('.fv-relief-preview').hidden=wrapping||image;
   }
   return {sync};
 }

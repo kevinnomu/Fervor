@@ -22,6 +22,10 @@
   };
   const reliefMenu=FervorEmbossLibrary.reliefMenu(designGrid,markTabs.nextElementSibling,chooseBuilderRelief,canWrapBand);
   designGrid.closest('details').before(bands);
+  for(const id of FervorEmbossLibrary.patternIds){
+    const name=designGrid.querySelector('[data-pattern="'+id+'"]').textContent;
+    $('band-style').add(new Option(name,'band-'+id));
+  }
   bands.open=true;
   bands.querySelector('summary').textContent='Wrap around';
   bands.querySelector('.md-hint').textContent='Choose a style and finish, then click the vessel where the band should go.';
@@ -31,15 +35,16 @@
     reliefHost.classList.toggle('md-wrap-active',wrap);
     pressed($('mark-text'),text);pressed($('mark-logo'),!text);
     const uploaded=markKind==='image'&&!wrap;
-    reliefMenu.sync(wrap?'wrap':uploaded?'image':markPattern,!text);
+    reliefMenu.sync(wrap?'wrap':uploaded?'image':markPattern,!text,$('band-style').value.replace(/^band-/,''));
     previewUpload(uploaded?uploadShape:null,uploadName);
     if(uploaded)designGrid.closest('details').hidden=true;
     bands.hidden=!wrap;
     if(wrap){designGrid.hidden=false;designGrid.closest('details').hidden=false;}
   }
-  function chooseBuilderRelief(id){
+  function chooseBuilderRelief(id,motif){
     if(id==='image'){file.click();return;}
     if(id!=='wrap'||!canWrapBand())return;
+    if(motif)$('band-style').value='band-'+motif;
     setView(false);placing=false;wrapArmed=true;
     $('band-select').value='new';bands.open=true;
     syncBuilderRelief();reliefStatus('Click the vessel at the height of the wrap.');
@@ -47,10 +52,11 @@
   $('mark-logo').onclick=()=>{wrapArmed=false;designGrid.querySelector('[data-pattern="circle"]').click();};
   const chooseText=$('mark-text').onclick;
   $('mark-text').onclick=()=>{wrapArmed=false;placing=false;chooseText();syncBuilderRelief();};
-  $('band-style').onchange=()=>{if(canWrapBand()){wrapArmed=true;reliefStatus('Click the vessel to place this wrap.');}};
+  $('band-style').onchange=()=>{if(canWrapBand()){wrapArmed=true;syncBuilderRelief();reliefStatus('Click the vessel to place this wrap.');}};
   $('band-z').addEventListener('keydown',e=>{
     if(e.key==='Enter'&&wrapArmed){e.preventDefault();if(commitBand())$('band-select').value='new';}
   });
+  $('band-select').addEventListener('change',syncBuilderRelief);
   const stageForWrap=$('stage');
   let bandPointer=null;
   const onCanvas=e=>!e.target.closest('button,input,select,.fv-tool-settings')&&wrapArmed&&pane==='surface'&&canWrapBand()&&!player.active;
