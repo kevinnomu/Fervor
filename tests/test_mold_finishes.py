@@ -25,7 +25,32 @@ class MoldFinishes(unittest.TestCase):
           assert(finish('fp_resin').layers[0] < finish('fp_pla').layers[0]);
           assert(finish('fp_stoneware_body_natural_none').layers[1] >
                  finish('fp_stoneware_body_natural_clearGloss').layers[1]);
+          assert(finish('fp_stoneware_body_charcoal_none').layers[1] < .015);
           assert.equal(finish('fp_porcelain_body_natural_clearGloss').layers[0], 0);
+          for(const metal of ['fp_steel', 'steel', 'fp_steel_polished'])
+            assert.deepEqual(finish(metal).layers.slice(0,2), [0,0]);
+          require('./studio/mold/wood-grain.js');
+          // Reproduce Three's per-material program cache, including the uniform
+          // objects captured on first compilation of a program variant.
+          const programs=new Map();
+          const material={isMaterial:true,userData:{},onBeforeCompile(){},
+            customProgramCacheKey(){return 'standard';},dispose(){programs.clear();}};
+          function draw(key) {
+            MoldLook.setOptics(material,{...MoldLook.presets[key],woodSeed:12});
+            const id=material.customProgramCacheKey();
+            if(!programs.has(id)){
+              const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+              material.onBeforeCompile(shader);
+              programs.set(id,shader.uniforms);
+            }
+            return programs.get(id);
+          }
+          assert.equal(draw('fp_stoneware_body_natural_none').fvLayers.value[0],1);
+          draw('walnut');
+          assert.equal(draw('fp_steel').fvLayers.value[0],0);
+          assert.equal(draw('fp_pla').fvLayers.value[0],.20);
+          draw('maple');
+          assert.equal(draw('fp_porcelain_body_natural_clearGloss').fvLayers.value[0],0);
           assert.equal(finish('fp_porcelain_body_natural_speckled').optics[0], 1);
           assert.equal(finish('fp_porcelain_body_natural_clearGloss').optics[0], 0);
           assert(finish('fp_steel_satin').finish[0] > finish('fp_steel_matte').finish[0]);

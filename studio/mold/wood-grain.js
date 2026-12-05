@@ -44,6 +44,7 @@ float fvWood(vec3 p,float kind,float seed){
     kind=species[kind]?kind:null;
     const old=bound.get(m);
     if(old&&old.kind===kind){old.uniform.value=seed;m.userData.woodSeed=seed;return;}
+    if(old)m.dispose();
     if(!kind){
       delete m.userData.fervorWood;
       if(old){m.onBeforeCompile=old.compile;m.customProgramCacheKey=old.cache;bound.delete(m);m.needsUpdate=true;}
