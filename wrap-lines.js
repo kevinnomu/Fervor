@@ -1,0 +1,326 @@
+// Slice in build coordinates (Z up), then sweep the relief along the actual
+// exterior contour. The Boolean union keeps the pattern in the exported solid.
+function wrapContour(points) {
+  const edges = [];
+  let length = 0;
+  points.forEach((a,i) => {
+    const b = points[(i+1)%points.length], dx = b[0]-a[0], dy = b[1]-a[1];
+    const size = Math.hypot(dx,dy);
+    if (size < 1e-7) return;
+    edges.push({a, dx:dx/size, dy:dy/size, start:length});
+    length += size;
+  });
+  function at(distance) {
+    const s = ((distance % length) + length) % length;
+    let lo=0, hi=edges.length;
+    while (hi-lo>1) {
+      const mid=(lo+hi)>>1;
+      if (edges[mid].start<=s) lo=mid; else hi=mid;
+    }
+    const {a,dx,dy,start}=edges[lo];
+    return {x:a[0]+dx*(s-start), y:a[1]+dy*(s-start), dx,dy};
+  }
+  return {edges,length,at};
+}
+
+function wrapTube(kernel, contour, start, end, z, width, depth, closed) {
+  // Retain every corner within this stroke, including on square profiles.
+  const distances=[start,...contour.edges.map(e=>e.start).filter(s=>s>start+1e-6 && s<end-1e-6)];
+  if (!closed) distances.push(end);
+  const sides=24, positions=[], triangles=[];
+  for (const distance of distances) {
+    const sample=Math.min(contour.length*.0005,width*.12);
+    const p=contour.at(distance), before=contour.at(distance-sample), after=contour.at(distance+sample);
+    const dx=after.x-before.x, dy=after.y-before.y, length=Math.hypot(dx,dy)||1;
+    for (let j=0;j<sides;j++) {
+      const a=2*Math.PI*(j+.25)/sides, r=depth*Math.cos(a);
+      positions.push(p.x+r*dy/length, p.y-r*dx/length, z+width/2*Math.sin(a));
+    }
+  }
+  for (let i=0;i<distances.length-(closed?0:1);i++) {
+    const next=(i+1)%distances.length;
+    for (let j=0;j<sides;j++) {
+      const k=(j+1)%sides, a=i*sides+j, b=next*sides+j, c=next*sides+k, d=i*sides+k;
+      triangles.push(a,b,c,a,c,d);
+    }
+  }
+  if (!closed) {
+    const last=(distances.length-1)*sides;
+    for (let j=1;j<sides-1;j++) triangles.push(0,j,j+1,last,last+j+1,last+j);
+  }
+  return new kernel.Manifold(new kernel.Mesh({numProp:3,vertProperties:Float32Array.from(positions),triVerts:Uint32Array.from(triangles)}));
+}
+
+function wrapRow(kernel, solid, height, settings, preview=false) {
+  const slice=solid.slice(height), strokes=[];
+  try {
+    const signedArea=loop=>loop.reduce((sum,p,i)=>{const q=loop[(i+1)%loop.length];return sum+p[0]*q[1]-p[1]*q[0];},0);
+    const outside=slice.toPolygons().filter(loop=>signedArea(loop)>0).sort((a,b)=>signedArea(b)-signedArea(a))[0];
+    if (!outside) throw Error('This height misses the part. Move the ring onto its side wall.');
+    const contour=wrapContour(outside), {style,width,depth,repeats,gap}=settings;
+    if (style==='straight') return wrapTube(kernel,contour,0,contour.length,height,width,depth,true);
+    const pitch=contour.length/repeats;
+    if (style==='dotted' && pitch<=width || style==='dashed' && pitch<=gap ||
+        style==='dashdot' && pitch<=width+2*gap) throw Error('The marks do not fit around this ring. Reduce their count, width, or gap.');
+    const ball=style==='dashed' ? null : kernel.Manifold.sphere(1,32);
+    try {
+      function dot(distance) {
+        const p=contour.at(distance), r=width/2;
+        strokes.push(ball.transform([p.dx*r,p.dy*r,0,0, -p.dy*depth,p.dx*depth,0,0, 0,0,r,0, p.x,p.y,height,1]));
+      }
+      for(let i=0;i<repeats;i++) {
+        const start=i*pitch;
+        if(style==='dotted') dot(start+pitch/2);
+        else {
+          const length=style==='dashdot'?pitch-width-2*gap:pitch-gap;
+          strokes.push(wrapTube(kernel,contour,start,start+length,height,width,depth,false));
+          if(style==='dashdot') dot(start+length+gap+width/2);
+        }
+      }
+      return preview ? kernel.Manifold.compose(strokes) : kernel.Manifold.union(strokes);
+    } finally {ball?.delete();}
+  } finally {slice.delete();for(const stroke of strokes)stroke.delete();}
+}
+
+function prepareWrap(kernel, mesh) {
+  const {input,attrs,groups,id}=k5(kernel,mesh.geometry,true);
+  const source=new kernel.Manifold(input);
+  try{
+    if(source.status()!=='NoError')throw Error('Close the model mesh before adding wraparound lines.');
+    const world=mesh.matrixWorld.clone();
+    const buildMatrix=new Be().makeRotationX(Math.PI/2).multiply(world);
+    const build=source.transform(buildMatrix.elements);
+    return {mesh,geometry:mesh.geometry,world,source,build,attrs,groups,id,toLocal:buildMatrix.invert(),
+      dispose(){build.delete();source.delete();}};
+  }catch(error){source.delete();throw error;}
+}
+
+function wrappedGeometry(kernel, prepared, settings, previewOnly=false) {
+  const {source,build,attrs,groups,id,toLocal,mesh}=prepared;
+  const cleanup=[];
+  function keep(solid){cleanup.push(solid);return solid;}
+  try {
+    const bounds=build.boundingBox(), start=bounds.min[2]+settings.height;
+    const end=start+(settings.rows-1)*settings.spacing;
+    if(start-settings.width/2<bounds.min[2] || end+settings.width/2>bounds.max[2])throw Error('Keep every ring inside the part height, including half its line width.');
+    if(settings.rows>1 && settings.spacing<=settings.width)throw Error('Set ring spacing larger than line width to keep the rings separate.');
+    const rows=[];
+    for(let i=0;i<settings.rows;i++) rows.push(keep(wrapRow(kernel,build,start+i*settings.spacing,settings,previewOnly)));
+    const pattern=rows.length===1?rows[0]:keep(kernel.Manifold.compose(rows));
+    const local=keep(pattern.transform(toLocal.elements));
+    if(previewOnly)return O5(local.getMesh(),[],[],0);
+    // Keep the existing surface shading. The cut boundaries get independent
+    // normals from the swept relief instead of averaging across the join.
+    const normalIndex=attrs.findIndex(([name])=>name==='normal');
+    const offset=attrs.slice(0,normalIndex).reduce((sum,[,attr])=>sum+attr.itemSize,0);
+    const relief=normalIndex<0?local:keep(local.calculateNormals(offset,48));
+    const result=keep(source.add(relief));
+    if(result.status()!=='NoError'||result.isEmpty()||!(result.volume()>source.volume()+1e-8))throw Error('The relief could not join this surface. Try another height or a smaller line width.');
+    const cleaned=keep(result.simplify(Math.min(.0002,settings.depth*.0001)/mesh.matrixWorld.getMaxScaleOnAxis()));
+    // Round to the same float positions consumed by STL, then weld and
+    // retriangulate any seam slivers that collapsed at that precision.
+    const rounded=cleaned.getMesh();
+    rounded.tolerance=.00005/mesh.matrixWorld.getMaxScaleOnAxis();
+    rounded.merge();
+    const printable=keep(new kernel.Manifold(rounded));
+    if(printable.status()!=='NoError'||printable.isEmpty())throw Error('The wrap is too fine at this model scale.');
+    return O5(printable.getMesh(),attrs,groups,id);
+  } finally {for(const item of cleanup.reverse()) item.delete();}
+}
+
+const wrapPanel=(()=>{
+  const panel=Ee('wrap-patterns'), part=Ee('wrap-part'), status=Ee('wrap-result');
+  const input=name=>Ee('wrap-'+name);
+  let meshes=[], style='straight', busy=false;
+  let preview=null, previewGeometry=null, timer, revision=0;
+  let prepared=null, placing=false, pinned=false, pointer=null, placementDoc=null;
+  const stage=Ee('stage'), place=input('place');
+  function releasePrepared(){prepared?.dispose();prepared=null;}
+  function removePreview(){
+    if(!preview)return;
+    preview.removeFromParent();
+    preview.geometry.dispose();
+    preview.material.dispose();
+    preview=null;
+    previewGeometry=null;
+    zt?.draw();
+  }
+  function clearPreview(){
+    ++revision;clearTimeout(timer);timer=null;removePreview();
+  }
+  function readSettings() {
+    const settings={style};
+    for(const name of ['height','width','depth','rows','spacing','repeats','gap']){
+      const field=input(name);
+      if(!field.parentElement.hidden && !field.validity.valid)throw Error('Check '+field.parentElement.firstChild.textContent.trim()+'.');
+      settings[name]=field.parentElement.hidden ? Number(field.defaultValue) : field.valueAsNumber;
+    }
+    return settings;
+  }
+  function schedulePreview() {
+    if(timer!=null)return;
+    const token=revision,doc=Ie;
+    if(busy||!doc||(!placing&&!panel.getClientRects().length))return;
+    timer=setTimeout(async()=>{
+      try {
+        const kernel=await eh();
+        if(token!==revision||doc!==Ie||(!placing&&!panel.getClientRects().length))return;
+        const mesh=meshes[part.selectedIndex];
+        if(!mesh)return;
+        const settings=readSettings(),before=mesh.geometry;
+        doc.root.updateWorldMatrix(true,true);
+        if(prepared?.mesh!==mesh||prepared.geometry!==before||!prepared.world.equals(mesh.matrixWorld)){
+          releasePrepared();prepared=prepareWrap(kernel,mesh);
+        }
+        const geometry=wrappedGeometry(kernel,prepared,settings,true);
+        removePreview();
+        // Keep the guide beside the document in the viewport. Saves and
+        // exports traverse the document only, so a preview cannot be baked in.
+        const parent=doc.root.parent;
+        if(!parent){geometry.dispose();return;}
+        preview=new Ce(geometry,new tn({color:0xffb75e,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+        previewGeometry=before;
+        preview.name='Wraparound placement preview';
+        preview.matrixAutoUpdate=false;
+        preview.matrix.copy(parent.matrixWorld).invert().multiply(mesh.matrixWorld);
+        parent.add(preview);
+        zt.draw();
+        status.textContent='Preview on '+(mesh.name||'selected part')+' at '+settings.height+' mm. '+(placing&&!pinned?'Click to set the height.':'Apply to keep it.');
+      }catch(error){if(token===revision){removePreview();status.textContent=error.message||'Unable to preview this ring.';}}
+      finally{if(token===revision)timer=null;}
+    },24);
+  }
+  // A preview belongs only to the visible tool and current document.
+  new IntersectionObserver(entries=>{if(!entries[0]?.isIntersecting&&!placing){clearPreview();releasePrepared();}}).observe(panel);
+  function controls() {
+    for(const button of panel.querySelectorAll('[data-wrap-style]'))button.setAttribute('aria-pressed',String(button.dataset.wrapStyle===style));
+    const label={straight:'straight',dotted:'dotted',dashed:'dashed',dashdot:'dash-dot'}[style];
+    input('apply').textContent='Apply '+label+' '+(input('rows').valueAsNumber>1?'rings':'ring');
+    panel.querySelector('ellipse').setAttribute('stroke-dasharray',{straight:'none',dotted:'.1 5',dashed:'8 4',dashdot:'8 4 .1 4'}[style]);
+    input('repeats').parentElement.hidden=style==='straight';
+    input('gap').parentElement.hidden=style!=='dashed'&&style!=='dashdot';
+    input('spacing').parentElement.hidden=input('rows').valueAsNumber<=1;
+  }
+  function defaultHeight(){
+    const mesh=meshes[part.selectedIndex];
+    if(!mesh)return;
+    mesh.updateWorldMatrix(true,false);
+    const size=F5(mesh).getSize(new F());
+    input('height').value=+(size.y/2).toFixed(3);
+    status.textContent='Follows the outer contour at the selected height.';
+  }
+  function refresh(root) {
+    const next=[];
+    root.traverse(mesh=>{if(mesh.isMesh && mesh.geometry?.attributes.position?.count)next.push(mesh);});
+    if(next.length===meshes.length && next.every((m,i)=>m===meshes[i])){
+      if(preview && meshes[part.selectedIndex]?.geometry!==previewGeometry)clearPreview();
+      return;
+    }
+    if(placing&&placementDoc!==Ie)setPlacement(false);
+    releasePrepared();meshes=next;
+    part.replaceChildren(...meshes.map((m,i)=>new Option(m.name||'Part '+(i+1),String(i))));
+    part.parentElement.hidden=meshes.length<2;
+    clearPreview();
+    if(meshes.length>1){
+      root.updateWorldMatrix(true,true);
+      const bounds=meshes.map(m=>F5(m).getSize(new F()).lengthSq());
+      part.selectedIndex=bounds.indexOf(Math.max(...bounds));
+    }
+    defaultHeight();
+  }
+  function setPlacement(on){
+    clearPreview();releasePrepared();
+    placing=on;pinned=false;pointer=null;placementDoc=on?Ie:null;
+    place.setAttribute('aria-pressed',String(on));
+    stage.classList.toggle('ms-placing-wrap',on);
+    if(_a==='sculpt')zt?.setMode(on?'wrap':'sculpt');
+    for(const button of shortcuts)button.setAttribute('aria-pressed',String(on));
+    if(on){
+      Ee('brush').value='wrap';
+      Ee('brush-hint').textContent='Click or drag on the model to set the wrap line height.';
+      for(const b of Pn.querySelectorAll('[data-clay]'))b.setAttribute('aria-pressed','false');
+      status.textContent='Point at the model, then click or drag to set the ring height.';
+      xn(status.textContent);
+    }else if(_a==='sculpt')L3(stage.dataset.brush||'build');
+  }
+  function track(event){
+    const hit=zt.pick(event),index=hit?meshes.indexOf(hit.object):-1;
+    if(index<0)return false;
+    const mesh=meshes[index];part.selectedIndex=index;
+    const box=prepared?.mesh===mesh&&prepared.geometry===mesh.geometry&&prepared.world.equals(mesh.matrixWorld)?
+      prepared.build.boundingBox():null;
+    const base=box?box.min[2]:F5(mesh).min.y;
+    const height=Math.round((hit.point.y-base)*1000)/1000;
+    if(input('height').valueAsNumber!==height||!preview){
+      input('height').value=height;schedulePreview();
+    }
+    return true;
+  }
+  const canvasEvent=e=>e.target.matches('canvas,svg')||e.target.closest('svg')?.parentElement===stage;
+  stage.addEventListener('pointermove',e=>{
+    if(placing&&Ie===placementDoc&&canvasEvent(e)&&(!pinned||pointer===e.pointerId)&&
+       (pointer===e.pointerId||e.buttons===0)&&e.isPrimary)track(e);
+  },true);
+  stage.addEventListener('pointerdown',e=>{
+    if(!placing||Ie!==placementDoc||!canvasEvent(e)||e.button!==0||!e.isPrimary)return;
+    if(track(e)){pointer=e.pointerId;pinned=true;e.target.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation();}
+  },true);
+  stage.addEventListener('pointerup',e=>{
+    if(pointer===e.pointerId){track(e);pointer=null;status.textContent='Height set. Click again to move the ring, or Apply to keep it.';}
+  },true);
+  stage.addEventListener('pointercancel',()=>{pointer=null;},true);
+  stage.addEventListener('keydown',e=>{if(placing&&e.key==='Escape'){e.preventDefault();e.stopPropagation();setPlacement(false);}});
+  place.onclick=()=>{setPlacement(!placing);if(placing)stage.focus({preventScroll:true});};
+  for(const button of panel.querySelectorAll('[data-wrap-style]'))button.onclick=()=>{
+    style=button.dataset.wrapStyle;controls();setPlacement(true);schedulePreview();
+  };
+  part.onchange=()=>{pinned=true;defaultHeight();schedulePreview();};
+  panel.addEventListener('input',event=>{
+    if(event.target.tagName!=='INPUT')return;
+    if(event.target===input('height'))pinned=true;
+    controls();schedulePreview();
+  });
+  input('apply').onclick=async()=>{
+    const doc=Ie, mesh=meshes[part.selectedIndex];
+    if(busy)return;
+    if(!doc||!mesh){status.textContent='Open a model with a mesh to apply a ring.';return;}
+    clearPreview();releasePrepared();pinned=true;
+    let settings;
+    try {settings=readSettings();} catch(error){status.textContent=error.message;return;}
+    busy=true;
+    input('apply').disabled=true;
+    status.textContent='Building wraparound geometry…';
+    const before=mesh.geometry;
+    try {
+      const kernel=await eh();
+      if(Ie!==doc||mesh.geometry!==before||!doc.root.getObjectById(mesh.id))throw Error('The model changed. Choose the part again.');
+      if(mesh.isSkinnedMesh||mesh.geometry.morphAttributes.position?.length)throw Error('Bake the animated part before adding wraparound lines.');
+      doc.root.updateMatrixWorld(true);
+      const basis=prepareWrap(kernel,mesh);
+      let after;
+      try{after=wrappedGeometry(kernel,basis,settings);}finally{basis.dispose();}
+      const edit={type:'geometry',mesh,before,after};
+      Hr(edit,true);ir(edit);
+      status.textContent=settings.rows+' '+(settings.rows===1?'ring':'rings')+' applied. Undo is available.';
+    } catch(error){status.textContent=error.message;}
+    finally{busy=false;input('apply').disabled=false;}
+  };
+  controls();
+  stage.addEventListener('fv-leave-wrap',()=>{if(placing)setPlacement(false);else{clearPreview();releasePrepared();}});
+  const shortcuts=[];
+  function openPlacement(event){
+    event?.currentTarget?.closest('.fv-tool-settings')?.querySelector('header button')?.click();
+    Qr('sculpt');Eh(true);setPlacement(true);
+    panel.scrollIntoView({block:'nearest'});stage.focus({preventScroll:true});
+  }
+  for(const host of [Ee('clay-menu'),Ee('brushes-inline')]){
+    const button=document.createElement('button');
+    button.type='button';button.setAttribute('aria-pressed','false');
+    button.innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>Wrap line';
+    button.onclick=openPlacement;
+    host.querySelector('.ms-brush-grid').append(button);shortcuts.push(button);
+  }
+  Ee('brush').append(new Option('Wrap line','wrap'));
+  Ee('brush').onchange=()=>{const brush=Ee('brush').value;if(brush==='wrap')openPlacement();else L3(brush);};
+  return {refresh};
+})();
