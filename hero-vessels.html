@@ -1,0 +1,103 @@
+<style>
+  #hero-vessels {
+    position:absolute;left:50%;bottom:calc(100% + min(1.5vh,12.5px));transform:translateX(-50%);
+    width:min(70%,375px,58svh);opacity:.76;height:auto;overflow:visible;pointer-events:none;
+    color:var(--ink);filter:drop-shadow(0 0 .45px currentColor);
+  }
+  :root[data-theme="art"] #hero-vessels {color:var(--art-ink,#fff2dc)}
+  :root:is([data-theme="art"],[data-theme="dark"]) #hero-vessels {
+    filter:drop-shadow(0 0 .55px currentColor) drop-shadow(0 0 1.65px color-mix(in srgb,currentColor 36%,transparent));
+  }
+  .studio-entry.is-opening #hero-vessels {visibility:hidden}
+  @media(max-height:510px) {#hero-vessels {width:min(60%,40svh);bottom:100%}}
+</style>
+<svg id="hero-vessels" viewBox="0 0 336 100" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true" focusable="false"></svg>
+<script>
+(() => {
+  const drawing = document.querySelector('#hero-vessels');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const sides = 12;
+  const levels = [0, .08, .22, .43, .62, .8, .95, 1];
+  // Radius at each height, ordered from the foot to the lip.
+  const forms = [
+    {height: 32, radius: [12, 14, 20, 29, 35, 39, 42, 42]}, // serving bowl
+    {height: 76, radius: [13, 16, 25, 29, 24, 12, 11, 14]}, // bud vase
+    {height: 49, radius: [17, 18, 19, 21, 23, 25, 26, 26]}, // beaker
+    {height: 66, radius: [17, 18, 25, 26, 22, 13, 16, 18]}, // carafe
+    {height: 21, radius: [17, 18, 23, 31, 39, 42, 43, 43]}  // shallow dish
+  ];
+  const layers = [.15, .32, .59, .89].map(opacity => {
+    return [.64, 1.85].map(width => {
+      const path = document.createElementNS(drawing.namespaceURI, 'path');
+      path.setAttribute('opacity', opacity);
+      path.setAttribute('stroke-width', width);
+      drawing.append(path);
+      return path;
+    });
+  });
+
+  function render(seconds) {
+    const strokes = layers.map(() => [[], []]);
+    for (let vessel = 0; vessel < 3; vessel++) {
+      const phase = seconds / 8 + vessel * 1.19;
+      const form = forms[Math.floor(phase) % forms.length];
+      const next = forms[(Math.floor(phase) + 1) % forms.length];
+      const t = Math.min(1, Math.max(0, (phase % 1 - .32) / .62));
+      const blend = t * t * (3 - 2 * t);
+      const mix = (a,b) => a + (b-a)*blend;
+      const height = mix(form.height, next.height);
+      const yaw = seconds * Math.PI / 22 + vessel * .68;
+      const rings = levels.map((level, row) => Array.from({length:sides}, (_, side) => {
+        const meridian = 2 * Math.PI * side / sides;
+        const angle = meridian + yaw;
+        const radius = mix(form.radius[row], next.radius[row]);
+        const x = radius * Math.cos(angle);
+        const depth = radius * Math.sin(angle);
+        // The camera looks down slightly. Each foot stays on the same horizontal plane.
+        const perspective = 440 / (440 - depth);
+        const px = 56 + 112 * vessel + x * perspective;
+        const py = 86 + (depth * .24 - level * height * .97) * perspective;
+        return {xy:px.toFixed(2)+' '+py.toFixed(2), depth:Math.sin(angle)};
+      }));
+      function depthLayer(z) { return Math.min(3, Math.floor((z + 1) * 2)); }
+      function edge(a,b) {
+        strokes[depthLayer((a.depth+b.depth)/2)][0].push('M'+a.xy+'L'+b.xy);
+      }
+      rings.forEach((ring, row) => ring.forEach((point, side) => {
+        edge(point, ring[(side+1)%sides]);
+        if (row) edge(point, rings[row-1][side]);
+        strokes[depthLayer(point.depth)][1].push('M'+point.xy+'h.01');
+      }));
+    }
+    layers.forEach((layer, i) => layer.forEach((path, j) => path.setAttribute('d',strokes[i][j].join(''))));
+  }
+
+  let visible = true;
+  let elapsed = 0, previous = null, frame = 0;
+  function tick(now) {
+    frame = 0;
+    if (!drawing.isConnected || !visible || document.hidden || reduced.matches) return;
+    if (previous === null) previous = now;
+    if (now - previous >= 1000 / 30) {
+      elapsed += Math.min(now - previous, 100) / 1000;
+      previous = now;
+      render(elapsed);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  function resume() {
+    cancelAnimationFrame(frame);
+    previous = null;
+    if (visible && !document.hidden && !reduced.matches && drawing.isConnected) frame = requestAnimationFrame(tick);
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    resume();
+  });
+  observer.observe(drawing);
+  render(0);
+  document.addEventListener('visibilitychange', resume);
+  reduced.addEventListener('change', resume);
+  resume();
+})();
+</script>

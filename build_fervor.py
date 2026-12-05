@@ -80,6 +80,8 @@ def build():
     if b'id="fv-startup"' not in studio or b'id="fv-home-stage"' not in studio:
         raise ValueError('The release must contain the Studio loading screen and workspace.')
     landing = art_controls.company((ROOT / 'landing.html').read_text(encoding='utf-8'))
+    vessels = (ROOT / 'hero-vessels.html').read_text(encoding='utf-8')
+    landing = landing.replace('<!-- HERO_VESSELS -->', vessels, 1)
     dates, entries = render_devlog(ROOT / 'devlog.json')
     devlog = (ROOT / 'devlog-template.html').read_text(encoding='utf-8')
     devlog = devlog.replace('{{DATES}}', dates).replace('{{DEVLOG}}', entries)
@@ -119,6 +121,7 @@ def build():
     for source, output in (('studio-entrance.html', 'index.html'), ('offline.html', 'offline.html')):
         page = (ROOT / source).read_text(encoding='utf-8')
         page = page.replace('<!-- ENTRY_HEAD -->', entry_head).replace('<!-- ENTRY_WALL -->', entry_wall)
+        page = page.replace('<!-- HERO_VESSELS -->', vessels, 1)
         page = page.replace('<!-- HOMEPAGE_SIGNATURE -->', signature).replace('</head>', handoff + '</head>', 1)
         (app_dir / output).write_text(page, encoding='utf-8')
     # Old sign-in bookmarks use the same entrance as the company site.
