@@ -218,7 +218,8 @@ by('md-price-model').onclick = async () => {
   const message = get('[data-message]'), offers = get('[data-offers]'), fields = get('fieldset');
   const asset = new Blob([bytes],{type:'application/octet-stream'});
   const production = location.origin === 'https://app.usefervor.com';
-  const endpoint = 'https://fervor-design-chat.onrender.com/api/material-quote';
+  const endpoint = '/api/material-quote';
+  const session = window.FervorHostedSession;
   let request;
   get('[data-model]').textContent = shape.name + ' · ' + finishName;
   for (const [id,[name]] of Object.entries(supplierSites)) supplier.add(new Option(name,id));
@@ -246,11 +247,21 @@ by('md-price-model').onclick = async () => {
       message.textContent = 'Download the STL and open the supplier to request a quote from this edition.';
       return;
     }
+    if (!session?.id || !session.requestCloud) {
+      const signIn = document.createElement('a');
+      signIn.href = '/?entry=signin';
+      signIn.target = '_blank';
+      signIn.rel = 'noopener';
+      signIn.textContent = 'Sign in to FERVOR';
+      message.replaceChildren(signIn, ' for live pricing. You can also download this STL.');
+      return;
+    }
     message.textContent = 'Checking available finishes…';
     try {
-      const response = await fetch(endpoint+'?supplier='+supplier.value,{signal,cache:'no-store',credentials:'omit'});
-      if (!response.ok) throw Error();
+      const response = await session.requestCloud(endpoint+'?supplier='+supplier.value,{signal});
       const catalog = await response.json();
+      if (response.status === 401 && !signal.aborted) { message.textContent = catalog.error; return; }
+      if (!response.ok) throw Error();
       if(signal.aborted)return;
       if (!catalog.available || !catalog.finishes?.length) {
         message.textContent = catalog.available ? 'No supplier finishes are available for quoting.' :
@@ -277,7 +288,7 @@ by('md-price-model').onclick = async () => {
     offers.replaceChildren();fields.disabled=true;
     message.textContent = 'Requesting a price for this STL…';
     try {
-      const response = await fetch(endpoint+'?'+query,{method:'POST',body:asset,signal,credentials:'omit'});
+      const response = await session.requestCloud(endpoint+'?'+query,{method:'POST',body:asset,signal});
       const result = await response.json();
       if(signal.aborted)return;
       if(!response.ok)throw Error(result.error || 'The supplier could not quote this model.');

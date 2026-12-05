@@ -7,15 +7,15 @@
 <!-- HOMEPAGE_SIGNATURE -->
 <div class="entry-progress" role="status"><i aria-hidden="true"></i><span>Opening Studio…</span></div>
 <div class="actions">
-<form id="gate" hidden><div class="password-pill"><input id="pin" data-entrance-password type="password" inputmode="numeric" aria-label="Studio password" placeholder="Studio password" autocomplete="current-password" required><button class="submit" aria-label="Continue" title="Continue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></form>
+<form id="gate" hidden><div class="password-pill"><input id="pin" data-entrance-password type="password" inputmode="numeric" aria-label="Cloud access password" placeholder="Cloud access password" autocomplete="current-password" required><button class="submit" aria-label="Continue" title="Continue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></form>
 
 <form id="request-form" hidden><label for="request-note">What would you like to make? (optional)</label>
 <textarea id="request-note" maxlength="500" rows="3"></textarea><button class="action" type="submit">Send request</button></form>
 <button id="access-option" class="link return-link" type="button" hidden></button>
 <section id="accounts" hidden aria-labelledby="heading"><h2 id="heading" class="visually-hidden">Sign in to FERVOR</h2>
-<div id="google-primary"><div id="google" hidden></div><button id="oauth" type="button" hidden>Sign in with Google</button><button id="retry" type="button" hidden>Retry Google sign-in</button></div><div class="account-links"><span><button id="guest">Sign in as guest</button></span></div></section>
+<div id="google-primary"><div id="google" hidden></div><button id="oauth" type="button" hidden>Sign in with Google</button><button id="retry" type="button" hidden>Retry Google sign-in</button></div></section>
 <p id="notice" role="status" aria-live="polite"></p>
-<nav class="entry-links" aria-label="Studio entrance"><span class="demo-option"><a id="open-demo" href="https://demo.usefervor.com/" aria-describedby="demo-note">Try Stitch and Mold</a><small id="demo-note">(No account needed)</small></span><span class="account-links"><span><a id="request-passcode" href="?entry=request">Request passcode</a></span><span><button id="returning" type="button">Sign in</button></span><span><a id="back-home" href="https://usefervor.com/">Back to home</a></span></span></nav>
+<nav class="entry-links" aria-label="Studio entrance"><span class="demo-option"><a id="open-demo" href="https://demo.usefervor.com/" aria-describedby="demo-note">Try Stitch and Mold</a><small id="demo-note">(No account needed)</small></span><span class="account-links"><span><button id="guest" type="button">Continue as guest</button></span><span><a id="request-passcode" href="?entry=request">Request passcode</a></span><span><button id="returning" type="button">Sign in</button></span><span><a id="back-home" href="https://usefervor.com/">Back to home</a></span></span></nav>
 </div></div></main><script>
 (() => {
   'use strict';
@@ -37,7 +37,6 @@
   function forget(token){
     for(const store of [deviceStore,tabStore]){try{if(store?.getItem(key)===token)store.removeItem(key);}catch{}}
   }
-  const knownKey = '__fervor_profile__:known-account';
   const requestURL = new URL(location.href);
   const entry = requestURL.searchParams.get('entry');
   requestURL.searchParams.set('entry', 'request');
@@ -54,7 +53,7 @@
     requestForm.hidden=!writeNote || requested;
     accessOption.hidden=requested && !writeNote;
     accessOption.textContent=writeNote?'I have the Studio password':'Request access instead';
-    notice.textContent=writeNote?(requested?'Access request received.':''):'Enter the Studio password once to finish signing in.';
+    notice.textContent=writeNote?(requested?'Access request received.':''):'Enter the password once to activate cloud access for this Google account.';
     if(writeNote && !requested) el('request-note').focus();
     if(!writeNote) el('pin').focus();
   }
@@ -66,22 +65,18 @@
       await request('request-access','',{admission:pendingAccount.admission,note:el('request-note').value});
       requested=true;el('request-note').value='';showAdmission(true);
     } catch(error) {
-      if(error.status===410) await showAccount('returning-signin');
+      if(error.status===410) await showAccount();
       notice.textContent=error.message;
     } finally {button.disabled=false;accessOption.disabled=false;}
   };
-  function knownAccount() {
-    try { return localStorage.getItem(knownKey) === 'yes'; } catch { return false; }
-  }
   const rawFetch = window.fetch.bind(window);
-  let ticket, clientId, googleReady, studioDownload, identityButton, mode, generation=0, entering=false;
+  let clientId, googleReady, studioDownload, identityButton, generation=0, entering=false;
 
   async function request(path, token, data = {}) {
     const headers = {'Content-Type':'application/json'};
     if (token) headers.Authorization = 'Bearer ' + token;
-    const response = await rawFetch(api + path, {method:'POST', headers, credentials:'omit', cache:'no-store', body:JSON.stringify(data)});
+    const response = await rawFetch(api + path, {method:'POST', headers, credentials:'omit', redirect:'error', cache:'no-store', body:JSON.stringify(data)});
     const result = await response.json();
-    if (result.ticket) ticket = result.ticket;
     if (!response.ok) throw Object.assign(Error(result.error || 'Studio could not connect. Please try again.'), {status:response.status});
     return result;
   }
@@ -106,12 +101,6 @@
       }).catch(error => { studioDownload=null; throw error; });
     return studioDownload;
   }
-  function resetGate(message='') {
-    busy(false); generation++; entering=false; ticket=''; mode='signin'; gate.hidden=false; choices.hidden=true;
-    requestForm.hidden=true;accessOption.hidden=true;
-    showEntranceOptions(true); el('returning').disabled=false;
-    el('heading').textContent='Studio password'; notice.textContent=message; el('pin').focus();
-  }
   function busy(value) {
     choices.inert=value;
     document.body.classList.toggle('is-opening',value);
@@ -126,9 +115,21 @@
       const token=account.session||restoredToken;
       if(restoredToken&&remembered()!==restoredToken){location.reload();return;}
       if(account.id&&token)remember(token);
-      if (account.id) { try { localStorage.setItem(knownKey,'yes'); } catch {} }
       Object.defineProperty(window, 'FervorHostedSession', {value:Object.freeze({
         id:account.id || '', email:account.email || '',
+        async requestCloud(path, {method = 'GET', body, signal} = {}) {
+          if (!account.id || !token || remembered() !== token) throw Error('Sign in to FERVOR to continue.');
+          const url = new URL(path, api);
+          const allowed = url.pathname === '/api/material-quote' && ['GET', 'POST'].includes(method)
+            || url.pathname === '/api/design-chat' && method === 'POST';
+          if (url.origin !== new URL(api).origin || url.username || url.password || !allowed) {
+            throw Error('Unsupported Studio request.');
+          }
+          const headers = {Authorization: 'Bearer ' + token};
+          if (url.pathname === '/api/design-chat') headers['Content-Type'] = 'application/json';
+          return rawFetch(url, {method, body, signal, headers, credentials:'omit', redirect:'error',
+            referrerPolicy:'no-referrer', cache:'no-store'});
+        },
         driveAccess:() => Date.now() < until - 15000 ? account.driveToken : '',
         async signOut({chooseAccount=false}={}) {
           if (token) await request('logout', token).catch(error => { if (error.status !== 401) throw error; });
@@ -151,52 +152,43 @@
   }
 
   function fail(error) {
-    if(error.status===401) {resetGate(error.message);return;}
     busy(false);notice.textContent=error.message;
   }
-  async function finish(action, authorization) {
+  async function finish(authorization) {
     busy(true);
     try {
-      const result=await request(action,ticket,authorization);
+      const result=await request('returning-signin','',authorization);
       if(result.admission) {
         pendingAccount={...result,driveUntil:Date.now()+Number(result.expiresIn||0)*1000};
-        resetGate();
+        busy(false); choices.hidden=true;
         showAdmission(entry==='request');
         return;
       }
       await enter(result);
     }
-    catch(error) {
-      if (action === 'returning-signin') {busy(false);notice.textContent=error.message;}
-      else fail(error);
-    }
+    catch(error) { fail(error); }
   }
-  async function showAccount(action) {
+  async function showAccount() {
     const version=++generation;
-    mode=action;
-    const returning=mode==='returning-signin';
     pendingAccount=null;
     requested=false;requestForm.hidden=true;accessOption.hidden=true;el('request-note').value='';
     showEntranceOptions(false);
-    choices.toggleAttribute('data-google-only',returning);
-    el('guest').hidden=returning;
+    choices.setAttribute('data-google-only','');
     gate.hidden=true;choices.hidden=false;busy(false);
-    el('heading').textContent=returning&&entry==='request'?'Request access to FERVOR':'Sign in to FERVOR';
+    el('heading').textContent=entry==='request'?'Request access to FERVOR':'Sign in to FERVOR';
     el('google').replaceChildren();el('google').hidden=true;el('retry').hidden=true;
     el('oauth').hidden=false;el('oauth').disabled=true;
     notice.textContent='Loading Google sign-in…';
     try {
-      if(returning) {
-        const config=await request('signin-config','');
-        if(version!==generation) return;
-        clientId=config.clientId;identityButton=config.identityButton;
-      }
+      const config=await request('signin-config','');
+      if(version!==generation) return;
+      clientId=config.clientId;identityButton=config.identityButton;
       if(!clientId) throw Error('Google sign-in is unavailable. Please try again.');
       await loadGoogle();
       if(version!==generation || entering) return;
       if(identityButton) {
         google.accounts.id.initialize({client_id:clientId,auto_select:false,callback:({credential})=>{
-          if(version===generation && !entering) finish(action,{credential});
+          if(version===generation && !entering) finish({credential});
         }});
         el('google').hidden=false;
         google.accounts.id.renderButton(el('google'),{theme:'outline',shape:'pill',size:'large',width:Math.min(400,Math.floor(el('google-primary').clientWidth-4)),text:'signin_with'});
@@ -205,7 +197,7 @@
         const client=google.accounts.oauth2.initCodeClient({
           client_id:clientId,scope:'openid email https://www.googleapis.com/auth/drive.file',
           include_granted_scopes:false,ux_mode:'popup',select_account:entry==='switch',
-          callback:r=>{if(version!==generation || entering)return;if(r.code)finish(action,{code:r.code});else fail(Error('Google sign-in did not finish. Please try again.'));},
+          callback:r=>{if(version!==generation || entering)return;if(r.code)finish({code:r.code});else fail(Error('Google sign-in did not finish. Please try again.'));},
           error_callback:()=>{if(version===generation)fail(Error('Google sign-in closed. You can try again.'));}
         });
         el('oauth').disabled=false;el('oauth').onclick=()=>client.requestCode();
@@ -217,26 +209,21 @@
     event.preventDefault();const submit=gate.querySelector('button');
     submit.disabled=true;el('returning').disabled=true;notice.textContent='Checking password…';
     try {
-      if(pendingAccount) {
-        const account=await request('complete-access','',{password:el('pin').value,admission:pendingAccount.admission});
-        el('pin').value='';
-        await enter({...account,driveToken:pendingAccount.driveToken,expiresIn:Math.max(0,(pendingAccount.driveUntil-Date.now())/1000)});
-        pendingAccount=null;
-        return;
-      }
-      const result=await request('unlock','',{password:el('pin').value});
-      el('pin').value='';clientId=result.clientId;identityButton=result.identityButton;
-      studioHTML().catch(()=>{});showAccount('signin');
+      if(!pendingAccount) return showAccount();
+      const account=await request('complete-access','',{password:el('pin').value,admission:pendingAccount.admission});
+      el('pin').value='';
+      await enter({...account,driveToken:pendingAccount.driveToken,expiresIn:Math.max(0,(pendingAccount.driveUntil-Date.now())/1000)});
+      pendingAccount=null;
     } catch(error) {
-      if(error.status===410) {await showAccount('returning-signin');notice.textContent=error.message;}
+      if(error.status===410) {await showAccount();notice.textContent=error.message;}
       else if(pendingAccount) {showAdmission(false);notice.textContent=error.message;}
-      else resetGate(error.message);
+      else fail(error);
     }
-    finally {submit.disabled=false;el('returning').disabled=false;}
+    finally {if (gate.isConnected) {submit.disabled=false;el('returning').disabled=false;}}
   };
-  el('guest').onclick=()=>enter().catch(fail);
-  el('returning').onclick=()=>showAccount('returning-signin');
-  el('retry').onclick=()=>showAccount(mode);
+  el('guest').onclick=()=>{ generation++; enter().catch(fail); };
+  el('returning').onclick=showAccount;
+  el('retry').onclick=showAccount;
   if (new URLSearchParams(location.hash.slice(1)).has('theme')) {
     if (document.referrer && ['https://usefervor.com','https://www.usefervor.com','https://app.usefervor.com'].includes(new URL(document.referrer).origin)) {
       el('back-home').addEventListener('click',event => {
@@ -245,24 +232,28 @@
       });
     }
   }
+  const wantsCloud = ['signin', 'request', 'switch'].includes(entry);
+  function openRequestedView() {
+    if (wantsCloud) showAccount();
+    else enter().catch(error => { showEntranceOptions(true); fail(error); });
+  }
   const saved=remembered();
   if(saved){
     gate.hidden=true;busy(true);
     request('session',saved).then(account=>enter(account,saved)).catch(error=>{
       if(error.status===401) {
         forget(saved);
-        if(entry==='password') resetGate(); else showAccount('returning-signin');
+        showAccount();
       } else {
         busy(false);gate.hidden=true;choices.hidden=false;
         el('heading').textContent='Reconnect to Studio';notice.textContent='Your sign-in is saved. Check your connection and try again.';
-        el('guest').hidden=true;el('retry').hidden=false;el('retry').textContent='Try again';el('retry').onclick=()=>location.reload();
+        el('oauth').hidden=true;el('retry').hidden=false;el('retry').textContent='Try again';el('retry').onclick=()=>location.reload();
       }
     });
-  } else if((knownAccount() && entry!=='password') || entry==='request' || entry==='signin' || entry==='switch') showAccount('returning-signin');
-  else gate.hidden=false;
+  } else openRequestedView();
   // Select the initial screen and measure its logo and pill before the browser paints the controls.
   window.alignStudioHero?.();
   document.documentElement.removeAttribute('data-entry-pending');
   if (!gate.hidden && (entry==='password' || location.hash)) el('pin').focus({preventScroll:true});
 })();
-</script></body></html>
+</script><footer><a href="https://usefervor.com/privacy.html">Privacy</a> · <a href="https://usefervor.com/terms.html">Terms</a></footer></body></html>

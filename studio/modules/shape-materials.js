@@ -33,7 +33,7 @@
   const config=configFor(s,id);
   return config?L.finishKey(config):id==='concept:custom'?'custom':id.replace('concept:','');
  }
-{{FV:file:mold-kitchen-use.js}}
+{{FV:file:studio/mold/mold-kitchen-use.js}}
  function createPicker(prefix){
  const studio=prefix==='ms';
  const by=id=>document.getElementById(studio&&id.startsWith('md-')?'ms-'+id.slice(3):id);

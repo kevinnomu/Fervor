@@ -36,7 +36,7 @@ function mount(config){const root=document.querySelector(config.root),legacy=roo
  const appearance = top.querySelector('.fv85-appearance');
  const actions = top.querySelector('.fv85-app-actions');
  const menu = more.querySelector('.fv83-menu');
-{{FV:file:mold-menu.js}} function placeUtilities() {
+{{FV:file:studio/mold/mold-menu.js}} function placeUtilities() {
   if (compact.matches) menu.prepend(appearance);
   else actions.prepend(appearance);
  }

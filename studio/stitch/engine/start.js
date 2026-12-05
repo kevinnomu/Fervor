@@ -1,0 +1,1 @@
+setSettings(DEFAULTS);bindGarment();bindControls();attachStitchHints();initCreationStudio();setTool('select');window.FervorWorkspace.initialized=window.FervorWorkspace.newBlank('Untitled');

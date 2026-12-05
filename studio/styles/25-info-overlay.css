@@ -41,7 +41,7 @@ body.fv-theme-art #fervor-home #fv-art-info-toggle{
 #fv-art-info-toggle svg,.fv-art-mini svg{width:19px;height:19px;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 3px #000c)}
 #fv-art-info-toggle:hover svg,.fv-art-mini button:hover svg{filter:drop-shadow(0 0 5px #ffecd9)}
 .fv-art-chrome :is(.fv-art-mini,.fv-art-dock-actions,#fv-art-browser,.fv-browse-card-actions) :is([data-art="favorite"],.fv-browse-like)[aria-pressed="true"] svg{fill:currentColor}
-{{FV:file:mobile-art-home.css}}
+{{FV:file:studio/home/mobile-art-home.css}}
 .fv-art-chrome :is(button,select,input):focus-visible{outline:2px solid var(--art-focus);outline-offset:3px}
 
 body.fv-theme-art #fervor-home #fv-art-bar{

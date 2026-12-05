@@ -1,4 +1,4 @@
-{{FV:file:mold-panel-width.js}}
+{{FV:file:studio/mold/mold-panel-width.js}}
 (() => {
   function setup(rail,stitch){
     if(!rail || rail.querySelector('.md-tool-list'))return;
@@ -225,8 +225,8 @@
   window.FervorModelOutput = {update(dimensions) { size = dimensions; revision++; paint(); }};
 })();
 
-{{FV:file:inspection.js}}
-{{FV:file:suite-panels.js}}
+{{FV:file:studio/mold/inspection.js}}
+{{FV:file:studio/suite/suite-panels.js}}
 (() => {
   const by = id => document.getElementById(id);
   const rails = '.md-rail,#fv22-toolrail,.bay-rail,.fvv-tools,.fv8-fab-tools';

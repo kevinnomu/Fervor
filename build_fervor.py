@@ -99,12 +99,12 @@ def build():
     for alias in ('signin.html', 'account-studio.html'):
         (app_dir / alias).write_text(redirect, encoding='utf-8')
     (app_dir / 'studio.html').write_bytes(studio.encode('utf-8'))
-    welcome = landing.replace('https://app.usefervor.com/offline.html', './offline.html').replace('https://app.usefervor.com', './index.html').replace(
-        f'href="/{RELEASE}" download', 'href="./index.html" download="FERVOR_Studio.html"')
+    welcome = landing.replace('https://app.usefervor.com/offline.html', './offline.html').replace(
+        'https://app.usefervor.com', './index.html')
     (app_dir / 'welcome.html').write_text(welcome, encoding='utf-8')
     # Keep the public homepage verified for FERVOR's Google OAuth brand.
     landing = once(landing, '</head>', '<meta name="google-site-verification" content="uFmerK9e9kKx9kn0UwcuT17QfPAu49WS88f6GFX0kfI"></head>', 'landing.html')
-    (home_dir / 'index.html').write_text(landing.replace(f'/{RELEASE}', './' + RELEASE), encoding='utf-8')
+    (home_dir / 'index.html').write_text(landing, encoding='utf-8')
     (home_dir / RELEASE).unlink(missing_ok=True)
     for directory in (app_dir, home_dir):
         # Render can retain a removed static asset across deploys. Overwrite the old
@@ -114,19 +114,6 @@ def build():
                 'Download FERVOR Studio with your Studio password at https://app.usefervor.com/offline.html\\n', compress_type=ZIP_DEFLATED)
         for name in ('privacy.html', 'terms.html'):
             copyfile(ROOT / name, directory / name)
-        for page in directory.glob('*.html'):
-            if page.name in ('studio.html','privacy.html','terms.html','offline.html'):
-                continue
-            html = page.read_text(encoding='utf-8')
-            html = re.sub(r'<a\b[^>]*>', download_link, html, flags=re.I)
-            if page.name in ('index.html','welcome.html'):
-                links = '<a href="https://usefervor.com/privacy.html">Privacy</a> · <a href="https://usefervor.com/terms.html">Terms</a>'
-                if '</div></footer>' in html:
-                    html = once(html, '</div></footer>', links + '</div></footer>', page.name)
-                else:
-                    html = once(html, '</body>', '<footer>' + links + '</footer></body>', page.name)
-            page.write_text(html, encoding='utf-8')
-
         install_favicons(directory)
 
 
@@ -157,15 +144,6 @@ def install_favicons(directory):
             raise ValueError(f'Missing document charset in {page.name}')
         start = charset.end()
         page.write_bytes(html[:start] + ''.join(tags).encode() + html[start:])
-
-
-def download_link(match):
-    tag = match.group()
-    target = re.search(r'\bhref="([^"]+)"', tag, re.I)
-    if not target or target[1].split('?', 1)[0].rsplit('/', 1)[-1] not in (STUDIO_PACKAGE, RELEASE):
-        return tag
-    tag = tag[:target.start(1)] + 'https://app.usefervor.com/offline.html' + tag[target.end(1):]
-    return re.sub(r'\sdownload(?:="[^"]*")?(?=[\s>])', '', tag, flags=re.I)
 
 
 if __name__ == '__main__':

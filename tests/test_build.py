@@ -68,6 +68,16 @@ class ReleaseTests(unittest.TestCase):
                 for asset in re.findall(r'(?:product-examples|about-art|gallop-samples)/[\w.-]+\.(?:jpg|webp)', text):
                     self.assertTrue((root / asset).is_file(), f'{path.name}: {asset}')
 
+    def test_public_pages_link_to_password_gated_download(self):
+        for directory in ('app', 'landing'):
+            for page in (ROOT / 'dist' / directory).glob('*.html'):
+                if page.name == 'studio.html':
+                    continue
+                targets = re.findall(r'<a\b[^>]*?href="([^"]+)"', page.read_text(), re.I)
+                for target in targets:
+                    name = target.split('?', 1)[0].rsplit('/', 1)[-1]
+                    self.assertNotIn(name, ('FERVOR_9_1_12_MVP.html', 'FERVOR_Studio_Offline.zip'), page.name)
+
     def test_demo_assets_are_current(self):
         import hashlib
         demo = ROOT / 'dist/demo'

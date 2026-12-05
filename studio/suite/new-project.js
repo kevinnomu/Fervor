@@ -1,18 +1,14 @@
-// This picker shares the same shapes and preview renderer as Shape Builder.
-dialog.querySelector('#fv-new-heading').textContent='New Project';
-const workspaceField=form.elements.workspace;
-const workspaceSection=document.createElement('section');
-workspaceSection.className='studio-template-head';
-workspaceSection.innerHTML='<h3 id="studio-workspace-label">Workspace</h3><div class="studio-choices" role="group" aria-labelledby="studio-workspace-label"></div>';
-const oldLabel=workspaceField.closest('label');
-oldLabel.replaceWith(workspaceSection);
-const workspaceChoices=workspaceSection.querySelector('.studio-choices');
-const workspaceValue=document.createElement('input');
-workspaceValue.type='hidden';workspaceValue.name='workspace';workspaceSection.append(workspaceValue);
-const templates=document.createElement('section');
-templates.className='studio-templates';
-templates.innerHTML='<div class="studio-template-head"><h3 id="studio-shape-label">Choose a shape</h3><div class="studio-choices" role="group" aria-label="Shape categories"></div></div><div class="studio-tiles" role="group" aria-label="Starting shape"></div>';
-workspaceSection.after(templates);
+const dialog = document.createElement('dialog');
+dialog.id = 'fv-new-project';
+dialog.className = 'fv-app-dialog';
+dialog.setAttribute('aria-labelledby', 'fv-new-heading');
+dialog.innerHTML = `{{FV:file:studio/suite/new-project-form.html}}`;
+document.body.append(dialog);
+const form = dialog.querySelector('form');
+const workspaceValue = form.elements.workspace;
+const workspaceChoices = form.querySelector('[aria-label="Workspace"]');
+const templates = form.querySelector('.studio-templates');
+const promptButton = form.querySelector('[data-start-prompt]');
 const categories=templates.querySelector('.studio-choices'),tiles=templates.querySelector('.studio-tiles');
 let selectedTemplate='',category='';
 function choice(group,label,value,choose){
@@ -23,15 +19,13 @@ function choice(group,label,value,choose){
 function markChoice(group,value){
  for(const button of group.children)button.setAttribute('aria-pressed',String(button.dataset.choice===value));
 }
-for(const option of [...workspaceField.options].reverse()){
- choice(workspaceChoices,option.value==='mold'?'Mold':option.textContent,option.value,value=>{
-   if(workspaceValue.value===value)return;
-   workspaceValue.value=value;loadTemplates();
- });
+for (const button of workspaceChoices.children) {
+  button.addEventListener('click', () => {
+    if (workspaceValue.value === button.dataset.choice) return;
+    workspaceValue.value = button.dataset.choice;
+    loadTemplates();
+  });
 }
-const promptButton=document.createElement('button');
-promptButton.type='submit';promptButton.dataset.startPrompt='';promptButton.textContent='Start from prompt';
-form.querySelector('footer [data-primary]').after(promptButton);
 function syncPrompt(){
  promptButton.disabled=!navigator.onLine||dialog.dataset.creating==='true';
  promptButton.textContent=navigator.onLine?'Start from prompt':'Start from prompt · Offline';
@@ -111,6 +105,9 @@ function paintTemplates(){
   image.src=window.FervorExamples.studioImage(name) || window.FervorExamples.basePreview(name,'clay').src;image.alt='';image.loading='lazy';
   label.textContent=name;tile.append(image,label);
   tile.onclick=()=>{selectedTemplate=name;suggestName();for(const b of tiles.children)b.setAttribute('aria-pressed',String(b===tile));};
+  tile.addEventListener('dblclick', () => {
+   if (!dialog.dataset.creating && selectedTemplate === name) form.requestSubmit(form.querySelector('[data-primary]'));
+  });
   tiles.append(tile);
  }
 }
@@ -122,6 +119,65 @@ function loadTemplates(){
  categories.replaceChildren();
  function pick(value){category=value;markChoice(categories,value);paintTemplates();}
  choice(categories,'Featured','',pick);
- for(const group of window.FervorExamples.baseGroups())choice(categories,group.category,group.category,pick);
+ for(const group of window.FervorExamples.baseGroups()){
+  const label=({'Outline shapes & functional blanks':'Blanks','3D solids':'Solids'})[group.category] || group.category;
+  choice(categories,label,group.category,pick);
+ }
  selectedTemplate='';pick('');
 }
+
+const closeButtons = [...dialog.querySelectorAll('[data-close], [data-cancel]')];
+const createButton = form.querySelector('[data-primary]');
+const status = dialog.querySelector('[role=status]');
+
+for (const button of closeButtons) button.onclick = () => dialog.close();
+
+function setCreating(creating) {
+  if (creating) dialog.dataset.creating = 'true';
+  else delete dialog.dataset.creating;
+  createButton.disabled = creating;
+  createButton.textContent = creating ? 'Creating…' : 'Create Project';
+  for (const button of closeButtons) button.disabled = creating;
+  syncPrompt();
+}
+
+form.onsubmit = async event => {
+  event.preventDefault();
+  const fromPrompt = event.submitter === promptButton;
+  const workspace = workspaceValue.value;
+  if (dialog.dataset.creating || (fromPrompt && !navigator.onLine)) return;
+  if (!['stitch', 'mold'].includes(workspace)) return;
+
+  setCreating(true);
+  try {
+    const name = typedName ? (nameField.value.trim() || 'Untitled') : baseName();
+    await createNamedProject(workspace, selectedTemplate, name, !typedName, fromPrompt);
+    dialog.close();
+    if (fromPrompt) {
+      const stage = workspace === 'mold' ? '#ms-stage' : '#sl-viewport';
+      document.querySelector(stage + ' .dc-card:not([hidden]) textarea')?.focus();
+    }
+  } catch (error) {
+    status.textContent = error.message;
+    if (!dialog.open) dialog.showModal();
+  } finally {
+    setCreating(false);
+  }
+};
+
+dialog.addEventListener('cancel', event => {
+  if (dialog.dataset.creating) event.preventDefault();
+});
+
+window.FervorNewProject = {
+  show(workspace = 'mold') {
+    workspaceValue.value = workspace === 'mold' ? 'mold' : 'stitch';
+    nameField.value = '';
+    status.textContent = '';
+    beginNames();
+    loadTemplates();
+    if (!dialog.open) dialog.showModal();
+    nameField.focus();
+    nameField.select();
+  }
+};

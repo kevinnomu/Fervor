@@ -155,7 +155,7 @@ library.append(photoInput);
 library.querySelector('[data-upload]').onclick=()=>photoInput.click();
 photoInput.onchange=()=>{const files=[...photoInput.files];photoInput.value='';openPhotos(files).catch(window.FervorApp.report);};
 
-{{FV:file:bay-storage.js}}function selectFilter(value){filter=['all','stitch','mold'].includes(value)?value:'all';for(const b of library.querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===filter));by('mvp-bay-filter-label').textContent=filter==='all'?'All projects':filter==='stitch'?'Stitch':'Mold';}
+{{FV:file:studio/bay/bay-storage.js}}function selectFilter(value){filter=['all','stitch','mold'].includes(value)?value:'all';for(const b of library.querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===filter));by('mvp-bay-filter-label').textContent=filter==='all'?'All projects':filter==='stitch'?'Stitch':'Mold';}
 function updated(row){const value=row.modified||row.updated||row.created||0;return typeof value==='number'&&Number.isFinite(value)?value:Date.parse(value)||0;}
 function ordered(list){const sort=by('mvp-bay-sort').value,byName=(a,b)=>names.compare(String(a.name||'Untitled'),String(b.name||'Untitled'))||String(a.id).localeCompare(String(b.id));return list.sort((a,b)=>sort==='name-asc'?byName(a,b):sort==='name-desc'?-byName(a,b):(sort==='oldest'?updated(a)-updated(b):updated(b)-updated(a))||byName(a,b));}
 const escapeName=name=>String(name||'Untitled').replace(/[\\/:*?"<>|]/g,'_');

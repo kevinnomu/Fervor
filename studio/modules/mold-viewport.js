@@ -1,5 +1,5 @@
 /* One camera projects both the drafting grid and the exported mesh. */
-{{FV:file:wood-grain.js}}
+{{FV:file:studio/mold/wood-grain.js}}
 window.MoldViewport = function(stage) {
   const grid=stage.querySelector('#md-grid'), surface=stage.querySelector('#md-surface');
   const ctx=grid.getContext('2d');

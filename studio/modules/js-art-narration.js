@@ -56,7 +56,7 @@ function init(){
   try{speechSynthesis.speak(speech);}
   catch(_){fail(task,'The device voice could not play.');}
  }
-{{FV:file:artwork-voice.js}}
+{{FV:file:studio/home/artwork-voice.js}}
  async function toggle(controls,description){
   if(active?.controls===controls){stop();return;}
   stop(undefined,false);

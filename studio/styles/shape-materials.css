@@ -1,4 +1,4 @@
-{{FV:file:mold-kitchen-use.css}}
+{{FV:file:studio/mold/mold-kitchen-use.css}}
 /* A single material workflow in the existing Fervor inspector. */
 #fv-mold.md-material-picker-ready :is(#md-material-picker,#ms-material-picker){color:var(--fx-text);font-size:12px;min-width:0}
 #fv-mold.md-material-picker-ready :is(#md-quick-material-row,:is(#md-material-policy,#ms-material-policy)){display:none!important}

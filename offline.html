@@ -29,10 +29,21 @@
 <script>
 document.getElementById('signin').hash=location.hash;
 const form=document.querySelector('form'),button=form.querySelector('button'),password=document.querySelector('#password'),statusText=document.querySelector('#status');
+let savedSession = '';
+const sessionKey = '__fervor_profile__:hosted-session';
+try { savedSession = localStorage.getItem(sessionKey) || sessionStorage.getItem(sessionKey) || ''; } catch {}
+function showDownloadMode() {
+  password.hidden = Boolean(savedSession);
+  password.required = !savedSession;
+  if (savedSession) button.focus();
+}
+showDownloadMode();
 form.addEventListener('submit',async event=>{
  event.preventDefault(); if(button.disabled)return;button.disabled=true;statusText.textContent='Preparing your download…';
  try{
-  const response=await fetch('https://fervor-design-chat.onrender.com/api/account/offline-download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:password.value}),cache:'no-store'});
+  const response=await fetch('https://fervor-design-chat.onrender.com/api/account/offline-download',{method:'POST',headers:{'Content-Type':'application/json',...(savedSession ? {Authorization:'Bearer '+savedSession} : {})},
+    body:JSON.stringify(savedSession ? {} : {password:password.value}),cache:'no-store',credentials:'omit',redirect:'error'});
+  if(response.status===401){savedSession='';showDownloadMode();}
   if(!response.ok){const info=await response.json().catch(()=>({}));throw new Error(info.error||'Download unavailable. Please try again.');}
   if(response.headers.get('content-type')!=='application/zip')throw new Error('Download unavailable. Please try again.');
   const url=URL.createObjectURL(await response.blob());const link=document.createElement('a');link.href=url;link.download='FERVOR_Studio_Offline.zip';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);

@@ -47,7 +47,7 @@ window.MoldBuilderDetails=(()=>{
    if(style==='recurve')bulge=reach*b*(1-.27*Math.sin(3*Math.PI*t));
    const attachmentRadius=horizontal?MoldMesh.crossRadius(p,rad(p,z),theta):((1-t)*MoldMesh.crossRadius(p,rad(p,mid+half),a0)+t*MoldMesh.crossRadius(p,rad(p,mid-half),a0));const r=(p.handleFit==='fixed'?attachmentRadius:MoldMesh.crossRadius(p,rad(p,z),theta))-embed+bulge;return [r*Math.cos(theta),r*Math.sin(theta),zz];
   });
-  {{FV:file:handle-roots.js}}
+  {{FV:file:studio/mold/handle-roots.js}}
   const rings=centers.map((c,i)=>{
    const tangent=norm(vsub(centers[Math.min(n,i+1)],centers[Math.max(0,i-1)]));
    const ref=horizontal?[0,0,1]:[-Math.sin(a0),Math.cos(a0),0];const normal=norm(cross(ref,tangent)),binormal=norm(cross(tangent,normal));

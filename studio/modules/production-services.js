@@ -294,7 +294,7 @@ if (account?.id) {
       status(actual,'Saved to Google Drive');
     } finally {restoring=false;}
   }
-{{FV:file:drive-account.js}}  window.FervorDriveSync={accountStatus,projectState,exportProjects,authorize,list,open,edited,exported,cloudStatus,projectId,afterDownload,credential:token,
+{{FV:file:studio/account/drive-account.js}}  window.FervorDriveSync={accountStatus,projectState,exportProjects,authorize,list,open,edited,exported,cloudStatus,projectId,afterDownload,credential:token,
     hasPending:id=>{const row=read(id);return row?.dirty || row?.pending;},
     saved:project=>queue(project).catch(e=>fail(project.doc.id,e)),
     flush:kind=>['stitch','mold'].includes(kind)?capture(kind,projectId(kind)):undefined,
@@ -345,24 +345,21 @@ if (account?.id) {
         }
       } catch (error) { fail(error.message); }
     }
-    const hosted = window.FervorHostedSession;
-    const sync=window.FervorDriveSync;
-    const current = sync?.credential() || hosted?.driveAccess?.();
+    const sync = window.FervorDriveSync;
+    if (!window.FervorHostedSession?.id || !sync) {
+      dialog.querySelector('header + p').textContent = 'Sign in to save and reopen projects in Google Drive. Your guest project stays open here.';
+      connect.textContent = 'Sign in to FERVOR';
+      connect.disabled = false;
+      connect.onclick = () => window.open('/?entry=signin', '_blank', 'noopener');
+      return;
+    }
+    const current = sync.credential();
     if (current) useToken(current);
     else connect.disabled = false;
     connect.onclick = async () => {
       connect.disabled = true;
-      try {
-        if(sync){await useToken(await sync.authorize());return;}
-        await loadGoogle();
-        const client = google.accounts.oauth2.initTokenClient({
-          client_id:settings.driveClientId, scope:driveScope, include_granted_scopes:false,
-          ...(hosted?.email ? {login_hint:hosted.email} : {}),
-          error_callback:() => fail('Sign-in did not complete.'),
-          callback:response => useToken(response.access_token)
-        });
-        client.requestAccessToken({prompt:hosted?.email ? '' : 'select_account'});
-      } catch (error) { fail(error.message); }
+      try { await useToken(await sync.authorize()); }
+      catch (error) { fail(error.message); }
     };
     open.onclick=async () => {
       open.disabled=true;

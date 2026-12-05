@@ -20,7 +20,7 @@ With Node.js installed, run `python3 tests/check_scripts.py` to parse the execut
 
 Open the named source file for the feature. The Studio document sets the execution order and embeds each module with `{{FV:file:path}}`. Binary assets use `{{FV:base64:path}}`. Paths start at the repository root. Studio checks every source file under its directory and the shared inputs listed in its inventory. Missing, duplicate, circular, and unused module includes fail the build. The release check also validates the mapping between the editor and its standalone preview.
 
-The company pages use one header, stylesheet, radio script and controls. The public demo and company showcases share their page templates. Named demo sections in those templates select the appropriate controls for each edition. The older root MVP HTML, release ZIP and Python patch scripts are historical inputs. The three current builds run independently of them.
+The company pages use one header, stylesheet, radio script and controls. The public demo and company showcases share their page templates. Named demo sections in those templates select the appropriate controls for each edition. Workspace-specific sources live under `studio/account`, `studio/bay`, `studio/home`, `studio/mold`, `studio/stitch`, and `studio/suite`. The Stitch engine entry declares the initialization order of its feature files. New Project renders its form directly from its template.
 
 ## Hosting and offline use
 

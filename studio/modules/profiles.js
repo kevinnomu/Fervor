@@ -58,12 +58,12 @@ async function backup(){
 }
 function signInLink(label){
  const link=document.createElement('a');
- link.href='https://app.usefervor.com/';
+ link.href='https://app.usefervor.com/?entry=signin';
  link.target='_blank';link.rel='noopener noreferrer';link.className='fv-profile-signin';
  link.textContent=label;link.title='Open FERVOR sign-in in a new tab';
  return link;
 }
-{{FV:file:account-panel.js}}function mount(){
+{{FV:file:studio/account/account-panel.js}}function mount(){
  if(dialog)return;
  dialog=document.createElement('dialog');dialog.id='fv-profiles';dialog.className='fv-profiles fv-app-dialog';dialog.setAttribute('aria-labelledby','fv-profiles-title');
  dialog.innerHTML='<header><div><small>FERVOR'+(mvp?' MVP':'')+' · '+labels[identity.kind]+'</small><h2 id="fv-profiles-title">'+(mvp?'Library':'Profiles')+'</h2></div><button type="button" data-profile-close aria-label="Close '+(mvp?'library options':'profiles')+'">×</button></header><div data-profile-choices><p class="fv-profiles-intro">'+(mvp?'Keep your projects in the Local library, or use an empty temporary Guest session.':'Projects, settings and connections belong to the profile you open.')+'</p><div class="fv-profile-list"></div><p class="fv-profile-footnote"></p></div><section data-profile-discard hidden><h3>End this Guest session?</h3><p>Guest projects and settings will be discarded. Files you explicitly exported will remain.</p><div class="fv-profile-discard-actions"><button type="button" data-guest-backup>Export session backup…</button><button type="button" data-keep-guest>Keep working</button><button type="button" data-end-guest>End Guest</button></div></section><output data-profile-status role="status" aria-live="polite"></output>';

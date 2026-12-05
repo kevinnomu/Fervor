@@ -1,5 +1,5 @@
 /* Mesh coordinates and STL exports use millimeters. Z is the build direction. */
-{{FV:file:utensils.js}}
+{{FV:file:studio/mold/utensils.js}}
 window.MoldMesh = (() => {
   const example = [20, 27, 32, 33, 31, 26, 17, 13, 13.5];
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));

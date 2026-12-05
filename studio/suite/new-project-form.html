@@ -1,0 +1,27 @@
+<form>
+  <header>
+    <h2 id="fv-new-heading">New Project</h2>
+    <button type="button" data-close aria-label="Close new project">×</button>
+  </header>
+  <section class="studio-template-head">
+    <div class="studio-choices" role="group" aria-label="Workspace">
+      <button type="button" data-choice="mold">Mold</button>
+      <button type="button" data-choice="stitch">Stitch</button>
+    </div>
+    <input type="hidden" name="workspace">
+  </section>
+  <section class="studio-templates">
+    <div class="studio-template-head">
+      <h3 id="studio-shape-label">Choose a shape</h3>
+      <div class="studio-choices" role="group" aria-label="Shape categories"></div>
+    </div>
+    <div class="studio-tiles" role="group" aria-label="Starting shape"></div>
+  </section>
+  <label>Project name<input name="name" maxlength="100" placeholder="Untitled"></label>
+  <p role="status"></p>
+  <footer>
+    <button type="button" data-cancel>Cancel</button>
+    <button type="submit" data-primary>Create Project</button>
+    <button type="submit" data-start-prompt>Start from prompt</button>
+  </footer>
+</form>

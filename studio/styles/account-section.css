@@ -1,4 +1,4 @@
-{{FV:file:account-panel.css}}/* Profile identity stays visible without replacing the existing workspace frame. */
+{{FV:file:studio/account/account-panel.css}}/* Profile identity stays visible without replacing the existing workspace frame. */
 .fv-home-profile{display:flex;align-items:center;margin-inline-start:auto;padding:0 .4rem}
 html body .fv-profile-button{font:600 10px/1.1 "IBM Plex Mono",monospace;letter-spacing:.025em;border:1px solid currentColor!important;border-radius:999px!important;padding:5px 8px!important;white-space:nowrap;background:transparent!important;color:inherit!important;min-width:0!important;min-height:0!important;width:auto!important;height:auto!important;opacity:.82;cursor:pointer}
 .fv85-brand>.fv-profile-button{margin-inline-start:4px}
