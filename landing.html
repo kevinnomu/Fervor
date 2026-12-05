@@ -1188,11 +1188,11 @@ window.FervorGarmentShapes = (() => {
   let timer, heldImage;
   function appearance() {
     const root = document.documentElement;
-    const theme = root.dataset.theme;
+    const theme = root.hasAttribute('data-art-light') ? 'art-light' : root.dataset.theme;
     const params = new URLSearchParams({theme});
-    const mark = document.getElementById('wordmark-slot').getBoundingClientRect();
+    const mark = (document.querySelector('.moving-mark') || document.getElementById('wordmark-slot')).getBoundingClientRect();
     if (mark.width && mark.height) {
-      const center = (mark.top + scrollY + mark.height / 2) / innerHeight;
+      const center = (mark.top + mark.height / 2) / innerHeight;
       params.set('logo', [mark.width, mark.height, center, document.documentElement.clientWidth]
         .map(value => Number(value.toFixed(4))).join(','));
     }
