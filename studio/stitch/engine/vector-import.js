@@ -1,21 +1,49 @@
 const FV_JEF_THREADS=[];for(let code=1,hex;(hex=JefCore.threadHex(code));code++)FV_JEF_THREADS.push([code,hex]);
 function fvNearestJefThread(hex){if(!/^#[0-9a-f]{6}$/i.test(hex||''))return 1;const [r,g,b]=hexToRgb(hex);let best=1,score=Infinity;
  for(const [code,h] of FV_JEF_THREADS){const [R,G,B]=hexToRgb(h),rm=(r+R)/2,d=(2+rm/256)*(r-R)**2+4*(g-G)**2+(2+(255-rm)/256)*(b-B)**2;if(d<score){score=d;best=code;}}return best;}
-function fvFlattenVectorContour(c,map){
+// Cubic handles are authoritative; sampled rings are only the stitch-engine view.
+// Tolerance is measured after mapping into physical output coordinates.
+function fvFlattenVectorContour(c,map,tolerance=.025){
  const nodes=(c&&Array.isArray(c.nodes)?c.nodes:[]).filter(p=>Number.isFinite(+p.x)&&Number.isFinite(+p.y));
  if(nodes.length<2)return [];
  const closed=c.closed!==false,last=closed?nodes.length:nodes.length-1,out=[map(nodes[0])];
- for(let i=0;i<last;i++){
-  const a=nodes[i],b=nodes[(i+1)%nodes.length];
-  if(!a.out&&!b.in){out.push(map(b));continue;}
-  const c1=a.out||a,c2=b.in||b,A=map(a),C1=map(c1),C2=map(c2),B=map(b);
-  // Adaptive subdivision from the control polygon length keeps curves smooth at any size.
-  const span=Math.hypot(C1.x-A.x,C1.y-A.y)+Math.hypot(C2.x-C1.x,C2.y-C1.y)+Math.hypot(B.x-C2.x,B.y-C2.y),sections=Math.max(2,Math.min(160,Math.ceil(span/.3)));
-  for(let j=1;j<=sections;j++){const t=j/sections,q=1-t;out.push({x:q*q*q*A.x+3*q*q*t*C1.x+3*q*t*t*C2.x+t*t*t*B.x,y:q*q*q*A.y+3*q*q*t*C1.y+3*q*t*t*C2.y+t*t*t*B.y});}
+ const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const deviation=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;if(!l)return distance(p,a);const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);};
+ const tol=Math.max(.002,Number(tolerance)||.025);
+ function flatten(a,b,c,d,depth){
+  const span=distance(a,b)+distance(b,c)+distance(c,d),chord=distance(a,d);
+  if(depth>=17||(Math.max(deviation(b,a,d),deviation(c,a,d))<=tol&&span-chord<=tol*2)){out.push(d);return;}
+  const ab=midpoint(a,b),bc=midpoint(b,c),cd=midpoint(c,d),abc=midpoint(ab,bc),bcd=midpoint(bc,cd),m=midpoint(abc,bcd);
+  flatten(a,ab,abc,m,depth+1);flatten(m,bcd,cd,d,depth+1);
  }
- if(closed&&Math.hypot(out[0].x-out.at(-1).x,out[0].y-out.at(-1).y)>1e-6)out.push({...out[0]});
- return out;
+ for(let i=0;i<last;i++){const a=nodes[i],b=nodes[(i+1)%nodes.length];if(!a.out&&!b.in)out.push(map(b));else flatten(map(a),map(a.out||a),map(b.in||b),map(b),0);}
+ if(closed&&distance(out[0],out.at(-1))>1e-8)out.push({...out[0]});return out;
 }
+function fvMapCurves(curves,map){return curves.map(c=>({closed:c.closed!==false,nodes:c.nodes.map(p=>({...map(p),...(p.in?{in:map(p.in)}:{}),...(p.out?{out:map(p.out)}:{})}))}));}
+// Fit conservative cubic tangents to traced outlines where font outlines are unavailable.
+// Long straight sections and intentional corners stay straight; only smooth runs get handles.
+function fvFitContour(points){
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const closed=points.length>3&&distance(points[0],points.at(-1))<1e-7;
+ const src=(closed?points.slice(0,-1):points).filter((p,i,a)=>!i||distance(p,a[i-1])>1e-7),n=src.length;
+ const nodes=src.map(p=>({x:p.x,y:p.y}));if(n<3)return {closed,nodes};
+ const unit=(x,y)=>{const d=Math.hypot(x,y)||1;return{x:x/d,y:y/d};};
+ const smooth=src.map((p,i)=>{if(!closed&&(i===0||i===n-1))return null;
+  const a=src[(i+n-1)%n],b=src[(i+1)%n],u=unit(p.x-a.x,p.y-a.y),v=unit(b.x-p.x,b.y-p.y),dot=u.x*v.x+u.y*v.y;
+  if(dot<Math.cos(52*Math.PI/180))return null;return unit(u.x+v.x,u.y+v.y);
+ });
+ for(let i=0;i<(closed?n:n-1);i++){const j=(i+1)%n,a=src[i],b=src[j],len=distance(a,b);if(len<1e-7)continue;
+  const u=unit(b.x-a.x,b.y-a.y),ta=smooth[i],tb=smooth[j];
+  // If either side is a real corner, use its chord direction on that side.
+  if(!ta&&!tb)continue;const da=ta||u,db=tb||u;
+  if(Math.abs(u.x*da.y-u.y*da.x)<.005&&Math.abs(u.x*db.y-u.y*db.x)<.005)continue;
+  const step=len/3;
+  nodes[i].out={x:a.x+da.x*step,y:a.y+da.y*step};nodes[j].in={x:b.x-db.x*step,y:b.y-db.y*step};
+ }
+ return {closed,nodes};
+}
+function fvCurveRings(curves,factor=1){return curves.map(c=>fvFlattenVectorContour(c,p=>({x:p.x*factor,y:p.y*factor}),.025).map(p=>({x:p.x/factor,y:p.y/factor})));}
 // Even stitch spacing along a polyline. Sharp corners (>30°) always get a needle point; only
 // corners closer than 0.3 mm merge, so small lettering keeps its shape.
 function fvResample(points,step,keepCorners=true){
@@ -419,6 +447,7 @@ function fvRegenerateLayer(L){
  if(Math.abs(sx-1)>1e-6||Math.abs(sy-1)>1e-6){
   const scale=p=>({x:c.x+(p.x-c.x)*sx,y:c.y+(p.y-c.y)*sy});
   src.rings=mapRings(src.rings,scale);
+  if(src.curves)src.curves=fvMapCurves(src.curves,scale);
   if(typeof annotations!=='undefined')for(const note of annotations){
    if(note.anchor?.kind==='jef'&&note.anchor.id===L.id)note.anchor.local=scale(note.anchor.local);
   }
@@ -429,6 +458,7 @@ function fvRegenerateLayer(L){
  }
  const factor=src.physical?nomuLayerScale():1;
  const mm=p=>({x:p.x*factor,y:p.y*factor});
+ if(src.curves?.length&&!src.frame&&!src.oval)src.rings=fvCurveRings(src.curves,factor);
  let oval=null;
  if(src.frame&&src.rings.length){src.rings=fvFrameRings(src.rings[0],Math.max(.8,Math.min(40,recipe.frameWidth||3))/factor,src.frame.kind);}
  if(src.oval){
@@ -460,7 +490,7 @@ async function fvImportVectorPaths(doc){
  const shapes=doc.shapes.filter(sh=>sh&&sh.visible!==false&&Array.isArray(sh.contours)&&(sh.fill&&sh.fill!=='none'||sh.stroke&&sh.stroke!=='none'));
  if(!shapes.length)throw new Error('Visible shapes need a fill or outline before transfer.');
  // "Design width" is the width of the visible artwork, not of the 960 px artboard.
- const identity=p=>({x:+p.x,y:+p.y}),all=shapes.flatMap(sh=>sh.contours.flatMap(c=>fvFlattenVectorContour(c,identity))),bb=fvBounds(all);
+ const identity=p=>({x:+p.x,y:+p.y}),all=shapes.flatMap(sh=>sh.contours.flatMap(c=>fvFlattenVectorContour(c,identity,.1))),bb=fvBounds(all);
  if(!Number.isFinite(bb.minx))throw new Error('The vector shapes have no drawable geometry.');
  const widthMm=Math.max(10,Math.min(250,+doc.widthMm||100)),mmPerPx=widthMm/Math.max(1,bb.maxx-bb.minx),cx=(bb.minx+bb.maxx)/2,cy=(bb.miny+bb.maxy)/2;
  const map=p=>({x:(+p.x-cx)*mmPerPx,y:(+p.y-cy)*mmPerPx});
@@ -469,10 +499,10 @@ async function fvImportVectorPaths(doc){
  // Build fill and outline parts. Outlines are separate parts so they stitch after their fill.
  const parts=[];let satinCapped=0;
  for(const shape of shapes){
-  const contours=shape.contours.map(c=>({closed:c.closed!==false,pts:fvFlattenVectorContour(c,map)})).filter(c=>c.pts.length>=2),name=String(shape.name||'Vector shape').slice(0,80);
+  const contours=shape.contours.map(c=>({closed:c.closed!==false,curve:fvMapCurves([c],map)[0],pts:fvFlattenVectorContour(c,map)})).filter(c=>c.pts.length>=2),name=String(shape.name||'Vector shape').slice(0,80);
   if(!contours.length)continue;
   const fillHex=shape.fill&&shape.fill!=='none'?String(shape.fill).toLowerCase():null,strokeHex=shape.stroke&&shape.stroke!=='none'?String(shape.stroke).toLowerCase():null;
-  if(fillHex){const rings=contours.filter(c=>c.closed).map(c=>c.pts);if(rings.length){const src={kind:'fill',rings},base={type:'fill',solidCoverage:st.solidCoverage,angle:plan&&st.style==='auto'?FervorAutoSew.angle(rings,angle):angle,spacing,stitch:plan?stitch:4,underlay:st.underlayType,pull:st.pullComp??.2,ties:true,satinMax:st.satinLimit,satinSpacing:st.satinStep,satinOverlap:st.satinOverlap};
+  if(fillHex){const rings=contours.filter(c=>c.closed).map(c=>c.pts);if(rings.length){const src={kind:'fill',rings,curves:contours.filter(c=>c.closed).map(c=>c.curve)},base={type:'fill',solidCoverage:st.solidCoverage,angle:plan&&st.style==='auto'?FervorAutoSew.angle(rings,angle):angle,spacing,stitch:plan?stitch:4,underlay:st.underlayType,pull:st.pullComp??.2,ties:true,satinMax:st.satinLimit,satinSpacing:st.satinStep,satinOverlap:st.satinOverlap};
    const explicit=stitchPatterns.family(st.style)==='satin';
    const recipe=explicit?{...base,type:st.style==='raised-satin'?st.style:'satin',patterns:st.patterns,
     direction:st.satinDirection,outline:st.style==='satin-outline',satinSpacing:st.style==='zigzag'?Math.max(.85,st.satinStep*2):st.satinStep}:
@@ -480,7 +510,7 @@ async function fvImportVectorPaths(doc){
    const paths=fvBuildPaths(src,recipe);
    if(paths.length)parts.push({name:strokeHex&&strokeHex!==fillHex?name+' · fill':name,hex:fillHex,paths,src,recipe,bbox:fvBounds(rings.flat())});}}
   if(strokeHex){const w=(+shape.strokeWidth||0)*mmPerPx;if(w>7)satinCapped++;
-   const src={kind:'outline',rings:contours.map(c=>c.pts),widthMm:Math.min(7,w)},recipe={type:w>=1?'satin':'outline',width:Math.min(7,Math.max(1,w)),angle:0,underlay:true,pull:0,ties:true},paths=fvBuildPaths(src,recipe);
+   const src={kind:'outline',rings:contours.map(c=>c.pts),curves:contours.map(c=>c.curve),widthMm:Math.min(7,w)},recipe={type:w>=1?'satin':'outline',width:Math.min(7,Math.max(1,w)),angle:0,underlay:true,pull:0,ties:true},paths=fvBuildPaths(src,recipe);
    const b=fvBounds(contours.flatMap(c=>c.pts));if(paths.length)parts.push({name:fillHex&&strokeHex!==fillHex?name+' · outline':name,hex:strokeHex,paths,src,recipe,bbox:{minx:b.minx-w/2,miny:b.miny-w/2,maxx:b.maxx+w/2,maxy:b.maxy+w/2}});}
  }
  // Group same-coloured parts to save thread changes, but never move a part ahead of one it overlaps.

@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../studio/stitch/engine/vector-import.js'),'utf8');const a=src.indexOf('function fvFlattenVectorContour('),b=src.indexOf('// Even stitch spacing',a);
+const {fvFlattenVectorContour,fvFitContour,fvMapCurves,fvCurveRings}=new Function(src.slice(a,b)+';return {fvFlattenVectorContour,fvFitContour,fvMapCurves,fvCurveRings};')();
+const oval={closed:true,nodes:[{x:20,y:0,out:{x:20,y:5.5228},in:{x:20,y:-5.5228}},{x:0,y:10,in:{x:11.0457,y:10},out:{x:-11.0457,y:10}},{x:-20,y:0,in:{x:-20,y:5.5228},out:{x:-20,y:-5.5228}},{x:0,y:-10,in:{x:-11.0457,y:-10},out:{x:11.0457,y:-10}}]};
+const normal=fvCurveRings([oval])[0],large=fvCurveRings(fvMapCurves([oval],p=>({x:p.x*4,y:p.y*4})))[0];
+assert.ok(large.length>normal.length);assert.deepEqual(normal[0],normal.at(-1));
+const rectangle=[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:0,y:10},{x:0,y:0}];
+assert.deepEqual(fvCurveRings([fvFitContour(rectangle)])[0],rectangle);
+const hole=fvMapCurves([oval],p=>({x:p.x*.5,y:p.y*.5}))[0];
+assert.equal(fvCurveRings([oval,hole]).length,2);
+const curve=fvFitContour(Array.from({length:33},(_,i)=>({x:20*Math.cos(i*Math.PI/16),y:10*Math.sin(i*Math.PI/16)})));assert.ok(curve.nodes.some(n=>n.out));
+console.log('curve geometry checks passed');

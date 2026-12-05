@@ -131,12 +131,13 @@ function convertTextToObjects(){
  const s=getSettings(),factor=nomuLayerScale(),geometry=textRaster(t),world=textTransform(t);
  const toLocal=p=>{const q=fromWorld(p.x,p.y,s);return {x:q.x/factor,y:q.y/factor};};
  const regions=geometry.paths?geometry.paths.map(p=>[p.map(world)]):textRegions(t);
+ const curves=geometry.paths?null:textCurves(t);
  if(!regions.length){alertMessage('No editable letter contours found.',true);return;}
  const parts=[],type=Object.hasOwn(stitchPatterns.types,t.style)?t.style:'fill';
  for(const [i,region] of regions.entries()){
   const rings=region.map(r=>r.map(toLocal));if(!rings.length)continue;
   const L=makeJefLayer(rings,0,(t.content||'Lettering').replace(/\n/g,' ')+' · '+(i+1));
-  L.fvSource={kind:geometry.paths?'line':'fill',rings,physical:true};
+  L.fvSource={kind:geometry.paths?'line':'fill',rings,physical:true,...(curves?.[i]?{curves:fvMapCurves(curves[i],toLocal),curveOrigin:'fitted-glyph'}:{})};
   L.fvRecipe={type:geometry.paths?(t.microRun==='triple'?'triple':'outline'):type,patterns:{...s.patterns,...t.patterns},spacing:t.spacing||.45,satinSpacing:t.spacing||.45,angle:((stitchPatterns.family(type)==='satin'?(t.satinAxis??90)+90:(s.fillAngle||0))+(t.rotation||0)-(s.angle||0)+360)%180,direction:'angle',underlay:t.height<5?false:s.underlayType||'auto',pull:s.pullComp??.15,ties:true};
   Object.assign(L,{threadCode:t.threadCode??palette[0]??1,threadHex:t.threadHex||null,borderEnabled:!!t.borderEnabled,borderOnly:!!t.borderOnly,borderWidth:t.borderWidth||1.2,borderStep:t.borderStep||.36,borderPosition:t.borderPosition||'center',borderPatterns:structuredClone(t.borderPatterns||{}),borderUnderlay:t.borderUnderlay!==false,hidden:!!t.hidden});
   if(!fvRegenerateLayer(L)){alertMessage('Could not generate stitches for one letter. Original retained.',true);return;}
@@ -206,19 +207,20 @@ function textTransform(t){const m=letteringWorld(t);
 // Lettering: every glyph (and each separate piece, like the dot of an i) is traced to its outline
 // and sewn left to right, each one starting where the previous one ended.
 const textRingCache=new Map();
-function textRegions(t){t=lettering.fields(t);const key=textGeometryKey(t);let regions=textRingCache.get(key);
+function textCurves(t){t=lettering.fields(t);const key=textGeometryKey(t);let regions=textRingCache.get(key);
  if(!regions){const bmp=textRaster(t);regions=[];
   if(bmp.W){const {W,H,ink,mmPerPx,mmPerPxX}=bmp,label=new Int32Array(W*H);let id=0;
    for(let i=0;i<W*H;i++){if(!ink[i]||label[i])continue;id++;label[i]=id;const q=[i];let x0=W,y0=H,x1=0,y1=0;
     for(let n=0;n<q.length;n++){const k=q[n],x=k%W,y=(k-x)/W;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const m=ny*W+nx;if(ink[m]&&!label[m]){label[m]=id;q.push(m);}}}
     if(q.length<4)continue;const me=id;
-    const rings=traceRings((x,y)=>x>=0&&y>=0&&x<W&&y<H&&label[y*W+x]===me,x0,y0,x1,y1,(x,y)=>({x:(x-W/2)*mmPerPxX,y:(y-H/2)*mmPerPx}),Math.min(.12,Math.max(.045,Math.max(mmPerPx,mmPerPxX)*.85))).filter(r=>{const a=ringArea(r);return a>0?a>.005:-a>=.04;});
-    if(rings.length)regions.push({rings,order:x0});}
+    const rings=traceRings((x,y)=>x>=0&&y>=0&&x<W&&y<H&&label[y*W+x]===me,x0,y0,x1,y1,(x,y)=>({x:(x-W/2)*mmPerPxX,y:(y-H/2)*mmPerPx}),Math.min(.055,Math.max(.018,Math.max(mmPerPx,mmPerPxX)*.8))).filter(r=>{const a=ringArea(r);return a>0?a>.005:-a>=.04;});
+    if(rings.length)regions.push({curves:rings.map(fvFitContour),order:x0});}
    regions.sort((a,b)=>a.order-b.order);}
   if(textRingCache.size>25)textRingCache.clear();textRingCache.set(key,regions);}
  const transform=textTransform(t);
- return regions.map(r=>r.rings.map(ring=>ring.map(transform)));}
+ return regions.map(r=>fvMapCurves(r.curves,transform));}
+function textRegions(t){return textCurves(t).map(curves=>fvCurveRings(curves));}
 function textPaths(value,s=getSettings(),entry=null){
  const t=lettering.fields(value),geometry=textRaster(t);
  if(geometry.paths){

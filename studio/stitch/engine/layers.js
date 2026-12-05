@@ -109,6 +109,7 @@ function placeClipboardLayer(layer,src,dst){
   const shape=layer.fvSource;
   if(shape){
    shape.rings=shape.rings.map(r=>r.map(scale));
+   if(shape.curves)shape.curves=fvMapCurves(shape.curves,scale);
    if(shape.oval){const o=shape.oval;o.center=scale(o.center);o.rx*=ratio;o.ry*=ratio;if(o.width!=null)o.width*=ratio;}
    if(shape.widthMm)shape.widthMm*=ratio;
    for(const key of ['startPoint','entry'])if(layer.fvRecipe?.[key])layer.fvRecipe[key]=scale(layer.fvRecipe[key]);

@@ -360,7 +360,7 @@ function fvNodeLocal(p,r){
 }
 function fvNodeClosed(r){return r.shape&&r.path.length>3&&dist(r.path[0],r.path.at(-1))<1e-7;}
 function fvNodeSet(r,i,p){const closed=fvNodeClosed(r),last=r.path.length-1;r.path[i]=p;if(closed&&i===0)r.path[last]={...p};else if(closed&&i===last)r.path[0]={...p};}
-function fvNodeCommit(){const r=fvNodeRecord();if(r?.L.fvSource){delete r.L.fvSource.oval;delete r.L.fvSource.nomuProfile;r.L.fvRecipe.nomuReference=false;fvRegenerateLayer(r.L);}fvNodeDrag=null;refreshLayerList();rebuild();fvNodeUI();}
+function fvNodeCommit(){const r=fvNodeRecord();if(r?.L.fvSource){if(r.L.fvSource.curves){r.L.fvSource.curves[r.ring]=fvFitContour(r.path);r.L.fvSource.curveOrigin='edited-contour';}delete r.L.fvSource.oval;delete r.L.fvSource.nomuProfile;r.L.fvRecipe.nomuReference=false;fvRegenerateLayer(r.L);}fvNodeDrag=null;refreshLayerList();rebuild();fvNodeUI();}
 function fvStartPart(){
  const parts=selectedPartRecords();
  return parts.length===1?parts[0]:null;
