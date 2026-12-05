@@ -195,3 +195,8 @@ html body :is(#fv-radio,.fv-radio-panel) .fv-radio-schedule>summary{
  }
 }
 
+
+@media (prefers-reduced-motion: no-preference) {
+ .fv-radio-panel:not([hidden]) {animation:fv-radio-open .16s ease-out}
+ @keyframes fv-radio-open {from {opacity:0} to {opacity:1}}
+}

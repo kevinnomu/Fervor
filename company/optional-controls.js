@@ -5,20 +5,20 @@ function activateOnClick(container, scriptPath, stylesheet, start) {
     const button = event.target.closest('button');
     if (!button || !container.contains(button) || container.hasAttribute('aria-busy')) return;
     container.setAttribute('aria-busy', 'true');
-    const style = document.createElement('link');
-    style.rel = 'stylesheet';
-    style.href = stylesheet;
+    const style = stylesheet ? document.createElement('link') : null;
     try {
-      const styled = new Promise((resolve, reject) => {
+      const styled = style && new Promise((resolve, reject) => {
+        style.rel = 'stylesheet';
+        style.href = stylesheet;
         style.onload = resolve;
         style.onerror = reject;
+        document.head.append(style);
       });
-      document.head.append(style);
       const [feature] = await Promise.all([import(scriptPath), styled]);
       await start(feature, button);
       container.removeEventListener('click', open);
     } catch {
-      style.remove();
+      style?.remove();
       button.title = 'Could not load. Click to retry.';
     } finally {
       container.removeAttribute('aria-busy');
@@ -42,5 +42,5 @@ function syncWallpaper() {
 new MutationObserver(syncWallpaper).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
 window.addEventListener('online', syncWallpaper);
 syncWallpaper();
-activateOnClick(document.querySelector('.art-playback'), './museum-slideshow.js', './company-slideshow.css',
+activateOnClick(document.querySelector('.art-playback'), './museum-slideshow.js', null,
   async (feature, button) => feature.openSlideshow(await loadWallpaper(), button.hasAttribute('data-art-play')));
