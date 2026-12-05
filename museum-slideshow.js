@@ -530,7 +530,7 @@ window.FervorArtworkRepository=Object.freeze({
   }
 
   const panels = [...document.querySelectorAll('.section > .wrap')];
-  const labels = [...document.querySelectorAll('.masthead summary,.masthead nav > a,#theme,#fv-radio,.summary b,.byline,.hero-base .art-caption')];
+  const labels = [...document.querySelectorAll('.masthead summary,.masthead nav > a,#theme,#fv-radio,.summary b,.company-intro .launch,.byline,.hero-base .art-caption')];
   const footer = document.querySelector('footer');
   const canvas = document.createElement('canvas');
   canvas.width = 96; canvas.height = 96;

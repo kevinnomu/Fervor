@@ -388,17 +388,25 @@
     :root[data-theme="art"] [data-art-ink="dark"] {--pill-glass:rgba(255,255,255,.35)}
     :root[data-theme="art"] [data-art-ink="light"] {--pill-glass:rgba(24,21,19,.35)}
     .company-intro .launch {
-      background:color-mix(in srgb,var(--paper) 34%,transparent);
-      color:var(--ink);border:1px solid color-mix(in srgb,currentColor 52%,transparent);
-      -webkit-backdrop-filter:blur(14px) saturate(115%);backdrop-filter:blur(14px) saturate(115%);
+      --launch-surface:var(--paper);
+      background:color-mix(in srgb,var(--launch-surface) 36%,transparent);
+      color:var(--ink);border:1px solid color-mix(in srgb,currentColor 34%,transparent);
+      -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+      box-shadow:inset 0 1px 0 #ffffff30,0 1px 2px #16120e24;
     }
     :root[data-theme="art"] .company-intro .launch {
-      --ink:#fff7ee;--paper:#241c18;background:rgba(30,24,20,.4);text-shadow:0 1px 2px #17100ccc;
+      --launch-surface:var(--art-halo,#211b17);color:var(--art-ink,#fff7ee);
+      text-shadow:0 1px 2px var(--art-halo,#211b17);
     }
     @media(hover:hover) {
-      :root .company-intro .launch:hover {background:var(--ink);color:var(--paper);text-shadow:none;border-color:var(--ink)}
+      :root .company-intro .launch:hover {background:color-mix(in srgb,var(--launch-surface) 48%,transparent);border-color:color-mix(in srgb,currentColor 53%,transparent)}
     }
-    :root .company-intro .launch:is(:focus-visible,:active) {background:var(--ink);color:var(--paper);text-shadow:none;border-color:var(--ink)}
+    :root .company-intro .launch:active,.entering-studio .company-intro .launch {
+      box-shadow:inset 0 2px 4px #16120e38,inset 0 -1px 0 #ffffff26;
+    }
+    @media(prefers-reduced-motion:no-preference) {
+      .company-intro .launch:active .entry-label,.entering-studio .launch .entry-label {transform:translateY(1.5px) scale(.985)}
+    }
     .company-intro .launch:focus-visible {outline:2px solid currentColor;outline-offset:3px}
     @media(prefers-reduced-motion:no-preference) {
       @supports not selector(::view-transition-group(root)) {
@@ -408,7 +416,7 @@
         :root:not([data-theme="art"]) #wallpaper img {display:block}
       }
       ::view-transition-group(root) {animation-duration:380ms;animation-timing-function:cubic-bezier(.33,0,.2,1)}
-      .company-intro .launch {transition:background-color .22s,color .22s,border-color .22s,text-shadow .22s}
+      .company-intro .launch {transition:background-color .2s,color .3s,border-color .18s,box-shadow .09s}
       :root[data-theme="art"] :is(.masthead summary,.masthead nav > a,#theme,#fv-radio,.company-intro .summary,.byline,.hero-base .art-caption,.section > .wrap) {
         transition:background-color .7s ease,color .55s ease,border-color .7s ease,text-shadow .55s ease;
       }
@@ -578,7 +586,7 @@
       --pill-glass:rgba(246,237,226,.88)!important
     }
     :root[data-art-light] #wallpaper::after {content:none}
-    :root[data-art-light] .company-intro .launch {background:#f2d4cc;color:#28251f}
+    :root[data-art-light] .company-intro .launch {--launch-surface:#f4eae1;color:#28251f;text-shadow:0 1px 2px #fff8ed99}
     :root[data-art-light] .masthead .header-backdrop::after {background:rgba(246,237,226,.60)}
     :root[data-art-light] .scroll-cue svg {stroke:#28251f}
     .cup-frames {display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,2vw,22px);max-width:860px;margin:18px auto;text-align:start}
@@ -616,11 +624,11 @@
     #wallpaper .held-art {z-index:1;opacity:1}
     :root {--entry-width:360px;--entry-height:58px}
     @media(max-width:760px){:root{--entry-width:285px;--entry-height:48px}}
-    .company-intro .launch {box-sizing:border-box;width:min(var(--entry-width),100%);height:var(--entry-height);min-height:var(--entry-height);position:relative}
+    .company-intro .launch {box-sizing:border-box;width:min(284px,var(--entry-width),100%);height:min(50px,var(--entry-height));min-height:44px;position:relative;font-weight:700}
     .entering-studio :is(.masthead,main>.section,footer,.hero-base,.customer-entry-links,.scroll-cue,.fv-home-ambient) {
       opacity:0!important;pointer-events:none;transition:opacity .38s ease!important
     }
-    .launch .entry-label {transition:opacity .24s ease}
+    .launch .entry-label {transition:opacity .24s ease,transform .1s ease-out}
     .entering-studio .launch .entry-label {opacity:0}
     .entering-studio .company-intro .launch {pointer-events:none}
     :root[data-theme="art"] body.entering-studio .company-intro .launch {background:rgba(35,27,24,.76);color:#fff7ee}
