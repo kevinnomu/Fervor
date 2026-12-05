@@ -1,5 +1,6 @@
 """Build the standalone workspaces from FERVOR's shared sample editors."""
 import re
+from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile
 
@@ -15,11 +16,22 @@ def insert_once(source, marker, replacement):
     return source.replace(marker, replacement, 1)
 
 
+def versioned_asset(filename, content):
+    path = Path(filename)
+    suffix = sha256(content).hexdigest()[:12]
+    name = f"{path.stem}.{suffix}{path.suffix}"
+    (OUT / name).write_bytes(content)
+    return name
+
+
+stylesheet = versioned_asset("editor.css", (HERE / "editor.css").read_bytes())
+
+
 def editor(filename, workspace):
     page = (ROOT / filename).read_text(encoding="utf-8")
     page = insert_once(page, '<html lang="en">', f'<html lang="en" class="{workspace}">')
     marker = "</style></head>" if workspace == "mold" else "</style><main>"
-    return insert_once(page, marker, marker.replace("</style>", '</style><link rel="stylesheet" href="editor.css">'))
+    return insert_once(page, marker, marker.replace("</style>", f'</style><link rel="stylesheet" href="{stylesheet}">'))
 
 
 landing = (ROOT / "landing.html").read_text(encoding="utf-8")
@@ -27,7 +39,7 @@ wordmark = re.search(r'<svg class="mobile-wordmark".*?</svg>', landing, re.S)
 if wordmark is None:
     raise ValueError("Missing the FERVOR bar wordmark")
 shell = (HERE / "index.html").read_text(encoding="utf-8")
-(OUT / "index.html").write_text(insert_once(shell, "<!-- FERVOR_WORDMARK -->", wordmark[0]), encoding="utf-8")
+shell = insert_once(shell, "<!-- FERVOR_WORDMARK -->", wordmark[0])
 copyfile(HERE / "editor.css", OUT / "editor.css")
 
 mold = editor("mold-demo.html", "mold")
@@ -56,6 +68,11 @@ stitch = insert_once(stitch, "$('styles').hidden=stage!==STITCHES&&stage!==SAMPL
 stitch = insert_once(stitch, "$('edit').hidden=stage!==HOOP;", "$('edit').hidden=false;")
 stitch = insert_once(stitch, "new ResizeObserver(fitFrame).observe(main);", "")
 (OUT / "gallop-demo.html").write_text(stitch, encoding="utf-8")
+
+for filename, page in (("mold-demo.html", mold), ("gallop-demo.html", stitch)):
+    asset = versioned_asset(filename, page.encode("utf-8"))
+    shell = insert_once(shell, f'data-source="{filename}"', f'data-source="{asset}"')
+(OUT / "index.html").write_text(shell, encoding="utf-8")
 
 copyfile(ROOT / "gallop-sample.webp", OUT / "gallop-sample.webp")
 samples = OUT / "gallop-samples"
