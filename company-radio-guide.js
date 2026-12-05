@@ -7,6 +7,13 @@
   let guideRequest,guideTimer;
   const radioDetails=panel.querySelector('#radio-details');
   const disclosure=panel.querySelector('[data-radio-disclosure]');
+  const programme=panel.querySelector('#radio-programme');
+  const programmeToggle=panel.querySelector('[data-radio-programme-toggle]');
+  programmeToggle.addEventListener('click',()=>{
+    programme.hidden=!programme.hidden;
+    programmeToggle.setAttribute('aria-expanded',String(!programme.hidden));
+    updateGuide();
+  });
   function setRadioExpanded(open){
     radioDetails.hidden=!open;
     disclosure.setAttribute('aria-expanded',String(open));
@@ -25,7 +32,7 @@
     }
   });
   function updateGuide(){
-    const visible=mode==='live'&&!radioDetails.hidden;
+    const visible=mode==='live'&&!radioDetails.hidden&&!programme.hidden;
     guide.hidden=!visible;
     if(!visible||document.hidden){
       guideRequest?.abort();guideRequest=null;
