@@ -463,7 +463,9 @@
   ctx.strokeStyle='#8888';ctx.beginPath();ctx.moveTo(0,c.height);ctx.lineTo(c.width,0);ctx.stroke();
   ctx.strokeStyle='#ad927e';ctx.beginPath();D.points(p.edit).forEach(([x,y])=>ctx.lineTo(x*c.width,(1-y)*c.height));ctx.stroke();
  }
+ let photoPick=null;
  function editPanel(p,body){
+  p.edit=D.normalize(p.edit);
   const bw=btn('B&W',()=>{p.edit.monochrome=!p.edit.monochrome;setEdit(p,p.edit);});
   bw.setAttribute('aria-pressed',String(p.edit.monochrome));
   const reset=btn('Reset tone & color',()=>{
@@ -503,7 +505,33 @@
    row(btn('Auto correct',()=>setEdit(p,{...p.edit,deband:100,debandDirection:'auto'})),resetBands),
    selectField('Direction',[['auto','Auto detect'],['horizontal','Horizontal lines'],['vertical','Vertical lines']],p.edit.debandDirection||'auto',v=>setEdit(p,{...p.edit,debandDirection:v})),
    slider('Strength',p.edit.deband||0,0,100,1,v=>p.edit.deband=v,()=>save(p,true)));
-  body.append(bands,light,curve,color,mixer,effects);
+  bands.append(selectField('Mode',[['adaptive','Adaptive + harmonics'],['periodic','Repeating'],['manual','Manual']],p.edit.bandMode,v=>setEdit(p,{...p.edit,bandMode:v})),
+ row(btn('Pick wall reference',()=>{photoPick='reference';note('Click a flat wall. The reference uses a strip across the detected band direction.');}),btn('Clear reference',()=>setEdit(p,{...p.edit,bandReference:null}))),
+ range(p,'Frequency','bandFrequency',1,28,.1),range(p,'Phase','bandPhase',-180,180),range(p,'Band width','bandWidth',20,180),range(p,'Intensity','bandAmplitude',0,65));
+ const detailTools=detail('Detail',false);detailTools.append(range(p,'Luminance noise','luminanceNoise',0,100),range(p,'Color noise','colorNoise',0,100),range(p,'Texture','texture'),range(p,'Clarity','clarity'),range(p,'Sharpening','sharpness',0,100),range(p,'Radius','sharpRadius',.5,3,.1),range(p,'Masking','sharpMask',0,100));
+ const lens=detail('Lens correction',false);lens.append(range(p,'Distortion','lensDistortion'),range(p,'Vignette correction','lensVignette'),range(p,'Color fringe','chromaticAberration'));
+ light.append(range(p,'Highlight compression','highlightRecovery',0,100),copyText('Cannot restore clipped RGB detail.'));
+ color.append(btn('White balance eyedropper',()=>{photoPick='white';note('Click a neutral gray or white area.');}));
+ const local=detail('Local adjustments',false);local.append(row(btn('Add radial mask',()=>{photoPick='mask';note('Click a face or subject to place a feathered mask.');}),btn('Clear masks',()=>setEdit(p,{...p.edit,localMasks:[]}))));
+ for(const [i,m] of p.edit.localMasks.entries()){const field=(name,k,min,max,step)=>slider(name,m[k],min,max,step,v=>m[k]=v,()=>save(p,true));local.append(copyText('Mask '+(i+1)),field('Exposure','exposure',-2,2,.05),field('Temperature','temperature',-100,100,1),field('Radius','radius',.03,.6,.01),row(btn(m.invert?'Target subject':'Target background',()=>{m.invert=!m.invert;setEdit(p,p.edit);}),btn('Remove',()=>setEdit(p,{...p.edit,localMasks:p.edit.localMasks.filter((_,j)=>j!==i)}))));}
+ const auto=btn('Analyze photo & auto adjust',async()=>{if(!source||active()!==p)return;const token=JSON.stringify(p.edit);auto.disabled=true;
+  try{
+   const online=window.FervorPublicChat?.active;const sample=D.render(source,D.defaults(),{limit:768}),pixels=sample.getContext('2d').getImageData(0,0,sample.width,sample.height).data;
+   let sum=0,n=0,dark=0,bright=0;for(let i=0;i<pixels.length;i+=4){if(!pixels[i+3])continue;const l=(.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2])/255;sum+=l;n++;if(l<.16)dark++;if(l>.92)bright++;}
+   const patch={deband:100,bandMode:'adaptive',shadows:Math.round(D.clamp(dark/Math.max(1,n)*45,0,22)),highlightRecovery:Math.round(D.clamp(bright/Math.max(1,n)*90,0,35)),colorNoise:18,luminanceNoise:12,sharpness:12};
+   if(online){const view=await window.FervorChatReferences.view(sample);if(!view)throw Error('Could not prepare photo preview.');
+    const message='Analyze this photo and propose conservative exposure (EV) and contrast adjustments only. Return edit actions.';
+    const res=await window.FervorPublicChat.request('/api/design-chat',{method:'POST',headers:{'Content-Type':'application/json',...window.FervorWebServices?.headers()},body:JSON.stringify({chatVersion:2,currentView:view,workspace:'bay',scope:'whole photo',context:'Whole photo · '+p.edit.exposure+' EV · contrast '+p.edit.contrast,messages:[{role:'user',text:message}],proposal:null,editor:{}})});
+    if(!res.ok)throw Error('Online analysis failed. Try again or use on-device editing.');
+    const data=await res.json();const actions=data.actions??(data.action?[data.action]:[]);
+    if(!Array.isArray(actions)||actions.length>6)throw Error('Invalid analysis response.');
+    for(const a of actions)if(a&&typeof a.value==='number'&&Number.isFinite(a.value)){if(a.op==='exposure')patch.exposure=D.clamp(a.value,-2,2);else if(a.op==='contrast')patch.contrast=D.clamp(a.value,-50,50);}
+   }else patch.exposure=D.clamp(Math.log2(.42/Math.max(.08,sum/Math.max(1,n))),-.6,.8);
+   if(active()!==p||JSON.stringify(p.edit)!==token)throw Error('Photo changed during analysis. Try again.');
+   setEdit(p,{...p.edit,...patch});note(online?'Analysis applied. Undo available.':'On-device auto adjustments applied.');
+  }catch(error){note(message(error));}finally{auto.disabled=false;}
+ });
+ body.append(row(auto),copyText('When connected, Analyze sends a reduced preview to the design API for exposure and contrast. Other automatic settings are estimated on device.'),bands,light,curve,color,detailTools,local,lens,mixer,effects);
  }
  function resolution(p){
   const g=D.geometry(p.width,p.height,p.edit);
@@ -638,6 +666,12 @@
   cursor.hidden=false;Object.assign(cursor.style,{left:spot.x*100+'%',top:spot.y*100+'%',width:size+'px',height:size+'px'});
  }
  wrap.onpointerdown=e=>{
+  if(photoPick&&source&&active()&&e.button===0){e.preventDefault();const p=active(),spot=pointer(e),at=D.sourcePoint(spot.x,spot.y,p.width,p.height,p.edit),pick=photoPick;photoPick=null;
+   if(pick==='reference')setEdit(p,{...p.edit,bandReference:{...at,radius:.12},deband:100});
+   else if(pick==='mask')setEdit(p,{...p.edit,localMasks:[...(p.edit.localMasks||[]),{...at,radius:.18,exposure:.35,temperature:0,invert:false}].slice(-8)});
+   else {const sample=D.render(source,D.defaults(),{limit:1000}),x=Math.round(at.x*(sample.width-1)),y=Math.round(at.y*(sample.height-1)),data=sample.getContext('2d').getImageData(x,y,1,1).data;setEdit(p,{...p.edit,temperature:D.clamp((data[2]-data[0])/.74,-100,100),tint:D.clamp((data[1]-(data[0]+data[2])/2)/.44,-100,100)});}
+   return;
+  }
   if(panel!=='retouch'||hand||space||!source||e.button!==0||!active())return;
   e.preventDefault();
   const p=active(),spot=pointer(e),at=D.sourcePoint(spot.x,spot.y,p.width,p.height,p.edit);

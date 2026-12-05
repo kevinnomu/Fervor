@@ -5,7 +5,7 @@
  const defaults = () => ({
   exposure:0, contrast:0, highlights:0, shadows:0, whites:0, blacks:0,
   temperature:0, tint:0, vibrance:0, saturation:0, monochrome:false,
-  curveShadows:0, curveMidtones:0, curveHighlights:0, grain:0, vignette:0, deband:0, debandDirection:'auto', mixer:{},
+  curveShadows:0, curveMidtones:0, curveHighlights:0, grain:0, vignette:0, deband:0, debandDirection:'auto', bandMode:'adaptive', bandFrequency:5, bandPhase:0, bandWidth:100, bandAmplitude:15, bandReference:null, luminanceNoise:0, colorNoise:0, texture:0, clarity:0, sharpness:0, sharpRadius:1, sharpMask:25, highlightRecovery:0, lensDistortion:0, lensVignette:0, chromaticAberration:0, localMasks:[], mixer:{},
   crop:{x:0,y:0,w:1,h:1}, aspect:'free', rotation:0, straighten:0, flipX:false, flipY:false, strokes:[]
  });
  const copy = value => structuredClone(value);
@@ -36,7 +36,8 @@
   return [[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][Math.floor(h)].map(v=>v+m);
  }
  const toneKeys=['exposure','contrast','highlights','shadows','whites','blacks','temperature','tint','vibrance','saturation','grain','vignette','curveShadows','curveMidtones','curveHighlights'];
- const hasTone=e=>e.deband||e.monochrome||toneKeys.some(key=>e[key])||Object.values(e.mixer).some(v=>Object.values(v).some(Boolean));
+ const extraKeys=['luminanceNoise','colorNoise','texture','clarity','sharpness','highlightRecovery','lensDistortion','lensVignette','chromaticAberration'];
+ const hasTone=e=>e.deband||extraKeys.some(k=>e[k])||e.localMasks?.length||e.monochrome||toneKeys.some(key=>e[key])||Object.values(e.mixer).some(v=>Object.values(v).some(Boolean));
  const hasGeometry=e=>e.rotation||e.straighten||e.flipX||e.flipY||e.crop.w!==1||e.crop.h!==1;
  const isNeutral=settings=>{const e=normalize(settings);return !hasTone(e)&&!hasGeometry(e)&&!e.strokes.length;};
  function previewLimit(width,height,scale,dpr,native=false){
@@ -45,7 +46,7 @@
   if(native)return Math.max(1,Math.floor(longest*safe));
   return Math.max(1,Math.floor(longest*Math.min(safe,scale*Math.max(1,dpr))));
  }
- function bandEstimate(data,w,h,axis){
+ function bandEstimate(data,w,h,axis,reference=null){
  const horizontal=axis==='horizontal', length=horizontal?h:w, cross=horizontal?w:h;
  if(length<48||cross<48)return null;
  const n=Math.min(384,length), tiles=8, profiles=[], window=Float64Array.from({length:n},(_,i)=>.5-.5*Math.cos(2*Math.PI*(i+.5)/n)), weight=window.reduce((a,b)=>a+b,0);
@@ -56,7 +57,8 @@
    let sum=0,count=0;
    for(let k=0;k<16;k++){
     const u=Math.min(length-1,Math.floor((i+(k%4+.5)/4)*length/n));
-    const v=Math.min(cross-1,Math.floor((t+(k+.5)/16)*cross/tiles));
+    const lo=reference?clamp(horizontal?reference.x-reference.radius:reference.y-reference.radius):0,hi=reference?clamp(horizontal?reference.x+reference.radius:reference.y+reference.radius):1;
+    const v=Math.min(cross-1,Math.floor((lo+(hi-lo)*(t+(k+.5)/16)/tiles)*cross));
     const j=4*(horizontal?u*w+v:v*w+u);
     if(data[j+3]<250)continue;
     const l=.2126*data[j]+.7152*data[j+1]+.0722*data[j+2];
@@ -85,28 +87,60 @@
   const agreement=align.filter(v=>v>.7).length/profiles.length;
   const noise=median(coeff.map(([a,b])=>Math.hypot(a-x,b-y)));
   const coherence=amp/(amp+noise+1e-9);
-  if(agreement<.75||coherence<.53)continue;
+  if(agreement<(reference?.x!=null?.625:.75)||coherence<(reference?.x!=null?.4:.53))continue;
   const score=amp*coherence*agreement;
   if(!best||score>best.score)best={axis,f,x,y,score};
  }
  if(!best)return null;
+ best.profiles=profiles;best.window=window;best.weight=weight;
  const amp=Math.hypot(best.x,best.y), cap=Math.min(1,.24/amp);
  best.x*=cap;best.y*=cap;return best;
 }
- function deband(data,w,h,strength=0,direction='auto'){
+ function deband(data,w,h,strength=0,direction='auto',settings={}){
  const amount=Math.max(0,Math.min(1,Number(strength)/100||0));
  if(!amount)return data;
  const axes=direction==='horizontal'||direction==='vertical'?[direction]:['horizontal','vertical'];
- const candidates=axes.map(axis=>bandEstimate(data,w,h,axis)).filter(Boolean).sort((a,b)=>b.score-a.score);
- const band=candidates[0];if(!band)return data;
+ const candidates=settings.bandMode==='manual'?[]:axes.map(axis=>bandEstimate(data,w,h,axis,settings.bandReference)).filter(Boolean).sort((a,b)=>b.score-a.score);
+ const band=settings.bandMode==='manual'?{axis:direction==='vertical'?'vertical':'horizontal',f:settings.bandFrequency||5,x:0,y:0}:candidates[0];if(!band)return data;
  const horizontal=band.axis==='horizontal',n=horizontal?h:w;
- const gain=Float32Array.from({length:n},(_,i)=>{const phase=2*Math.PI*band.f*(i+.5)/n;return Math.exp(-amount*(band.x*Math.cos(phase)+band.y*Math.sin(phase)));});
+ const harmonics=[];
+ if(settings.bandMode==='adaptive'&&band.profiles){
+  const median=v=>{v.sort((a,b)=>a-b);return (v[(v.length-1)>>1]+v[v.length>>1])/2;};
+  for(let f=band.f*2;f<=Math.min(28,band.f*4);f+=band.f){
+   const m=band.window.length,coeff=band.profiles.map(p=>{let x=0,y=0;for(let i=0;i<m;i++){const a=2*Math.PI*f*(i+.5)/m;x+=p[i]*Math.cos(a)*band.window[i];y+=p[i]*Math.sin(a)*band.window[i];}return [2*x/band.weight,2*y/band.weight];});
+   const x=median(coeff.map(v=>v[0])),y=median(coeff.map(v=>v[1])),amp=Math.hypot(x,y);
+   if(amp>.012&&amp<Math.hypot(band.x,band.y)*.85&&coeff.filter(([a,b])=>(a*x+b*y)>amp*Math.hypot(a,b)*.65).length>=Math.ceil(coeff.length*.625))harmonics.push({f,x,y});
+  }
+ }
+ const gain=Float32Array.from({length:n},(_,i)=>{const t=(i+.5)/n,phase=2*Math.PI*band.f*t;let signal=band.x*Math.cos(phase)+band.y*Math.sin(phase);
+  if(settings.bandMode==='manual'){const wave=Math.cos(phase+(settings.bandPhase||0)*Math.PI/180);signal=Math.sign(wave)*Math.abs(wave)**(100/Math.max(20,settings.bandWidth||100))*(settings.bandAmplitude||0)/100;}
+  else for(const h of harmonics){const a=2*Math.PI*h.f*t;signal+=h.x*Math.cos(a)+h.y*Math.sin(a);}
+  return Math.exp(-amount*clamp(signal,-.65,.65));});
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
   const j=4*(y*w+x);if(!data[j+3])continue;
   const g=gain[horizontal?y:x];data[j]*=g;data[j+1]*=g;data[j+2]*=g;
  }
  return data;
 }
+ function detailFilter(data,w,h,e){
+  if(![e.luminanceNoise,e.colorNoise,e.texture,e.clarity,e.sharpness].some(Boolean))return;
+  const original=new Uint8ClampedArray(data),lum=(i)=>.2126*original[i]+.7152*original[i+1]+.0722*original[i+2];
+  const rad=Math.max(1,Math.round((e.sharpRadius||1)*Math.max(w,h)/1800)),wide=Math.max(rad+1,Math.round(Math.max(w,h)/180));
+  const sample=(x,y,dx,dy)=>4*(clamp(y+dy,0,h-1)*w+clamp(x+dx,0,w-1));
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=4*(y*w+x);if(!original[i+3])continue;const l=lum(i),neighbors=[sample(x,y,-rad,0),sample(x,y,rad,0),sample(x,y,0,-rad),sample(x,y,0,rad)];
+   let wl=0,ls=0,cr=0,cg=0,cb=0;for(const j of neighbors){const v=lum(j),a=Math.exp(-Math.abs(v-l)/22);wl+=a;ls+=a*v;cr+=a*(original[j]-v);cg+=a*(original[j+1]-v);cb+=a*(original[j+2]-v);}
+   if(wl<.0001)continue;
+   const smooth=ls/wl,edge=l-smooth,large=(lum(sample(x,y,-wide,0))+lum(sample(x,y,wide,0))+lum(sample(x,y,0,-wide))+lum(sample(x,y,0,wide)))/4;
+   const noise=(e.luminanceNoise||0)/100,chroma=(e.colorNoise||0)/100,mask=clamp((Math.abs(edge)-(e.sharpMask||0)*.12)/8);
+   const delta=(smooth-l)*noise*.9+edge*((e.texture||0)/100+(e.sharpness||0)/100*mask)+(l-large)*(e.clarity||0)/160;
+   for(let k=0;k<3;k++){const avg=[cr,cg,cb][k]/wl;data[i+k]=original[i+k]+delta+chroma*(avg-(original[i+k]-l));}
+  }
+ }
+ function lensFilter(data,w,h,e){
+  if(!e.lensDistortion&&!e.chromaticAberration)return;
+  const src=new Uint8ClampedArray(data),k=(e.lensDistortion||0)/400,ca=(e.chromaticAberration||0)/10000;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=(x+.5)/w-.5,v=(y+.5)/h-.5,r2=(u*u+v*v)*4,i=4*(y*w+x);for(let c=0;c<4;c++){const gain=1+k*r2+(c===0?ca:c===2?-ca:0)*r2;const xx=clamp((u*gain+.5)*w-.5,0,w-1),yy=clamp((v*gain+.5)*h-.5,0,h-1),x0=Math.floor(xx),y0=Math.floor(yy),x1=Math.min(w-1,x0+1),y1=Math.min(h-1,y0+1),a=xx-x0,b=yy-y0;data[i+c]=(src[4*(y0*w+x0)+c]*(1-a)+src[4*(y0*w+x1)+c]*a)*(1-b)+(src[4*(y1*w+x0)+c]*(1-a)+src[4*(y1*w+x1)+c]*a)*b;}}
+ }
  function tone(data, e, width=0, height=0){
   const activeMixer=Object.entries(e.mixer).filter(([key,v])=>key in channels&&Object.values(v).some(Boolean)).map(([key,v])=>[channels[key],v]);
   if(!hasTone(e))return data;
@@ -134,7 +168,14 @@
     const pixel=i/4,x=pixel%width/(width/2)-1,y=Math.floor(pixel/width)/(height/2)-1;
     edge=clamp((x*x+y*y-.23)/1.77)*e.vignette*.006;
    }
-   data[i]=clamp(r+noise-edge)*255;data[i+1]=clamp(g+noise-edge)*255;data[i+2]=clamp(b+noise-edge)*255;
+   const hi=clamp((Math.max(r,g,b)-.55)/.45),recovery=(e.highlightRecovery||0)/100*.24*hi*hi;
+   let local=0,localWarm=0;
+   if(width&&height){const pixel=i/4,x=(pixel%width+.5)/width,y=(Math.floor(pixel/width)+.5)/height;const rr=(x-.5)**2+(y-.5)**2;
+    edge-=(e.lensVignette||0)/100*rr*.5;
+    for(const m of e.localMasks||[]){const dist=Math.hypot((x-m.x)/(m.radius||.15),(y-m.y)/(m.radius||.15)),q=clamp(1-dist),f=q*q*(3-2*q),weight=m.invert?1-f:f;local+=(m.exposure||0)*weight;localWarm+=(m.temperature||0)*weight*.00145;}
+   }
+   const lg=2**(local*.65);
+   data[i]=clamp((r-recovery+localWarm)*lg+noise-edge)*255;data[i+1]=clamp((g-recovery)*lg+noise-edge)*255;data[i+2]=clamp((b-recovery-localWarm)*lg+noise-edge)*255;
   }
   return data;
  }
@@ -196,8 +237,8 @@
   ctx.drawImage(image,0,0,w,h);
   if(hasTone(e)){
    const pixels=ctx.getImageData(0,0,w,h);
-   if(e.deband)deband(pixels.data,w,h,e.deband,e.debandDirection);
-   tone(pixels.data,e,w,h);ctx.putImageData(pixels,0,0);
+   if(e.deband)deband(pixels.data,w,h,e.deband,e.debandDirection,e);
+   detailFilter(pixels.data,w,h,e);tone(pixels.data,e,w,h);lensFilter(pixels.data,w,h,e);ctx.putImageData(pixels,0,0);
   }
   applyStrokes(base,e.strokes);
   if(identity)return result;
@@ -209,7 +250,7 @@
   base.width=base.height=0;
   return result;
  }
- const api={defaults,copy,normalize,clamp,points,tone,deband,bandEstimate,geometry,cropRect,setAspect,sourcePoint,render,channels,isNeutral,previewLimit};
+ const api={defaults,copy,normalize,clamp,points,tone,detailFilter,lensFilter,deband,bandEstimate,geometry,cropRect,setAspect,sourcePoint,render,channels,isNeutral,previewLimit};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  else host.FervorBayDevelop=api;
 })(typeof window!=='undefined'?window:globalThis);
