@@ -144,9 +144,32 @@ def build():
     (app_dir / 'welcome.html').write_text(welcome, encoding='utf-8')
     (home_dir / 'index.html').write_text(landing.replace(f'/{RELEASE}', './' + RELEASE), encoding='utf-8')
     (home_dir / RELEASE).unlink(missing_ok=True)
-    with ZipFile(app_dir / STUDIO_PACKAGE, 'w', compression=ZIP_DEFLATED) as package:
-        package.writestr('FERVOR_Studio.html', offline_studio)
-    copyfile(app_dir / STUDIO_PACKAGE, home_dir / STUDIO_PACKAGE)
+    copyfile(ROOT / 'offline.html', app_dir / 'offline.html')
+    for directory in (app_dir, home_dir):
+        (directory / STUDIO_PACKAGE).unlink(missing_ok=True)
+        for name in ('privacy.html', 'terms.html'):
+            copyfile(ROOT / name, directory / name)
+        for page in directory.glob('*.html'):
+            if page.name in ('studio.html','privacy.html','terms.html','offline.html'):
+                continue
+            html = page.read_text(encoding='utf-8')
+            html = re.sub(r'<a\b[^>]*>', download_link, html, flags=re.I)
+            if page.name in ('index.html','welcome.html'):
+                links = '<a href="https://usefervor.com/privacy.html">Privacy</a> · <a href="https://usefervor.com/terms.html">Terms</a>'
+                if '</div></footer>' in html:
+                    html = html.replace('</div></footer>', links + '</div></footer>', 1)
+                else:
+                    html = html.replace('</body>', '<footer>' + links + '</footer></body>', 1)
+            page.write_text(html, encoding='utf-8')
+
+
+def download_link(match):
+    tag = match.group()
+    target = re.search(r'\bhref="([^"]+)"', tag, re.I)
+    if not target or target[1].split('?', 1)[0].rsplit('/', 1)[-1] not in (STUDIO_PACKAGE, RELEASE):
+        return tag
+    tag = tag[:target.start(1)] + 'https://app.usefervor.com/offline.html' + tag[target.end(1):]
+    return re.sub(r'\sdownload(?:="[^"]*")?(?=[\s>])', '', tag, flags=re.I)
 
 
 if __name__ == '__main__':
