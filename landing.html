@@ -78,36 +78,10 @@
     }
     @media(max-width:360px){.workspace-study {grid-template-columns:66px 1fr;column-gap:12px}}
 </style>
-<style id="founder-note-style">
-    #about .founder-note {
-      display:grid;grid-template-columns:minmax(180px,.72fr) minmax(0,1.5fr);
-      grid-template-areas:"credit words";align-items:center;gap:clamp(32px,6vw,88px);
-      max-width:1080px;padding:clamp(26px,5vw,64px);text-align:left;
-      border:0;border-block:1px solid color-mix(in srgb,currentColor 34%,transparent);border-radius:0;
-    }
-    #about .founder-words {grid-area:words}
-    #about .founder-words h2 {
-      margin:0;max-width:24ch;font:400 clamp(28px,3.3vw,46px)/1.12 Georgia,"Times New Roman",serif;
-      letter-spacing:-.025em;text-align:left;text-wrap:balance;
-    }
-    #about .founder-words p {
-      margin:1.15em 0 0;max-width:48ch;color:inherit;
-      font:400 clamp(15px,1.25vw,17px)/1.65 system-ui,sans-serif;text-wrap:pretty;
-    }
-    #about .founder-credit {grid-area:credit;min-width:0;margin:0}
-    #about .founder-credit img {display:block;width:100%;height:auto}
-    #about figcaption {margin-top:14px;font:400 12px/1.55 var(--mono);text-align:left}
-    #about figcaption b,#about figcaption > span {display:block}
-    #about figcaption b {font-size:14px}
-    #about figcaption a {display:inline-block;margin-top:.65em;padding-block:.25em;color:inherit;
-      text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:.28em}
-    #about figcaption a:is(:hover,:focus-visible) {text-decoration-color:currentColor}
-    @media(max-width:640px) {
-      #about .founder-note {grid-template-columns:minmax(0,1fr);grid-template-areas:"words" "credit";gap:24px;padding:26px 20px}
-      #about .founder-credit {display:grid;grid-template-columns:clamp(76px,22vw,116px) 1fr;gap:15px;align-items:center}
-      #about .founder-credit img {aspect-ratio:1;object-fit:cover}
-      #about figcaption {margin:0}
-    }
+<style id="about-type-size">
+    #about .founder h2 {font-size:clamp(23px,2.4vw,34px)}
+    #about .founder .lead {font-size:clamp(15px,1.2vw,18px)}
+    #about .founder .actions a {font-size:13px}
   </style>
 </head>
 <body class="fervor-home-open">
@@ -891,18 +865,7 @@ window.FervorGarmentShapes = (() => {
     paint();if(!visited){visited=true;if(!motion.matches){yaw=-.64;turn(.48);}}
   }).observe(canvas);
 })();</script>
-  <section class="section" id="about" aria-labelledby="founder-statement">
-    <div class="wrap founder-note">
-      <div class="founder-words">
-        <h2 id="founder-statement">I believe artists should have a hand in how their ideas are made.</h2>
-        <p>A line in my sketchbook might become a seam in a bag or the rim of a cup. I built FERVOR so I can keep shaping that line, whether I’m at my own machine or working alongside a maker.</p>
-      </div>
-      <figure class="founder-credit">
-        <img src="kevin-nomu-portrait.jpg" alt="Kevin Nomu beneath a fruit tree" width="1000" height="789" loading="lazy" decoding="async">
-        <figcaption><b>Kevin Nomu</b><span>Founder, FERVOR</span><a href="about.html">Story and selected work <span aria-hidden="true">→</span></a></figcaption>
-      </figure>
-    </div>
-  </section>
+  <section class="section" id="about"><div class="wrap split founder"><h2>About Kevin Nomu</h2><img class="founder-portrait" src="kevin-nomu-portrait.jpg" alt="Kevin Nomu beneath a fruit tree" width="1000" height="789" loading="lazy" decoding="async"><div><p class="lead">I believe artists should have a hand in how their ideas are made. A line in my sketchbook might become a seam in a bag or the rim of a cup. I built FERVOR so I can keep shaping that line, whether I’m at my own machine or working alongside a maker.</p><div class="actions"><a href="about.html">Read my story and see selected works →</a></div></div></div></section>
   <section class="section" id="start"><div class="wrap split"><h2>Start with one piece.</h2><div><p class="lead">Bring a drawing to Studio or start with a vessel shape. For a workshop without reliable internet, download the offline edition and keep designing and exporting on your computer.</p><div class="actions"><a class="pill primary" data-studio-entry href="https://app.usefervor.com">Open FERVOR app ↗</a><a class="pill offline-download" data-studio-entry href="https://app.usefervor.com/offline.html">Download offline Studio ↓</a></div></div></div></section>
 </main>
 <footer class="grid"><div class="wrap"><b>FERVOR™ by NOMU</b><a href="art.html">Art sources</a><a href="radio.html">BBC World Service</a><a href="about.html">About</a><a href="devlog.html">Devlog</a><a href="mailto:kevin.nomu@gmail.com">Contact ↗</a><a href="https://github.com/login?return_to=%2Fkevinnomu%2FFervor-Owner">Owner sign-in ↗</a><a href="https://usefervor.com/privacy.html">Privacy</a> · <a href="https://usefervor.com/terms.html">Terms</a></div></footer>
