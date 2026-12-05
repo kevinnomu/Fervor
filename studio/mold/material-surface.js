@@ -55,7 +55,8 @@ window.MoldSurface = (() => {
       // A clay extrusion profile specifies deposited coils. A standalone terracotta
       // or stoneware swatch specifies the body only and need not imply an extrusion.
       if (key.startsWith('fp_') && ['earthenware','stoneware'].includes(id))
-        base = [1.0, unglazed ? .080 : .042, ...base.slice(2)];
+        // The finished vessel retains a shallow trace of the deposited coil.
+        base = [1.0, unglazed ? .009 : .0025, ...base.slice(2)];
       if (id === 'ceramicResin') base = [.05,.0014,...base.slice(2)];
     }
     if (guide.glassIds.has(id) && key.includes('frosted'))
@@ -119,6 +120,9 @@ vec3 fvColor(vec3 s){
   function clear(material) {
     const previous=bound.get(material);
     if(previous){
+      // Three caches the compiled program and its uniform objects per material.
+      // Release those bindings before a different finish installs its own hook.
+      material.dispose();
       material.onBeforeCompile=previous.compile;
       material.customProgramCacheKey=previous.cache;
       material.needsUpdate=true;
