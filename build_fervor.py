@@ -73,6 +73,10 @@ def build():
         for name in ('mold-demo.html', 'gallop-demo.html', 'gallop-sample.webp', 'museum-slideshow.js', 'seurat-grande-jatte.jpg', 'wheat-field-cypresses.jpg',
                      'journal-art-viewer.webp', 'journal-about-artwork.webp', 'journal-puzzle.webp', 'kevin-nomu-portrait.jpg'):
             copyfile(ROOT / name, path / name)
+        gallery = path / 'about-art'
+        gallery.mkdir(exist_ok=True)
+        for photograph in (ROOT / 'about-art').glob('*.jpg'):
+            copyfile(photograph, gallery / photograph.name)
         examples = path / 'product-examples'
         examples.mkdir(exist_ok=True)
         for example in (ROOT / 'product-examples').glob('*.jpg'):
@@ -82,9 +86,9 @@ def build():
         sample_dir.mkdir(exist_ok=True)
         for sample in (ROOT / 'gallop-samples').glob('*.webp'):
             copyfile(sample, sample_dir / sample.name)
-        for filename in ('art.html', 'radio.html', 'stitch.html', 'mold.html', 'guide.html', 'devlog.html', 'fer.html', 'bay.html'):
+        for filename in ('art.html', 'radio.html', 'stitch.html', 'mold.html', 'guide.html', 'devlog.html', 'fer.html', 'bay.html', 'about.html'):
             content = devlog if filename == 'devlog.html' else (ROOT / filename).read_text(encoding='utf-8')
-            content = apply_site_template(content, landing, filename)
+            content = apply_site_template(content, landing, filename).replace('href="index.html#about"', 'href="about.html"')
             if path == app_dir:
                 content = content.replace('href="index.html', 'href="welcome.html')
             (path / filename).write_text(content, encoding='utf-8')

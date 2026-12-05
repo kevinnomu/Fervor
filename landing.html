@@ -644,7 +644,14 @@
     #about .founder h2 {grid-column:1/-1}
     .founder-portrait {display:block;width:100%;max-width:480px;height:auto;border-radius:8px}
     @media(max-width:760px){#about .founder {grid-template-columns:minmax(0,1fr)}.founder-portrait {max-width:400px}}
-  </style>
+  
+    /* Keep the artwork visible between sections on the company homepage. */
+    body.fervor-home-open {--home-section-space:clamp(42px,6.2vw,90px)}
+    .fervor-home-open main > .section {padding-bottom:var(--home-section-space)}
+    .fervor-home-open .company-hero + .section {padding-top:var(--home-section-space)}
+    .fervor-home-open #workspaces > .wrap ~ .wrap {margin-top:var(--home-section-space)}
+    :root .fervor-home-open main > .section > .wrap {border:1px dotted color-mix(in srgb,currentColor 30%,transparent)}
+</style>
 <style id="mold-and-chat-guide">
     #mold-demo .studio-controls {margin:0 auto 18px;width:100%}
     .studio-controls summary,.chat-choices button,.chat-replay {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 15px;font:600 14px/1.3 var(--mono);color:inherit;cursor:pointer}
@@ -755,7 +762,7 @@
     </a></div>
   <nav class="nav-end" aria-label="Company and help">
     <details name="company-navigation"><summary>Company</summary><div class="nav-panel">
-      <a href="#about">About Kevin</a><a href="#fabrication">Working with makers</a>
+      <a href="about.html">About Kevin</a><a href="#fabrication">Working with makers</a>
     </div></details>
     <a href="mailto:kevin.nomu@gmail.com"><span>Contact ↗</span></a>
   </nav>
@@ -1543,10 +1550,10 @@ window.FervorGarmentShapes = (() => {
     paint();if(!visited){visited=true;if(!motion.matches){yaw=-.64;turn(.48);}}
   }).observe(canvas);
 })();</script>
-  <section class="section" id="about"><div class="wrap split founder"><h2>About Kevin Nomu</h2><img class="founder-portrait" src="kevin-nomu-portrait.jpg" alt="Kevin Nomu beneath a fruit tree" width="1000" height="789" loading="lazy" decoding="async"><div><p class="lead">I’m Kevin Nomu. I built FERVOR because I wanted to take a drawing from my sketchbook to my embroidery machine and still have a say in how the line was sewn.</p><p class="body-copy">Stitch began with the movement of a needle. Mold came from a question that followed it. If a line could tell a needle where to go, could a line also describe the curve of a cup?</p><p class="body-copy">I use these tools to develop my own limited editions. I want another artist to be able to sew a sample at home, sit down with a maker about a more ambitious piece, and keep shaping the work in both places.</p><div class="actions"><a href="https://kevinnomu.com">My portfolio ↗</a><a href="devlog.html">Studio devlog →</a></div></div></div></section>
+  <section class="section" id="about"><div class="wrap split founder"><h2>About Kevin Nomu</h2><img class="founder-portrait" src="kevin-nomu-portrait.jpg" alt="Kevin Nomu beneath a fruit tree" width="1000" height="789" loading="lazy" decoding="async"><div><p class="lead">I’m Kevin Nomu. Before I built FERVOR, I cut patterns for Baby-Last bags and worked with tailors and embroiderers in Ghana to make them. I wanted to take a drawing from my sketchbook to a machine and still have a say in how the line was sewn.</p><p class="body-copy">Stitch began with the movement of a needle. Mold came from a question that followed it. If a line could tell a needle where to go, could a line also describe the curve of a cup?</p><p class="body-copy">I use these tools to develop my own limited editions. I want another artist to be able to sew a sample at home, sit down with a maker about a more ambitious piece, and keep shaping the work in both places.</p><div class="actions"><a href="about.html">About the founder &amp; selected works →</a><a href="devlog.html">Studio devlog →</a></div></div></div></section>
   <section class="section" id="start"><div class="wrap split"><h2>Start with one piece.</h2><div><p class="lead">Bring a drawing to Studio or start with a vessel shape. For a workshop without reliable internet, download the offline edition and keep designing and exporting on your computer.</p><div class="actions"><a class="pill primary" data-studio-entry href="https://app.usefervor.com">Open FERVOR app ↗</a><a class="pill offline-download" data-studio-entry href="https://app.usefervor.com/offline.html">Download offline Studio ↓</a></div></div></div></section>
 </main>
-<footer class="grid"><div class="wrap"><b>FERVOR™ by NOMU</b><a href="art.html">Art sources</a><a href="radio.html">BBC World Service</a><a href="#about">About</a><a href="devlog.html">Devlog</a><a href="mailto:kevin.nomu@gmail.com">Contact ↗</a><a href="https://github.com/login?return_to=%2Fkevinnomu%2FFervor-Owner">Owner sign-in ↗</a></div></footer>
+<footer class="grid"><div class="wrap"><b>FERVOR™ by NOMU</b><a href="art.html">Art sources</a><a href="radio.html">BBC World Service</a><a href="about.html">About</a><a href="devlog.html">Devlog</a><a href="mailto:kevin.nomu@gmail.com">Contact ↗</a><a href="https://github.com/login?return_to=%2Fkevinnomu%2FFervor-Owner">Owner sign-in ↗</a></div></footer>
 <script>
   const root = document.documentElement;
   const landmarks = [...document.querySelectorAll('.masthead nav a[href^="#"]')];
