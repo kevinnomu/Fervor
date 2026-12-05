@@ -1,16 +1,23 @@
 const main = stage.parentElement;
 const rail = main.querySelector('nav');
 const controls = by('controls');
-const workflow = ['shape', 'materials', 'surface', 'handles', 'brief'];
+rail.append(main.querySelector('[data-tool="lighting"]'));
+controls.append(by('light-options'));
+tools.lighting = ['Lighting', 'Adjust the direction, elevation, and brightness of the light on the vessel.'];
+const workflow = ['orbit', 'shape', 'lighting', 'materials', 'surface', 'handles', 'brief'];
 const toolButtons = new Map(workflow.map(id => [id, rail.querySelector('[data-tool="' + id + '"]')]));
 const popup = by('tool-popup');
 const menu = by('toolbar-menu');
-const lightPanel = by('light-options');
 const panelNames = {rail: 'Tools', inspector: 'Inspector'};
 const panels = {rail, inspector};
 const storageKey = 'fervor.shapeBuilder.layout.v1';
 let layout = {};
 try { layout = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
+// Extend a previously customized five-tool layout in place.
+if (Array.isArray(layout.order) && !layout.order.includes('orbit') && !layout.order.includes('lighting')) {
+  layout.order.unshift('orbit');
+  layout.order.splice(layout.order.indexOf('shape') + 1, 0, 'lighting');
+}
 if (!Array.isArray(layout.order) || workflow.some(id => !layout.order.includes(id)) || layout.order.length !== workflow.length) {
   layout.order = [...workflow];
 }
@@ -21,10 +28,8 @@ let popupAnchor = null;
 const triggers = {};
 const viewActions = by('view-actions');
 stage.append(viewActions);
-viewActions.prepend(rail.querySelector('[data-tool="orbit"]'), by('fit'));
+viewActions.prepend(by('fit'));
 by('fit').onclick = () => { stop(); fit(); };
-const orbit = viewActions.querySelector('[data-tool]');
-orbit.onclick = () => openTool(orbit);
 for (const type of ['pointerdown', 'pointermove', 'pointerup', 'keydown']) viewActions.addEventListener(type, e => e.stopPropagation());
 rail.querySelector('[data-tool="walls"]').remove();
 const walls = controls.querySelector('[data-settings="walls"]');
@@ -60,10 +65,6 @@ function closeMenu() {
   menu.hidden = true;
   anchor?.setAttribute('aria-expanded', 'false');
 }
-function closeLight() {
-  lightPanel.hidden = true;
-  by('light-button').setAttribute('aria-expanded', 'false');
-}
 function setCollapsed(value) {
   layout.collapsed = value;
   main.classList.toggle('inspector-closed', value);
@@ -74,8 +75,9 @@ function setCollapsed(value) {
   saveLayout();
 }
 function openTool(button, interactive = true) {
-  closeSettings(); closeMenu(); closeLight();
+  closeSettings(); closeMenu();
   choose(button.dataset.tool);
+  if (button.dataset.tool === 'lighting') by('replay').hidden = true;
   if (!interactive) return;
   if (layout.popups || layout.collapsed) {
     by('popup-name').textContent = tools[button.dataset.tool][0];
@@ -131,7 +133,7 @@ function toggleFloat(name) {
 }
 function showMenu(name) {
   const button = triggers[name], wasOpen = !menu.hidden && menuOwner === name;
-  closeSettings(); closeLight(); closeMenu();
+  closeSettings(); closeMenu();
   if (wasOpen) return;
   menuOwner = name; anchor = button;
   by('menu-name').textContent = panelNames[name];
@@ -190,17 +192,15 @@ window.addEventListener('resize', () => {
   applyDock('rail'); applyDock('inspector');
   if (!menu.hidden) placeNear(menu, anchor);
   if (!popup.hidden) placeNear(popup, popupAnchor);
-  if (!lightPanel.hidden) placeNear(lightPanel, by('light-button'));
 });
 document.addEventListener('pointerdown', e => {
   if (!e.target.closest('#toolbar-menu,.panel-grip')) closeMenu();
   if (!e.target.closest('#tool-popup,[data-tool]')) closeSettings();
-  if (!e.target.closest('#light-options,#light-button')) closeLight();
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  const opener = !menu.hidden ? anchor : !popup.hidden ? popupAnchor : !lightPanel.hidden ? by('light-button') : null;
-  closeMenu(); closeSettings(); closeLight(); opener?.focus();
+  const opener = !menu.hidden ? anchor : !popup.hidden ? popupAnchor : null;
+  closeMenu(); closeSettings(); opener?.focus();
 });
 
 state.light = MoldLook.light();
@@ -215,8 +215,4 @@ for (const key of ['azimuth', 'elevation', 'brightness']) by('light-' + key).oni
   state.light[key] = Number(e.target.value); syncLighting();
 };
 by('reset-light').onclick = () => { state.light = MoldLook.light(); syncLighting(); };
-by('light-button').onclick = e => {
-  const open = lightPanel.hidden; closeMenu(); closeSettings(); closeLight();
-  if (open) { lightPanel.hidden = false; e.currentTarget.setAttribute('aria-expanded', 'true'); placeNear(lightPanel, e.currentTarget); }
-};
 syncLighting();

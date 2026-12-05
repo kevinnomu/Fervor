@@ -65,8 +65,8 @@ html.mold aside{padding:clamp(14px,2vw,26px)}html.mold nav button{min-height:47p
 .mold .builder-flyout header,.mold #menu-name{margin-bottom:8px}
 .mold #toolbar-menu button,.mold #tools-options{margin-top:6px}
 .mold #toolbar-menu>button,.mold #toolbar-menu>strong{display:block;width:100%;text-align:left}
-.mold :is(.builder-bar,.panel-grip,.builder-flyout,#emboss-controls) button{border:1px solid var(--work-line);border-radius:5px;background:#302d29;color:var(--work-ink);font:600 11px/1.3 var(--mono);min-height:29px;padding:4px 8px}
-.mold :is(.builder-bar,.panel-grip,.builder-flyout,#emboss-controls) button:hover{border-color:var(--work-gold)}
+.mold :is(.builder-bar,.panel-grip,.builder-flyout,#emboss-controls,#light-options) button{border:1px solid var(--work-line);border-radius:5px;background:#302d29;color:var(--work-ink);font:600 11px/1.3 var(--mono);min-height:29px;padding:4px 8px}
+.mold :is(.builder-bar,.panel-grip,.builder-flyout,#emboss-controls,#light-options) button:hover{border-color:var(--work-gold)}
 .mold .builder-flyout button:disabled{opacity:.4;cursor:default}
 .mold #view-actions{position:absolute;top:8px;right:8px;z-index:3;flex-wrap:wrap;justify-content:flex-end}
 .mold #view-actions button{display:flex;align-items:center;gap:4px}
@@ -97,4 +97,9 @@ html.mold aside.floating{width:min(290px,calc(100vw - 12px));height:auto;max-hei
  html.mold #md-plate{top:44px}
  html.mold main.inspector-closed #stage,html.mold main.inspector-floating #stage{flex:1;min-height:52dvh}
  html.mold main.swapped>#stage{order:2}html.mold main.swapped>aside{order:1}html.mold main.swapped>nav{order:3}
+}
+
+@media(max-width:480px){
+ html.mold nav:not(.floating){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ html.mold nav:not(.floating)>button{flex-direction:row;min-height:32px}
 }

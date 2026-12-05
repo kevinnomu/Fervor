@@ -1,8 +1,8 @@
 <div id="view-actions" class="builder-bar" aria-label="View controls">
-  <button id="light-button" type="button" aria-expanded="false">☼ Lighting</button>
   <button id="toggle-inspector" type="button" aria-expanded="true">Hide inspector</button>
 </div>
-<fieldset id="light-options" class="builder-flyout" hidden><legend>Lighting</legend>
+<button type="button" data-tool="lighting" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg>Lighting</button>
+<fieldset id="light-options" data-settings="lighting" hidden><legend>Lighting</legend>
   <label>Direction <output id="light-azimuth-value"></output><input id="light-azimuth" type="range" min="-180" max="180"></label>
   <label>Elevation <output id="light-elevation-value"></output><input id="light-elevation" type="range" min="-20" max="90"></label>
   <label>Brightness <output id="light-brightness-value"></output><input id="light-brightness" type="range" min="0" max="3" step=".05"></label>
