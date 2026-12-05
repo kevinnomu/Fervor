@@ -4,7 +4,7 @@ const controls = by('controls');
 rail.append(main.querySelector('[data-tool="lighting"]'));
 controls.append(by('light-options'));
 tools.lighting = ['Lighting', 'Adjust the direction, elevation, and brightness of the light on the vessel.'];
-const workflow = ['orbit', 'shape', 'lighting', 'materials', 'surface', 'handles', 'brief'];
+const workflow = ['orbit', 'lighting', 'shape', 'materials', 'surface', 'handles', 'brief'];
 const toolButtons = new Map(workflow.map(id => [id, rail.querySelector('[data-tool="' + id + '"]')]));
 const popup = by('tool-popup');
 const menu = by('toolbar-menu');
@@ -13,11 +13,12 @@ const panels = {rail, inspector};
 const storageKey = 'fervor.shapeBuilder.layout.v1';
 let layout = {};
 try { layout = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
-// Extend a previously customized five-tool layout in place.
-if (Array.isArray(layout.order) && !layout.order.includes('orbit') && !layout.order.includes('lighting')) {
-  layout.order.unshift('orbit');
-  layout.order.splice(layout.order.indexOf('shape') + 1, 0, 'lighting');
+// Adopt the new leading tools once, keeping the visitor's remaining tool order.
+if (Array.isArray(layout.order) && layout.orderVersion !== 2) {
+  const rest = layout.order.filter(id => !['orbit', 'lighting', 'shape'].includes(id));
+  layout.order = ['orbit', 'lighting', 'shape', ...rest];
 }
+layout.orderVersion = 2;
 if (!Array.isArray(layout.order) || workflow.some(id => !layout.order.includes(id)) || layout.order.length !== workflow.length) {
   layout.order = [...workflow];
 }
@@ -181,7 +182,7 @@ by('swap-sides').onclick = () => {
 };
 by('popup-mode').onchange = e => { layout.popups = e.target.checked; closeMenu(); saveLayout(); };
 by('reset-layout').onclick = () => {
-  layout = {order: [...workflow]}; closeMenu(); closeSettings(); main.classList.remove('swapped');
+  layout = {orderVersion: 2, order: [...workflow]}; closeMenu(); closeSettings(); main.classList.remove('swapped');
   orderTools(); applyDock('rail'); applyDock('inspector'); setCollapsed(false);
 };
 orderTools();
