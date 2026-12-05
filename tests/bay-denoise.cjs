@@ -1,0 +1,20 @@
+const assert = require('node:assert/strict');
+const D = require('../studio/modules/js-bay-develop.js');
+const w=256,h=240;
+let seed=12;
+const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296-.5;};
+const clean=new Uint8ClampedArray(w*h*4),noisy=new Uint8ClampedArray(w*h*4);
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=4*(y*w+x),Y=x<w/2?75:155;const a=rnd()*50,b=rnd()*75,c=rnd()*75;clean[i]=Y+12;clean[i+1]=Y;clean[i+2]=Y-7;noisy[i]=clean[i]+a+b;noisy[i+1]=clean[i+1]+a-.3*b-.1*c;noisy[i+2]=clean[i+2]+a+c;clean[i+3]=noisy[i+3]=255;}
+const metrics=a=>{let l=0,c=0,n=0;for(let y=12;y<h-12;y++)for(let x=12;x<w-12;x++){if(Math.abs(x-w/2)<12)continue;const i=4*(y*w+x);const R=a[i]-clean[i],G=a[i+1]-clean[i+1],B=a[i+2]-clean[i+2],Y=.2126*R+.7152*G+.0722*B;l+=Y**2;c+=(R-Y)**2+(B-Y)**2;n++;}return {luma:l/n,chroma:c/(2*n)};};
+const before=metrics(noisy),filtered=new Uint8ClampedArray(noisy);
+D.denoise(filtered,w,h,{luminanceNoise:80,colorNoise:95});
+const after=metrics(filtered);
+assert.ok(after.luma<before.luma*.4,'luminance noise reduced');
+assert.ok(after.chroma<before.chroma*.15,'color noise reduced');
+const col=(x)=>{let v=0;for(let y=15;y<h-15;y++){const i=(y*w+x)*4;v+=.2126*filtered[i]+.7152*filtered[i+1]+.0722*filtered[i+2];}return v/(h-30);};
+assert.ok(col(129)-col(126)>50,'step edge retained');
+const neutral=new Uint8ClampedArray(noisy);D.denoise(neutral,w,h,{});
+assert.deepEqual(neutral,noisy,'zero settings preserve pixels');
+const chromaOnly=new Uint8ClampedArray(noisy);D.denoise(chromaOnly,w,h,{colorNoise:95});
+let delta=0;for(let i=0;i<noisy.length;i+=4)delta+=Math.abs(.2126*(chromaOnly[i]-noisy[i])+.7152*(chromaOnly[i+1]-noisy[i+1])+.0722*(chromaOnly[i+2]-noisy[i+2]));
+assert.ok(delta/(w*h)<1,'color-only adjustment preserves luma');

@@ -122,19 +122,81 @@
  }
  return data;
 }
- function detailFilter(data,w,h,e){
-  if(![e.luminanceNoise,e.colorNoise,e.texture,e.clarity,e.sharpness].some(Boolean))return;
-  const original=new Uint8ClampedArray(data),lum=(i)=>.2126*original[i]+.7152*original[i+1]+.0722*original[i+2];
-  const rad=Math.max(1,Math.round((e.sharpRadius||1)*Math.max(w,h)/1800)),wide=Math.max(rad+1,Math.round(Math.max(w,h)/180));
-  const sample=(x,y,dx,dy)=>4*(clamp(y+dy,0,h-1)*w+clamp(x+dx,0,w-1));
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=4*(y*w+x);if(!original[i+3])continue;const l=lum(i),neighbors=[sample(x,y,-rad,0),sample(x,y,rad,0),sample(x,y,0,-rad),sample(x,y,0,rad)];
-   let wl=0,ls=0,cr=0,cg=0,cb=0;for(const j of neighbors){const v=lum(j),a=Math.exp(-Math.abs(v-l)/22);wl+=a;ls+=a*v;cr+=a*(original[j]-v);cg+=a*(original[j+1]-v);cb+=a*(original[j+2]-v);}
-   if(wl<.0001)continue;
-   const smooth=ls/wl,edge=l-smooth,large=(lum(sample(x,y,-wide,0))+lum(sample(x,y,wide,0))+lum(sample(x,y,0,-wide))+lum(sample(x,y,0,wide)))/4;
-   const noise=(e.luminanceNoise||0)/100,chroma=(e.colorNoise||0)/100,mask=clamp((Math.abs(edge)-(e.sharpMask||0)*.12)/8);
-   const delta=(smooth-l)*noise*.9+edge*((e.texture||0)/100+(e.sharpness||0)/100*mask)+(l-large)*(e.clarity||0)/160;
-   for(let k=0;k<3;k++){const avg=[cr,cg,cb][k]/wl;data[i+k]=original[i+k]+delta+chroma*(avg-(original[i+k]-l));}
+ // Denoise in a luminance/opponent-color space. A prefiltered guide prevents
+ // random color speckles from being treated as edges. Process overlapping strips
+ // to keep working memory bounded on full-resolution camera photographs.
+ function denoise(data,w,h,e,scale=1){
+  const lumaAmount=clamp((e.luminanceNoise||0)/100),colorAmount=clamp((e.colorNoise||0)/100);
+  if(!lumaAmount&&!colorAmount)return data;
+  const lumaRadius=Math.max(.65,(.8+2.6*lumaAmount)*scale);
+  const chromaRadius=Math.max(.8,(1.5+6.5*colorAmount)*scale);
+  const halo=Math.ceil(8*Math.max(lumaRadius,chromaRadius)+5),strip=192;
+  const src=new Uint8ClampedArray(data);
+  // Two bidirectional separable passes approximate a wide bilateral filter in
+  // linear time. Strong edges shorten the filter's effective radius.
+  function smooth(plane,guide,rows,radius,threshold){
+   const decay=Math.exp(-Math.SQRT2/Math.max(.5,radius));
+   const lut=Float32Array.from({length:256},(_,i)=>Math.pow(decay,1+i/threshold));
+   for(let pass=0;pass<2;pass++){
+    for(let y=0;y<rows;y++){const off=y*w;for(let x=1;x<w;x++){const i=off+x,a=lut[Math.abs(guide[i]-guide[i-1])];plane[i]+=a*(plane[i-1]-plane[i]);}for(let x=w-2;x>=0;x--){const i=off+x,a=lut[Math.abs(guide[i]-guide[i+1])];plane[i]+=a*(plane[i+1]-plane[i]);}}
+    for(let x=0;x<w;x++){for(let y=1;y<rows;y++){const i=y*w+x,a=lut[Math.abs(guide[i]-guide[i-w])];plane[i]+=a*(plane[i-w]-plane[i]);}for(let y=rows-2;y>=0;y--){const i=y*w+x,a=lut[Math.abs(guide[i]-guide[i+w])];plane[i]+=a*(plane[i+w]-plane[i]);}}
+   }
   }
+  for(let y0=0;y0<h;y0+=strip){
+   const y1=Math.min(h,y0+strip),top=Math.max(0,y0-halo),bottom=Math.min(h,y1+halo),rows=bottom-top,n=rows*w;
+   const luma=new Uint8Array(n),guide=new Uint8Array(n),plane=new Float32Array(n);
+   for(let i=0;i<n;i++){const j=4*(top*w+i);luma[i]=Math.round(.2126*src[j]+.7152*src[j+1]+.0722*src[j+2]);}
+   // Robust guide: an edge-aware cross average lowers guide noise but leaves
+   // strong boundaries. Use the original center to reject dissimilar samples.
+   for(let y=0;y<rows;y++)for(let x=0;x<w;x++){
+    const i=y*w+x,v=luma[i];let sum=v*2,weight=2;
+    if(x>0){const q=luma[i-1],a=1/(1+Math.abs(q-v)/22);sum+=q*a;weight+=a;}
+    if(x+1<w){const q=luma[i+1],a=1/(1+Math.abs(q-v)/22);sum+=q*a;weight+=a;}
+    if(y>0){const q=luma[i-w],a=1/(1+Math.abs(q-v)/22);sum+=q*a;weight+=a;}
+    if(y+1<rows){const q=luma[i+w],a=1/(1+Math.abs(q-v)/22);sum+=q*a;weight+=a;}
+    guide[i]=Math.round(sum/weight);
+   }
+   const first=(y0-top)*w,last=(y1-top)*w,count=last-first;
+   const light=new Float32Array(count),red=new Float32Array(count);
+   if(lumaAmount){plane.set(luma);smooth(plane,guide,rows,lumaRadius,7.5+6*lumaAmount);}
+   for(let i=first;i<last;i++){const j=4*(top*w+i),actual=.2126*src[j]+.7152*src[j+1]+.0722*src[j+2];
+    // Blend by amount, retaining more texture in strong high-frequency detail.
+    light[i-first]=lumaAmount?actual+(plane[i]-actual)*lumaAmount:actual;
+   }
+   // Chroma can be smoothed substantially more than luma without blurring
+   // edges in the luminance image. A narrower second pass supports local color.
+   for(let channel=0;channel<2;channel++){
+    const k=channel===0?0:2;
+    for(let i=0;i<n;i++){const j=4*(top*w+i);plane[i]=src[j+k]-(.2126*src[j]+.7152*src[j+1]+.0722*src[j+2]);}
+    if(colorAmount)smooth(plane,guide,rows,chromaRadius,5+4*colorAmount);
+    for(let i=first;i<last;i++){
+     const j=4*(top*w+i),actual=.2126*src[j]+.7152*src[j+1]+.0722*src[j+2],opponent=src[j+k]-actual;
+     const cleaned=opponent+(plane[i]-opponent)*colorAmount;
+     if(channel===0){red[i-first]=cleaned;continue;}
+     if(!src[j+3])continue;
+     const Y=light[i-first],R=Y+red[i-first],B=Y+cleaned,G=Y-(.2126*red[i-first]+.0722*cleaned)/.7152;
+     data[j]=R;data[j+1]=G;data[j+2]=B;
+    }
+   }
+  }
+  return data;
+ }
+ function detailFilter(data,w,h,e,scale=1){
+  denoise(data,w,h,e,scale);
+  if(![e.texture,e.clarity,e.sharpness].some(Boolean))return data;
+  // Sharpen the cleaned luminance, not the original noisy channels.
+  const original=new Uint8ClampedArray(data),lum=i=>.2126*original[i]+.7152*original[i+1]+.0722*original[i+2];
+  const rad=Math.max(1,Math.round((e.sharpRadius||1)*scale)),wide=Math.max(rad+1,Math.round(Math.max(w,h)/180));
+  const sample=(x,y,dx,dy)=>4*(clamp(y+dy,0,h-1)*w+clamp(x+dx,0,w-1));
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=4*(y*w+x);if(!original[i+3])continue;const l=lum(i);
+   const neighbors=[sample(x,y,-rad,0),sample(x,y,rad,0),sample(x,y,0,-rad),sample(x,y,0,rad)];
+   const smooth=neighbors.reduce((a,j)=>a+lum(j),0)/4,edge=l-smooth,large=(lum(sample(x,y,-wide,0))+lum(sample(x,y,wide,0))+lum(sample(x,y,0,-wide))+lum(sample(x,y,0,wide)))/4;
+   const mask=clamp((Math.abs(edge)-(e.sharpMask||0)*.12)/8);
+   const delta=edge*((e.texture||0)/100+(e.sharpness||0)/100*mask)+(l-large)*(e.clarity||0)/160;
+   for(let k=0;k<3;k++)data[i+k]=original[i+k]+delta;
+  }
+  return data;
  }
  function lensFilter(data,w,h,e){
   if(!e.lensDistortion&&!e.chromaticAberration)return;
@@ -238,7 +300,7 @@
   if(hasTone(e)){
    const pixels=ctx.getImageData(0,0,w,h);
    if(e.deband)deband(pixels.data,w,h,e.deband,e.debandDirection,e);
-   detailFilter(pixels.data,w,h,e);tone(pixels.data,e,w,h);lensFilter(pixels.data,w,h,e);ctx.putImageData(pixels,0,0);
+   detailFilter(pixels.data,w,h,e,size);tone(pixels.data,e,w,h);lensFilter(pixels.data,w,h,e);ctx.putImageData(pixels,0,0);
   }
   applyStrokes(base,e.strokes);
   if(identity)return result;
@@ -250,7 +312,7 @@
   base.width=base.height=0;
   return result;
  }
- const api={defaults,copy,normalize,clamp,points,tone,detailFilter,lensFilter,deband,bandEstimate,geometry,cropRect,setAspect,sourcePoint,render,channels,isNeutral,previewLimit};
+ const api={defaults,copy,normalize,clamp,points,tone,denoise,detailFilter,lensFilter,deband,bandEstimate,geometry,cropRect,setAspect,sourcePoint,render,channels,isNeutral,previewLimit};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  else host.FervorBayDevelop=api;
 })(typeof window!=='undefined'?window:globalThis);
