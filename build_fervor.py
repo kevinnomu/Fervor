@@ -29,6 +29,8 @@ def company_page(source, filename=None):
             block = block.replace(f'href="{filename}"', f'href="{filename}" aria-current="page"')
         template = once(template, '{{FV:file:' + path + '}}', block, source)
     if filename is None:
+        template = once(template, '{{FV:file:hero-vessels.html}}',
+                        sources.render('hero-vessels.html'), source)
         template = once(template, '{{FV:file:company/signature.html}}',
                         sources.render('company/signature.html'), source)
         sources.require_once(['company/wordmark.svg'], 'company/signature.html')
@@ -86,6 +88,8 @@ def build():
     entry_wall = (ROOT / 'studio-entry-wall.html').read_text(encoding='utf-8')
     for source, output in (('studio-entrance.html', 'index.html'), ('offline.html', 'offline.html')):
         page = (ROOT / source).read_text(encoding='utf-8')
+        if source == 'studio-entrance.html':
+            page = once(page, '<!-- HERO_VESSELS -->', Sources().render('hero-vessels.html'), source)
         for marker, value in (('<!-- ENTRY_HEAD -->', entry_head), ('<!-- ENTRY_WALL -->', entry_wall),
                               ('<!-- HOMEPAGE_SIGNATURE -->', signature), ('</head>', handoff + '</head>')):
             page = once(page, marker, value, source)
