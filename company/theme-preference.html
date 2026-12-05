@@ -1,0 +1,32 @@
+<script>
+(() => {
+  const options = ['auto', 'dark', 'light', 'art'];
+  const key = 'fervor_theme_mode_v1';
+  const shared = ['usefervor.com', 'www.usefervor.com', 'app.usefervor.com'].includes(location.hostname);
+
+  function read() {
+    if (shared) {
+      try {
+        const saved = document.cookie.match(/(?:^|;\s*)fervor_site_theme=([^;]*)/)?.[1];
+        if (options.includes(saved)) return saved;
+      } catch {}
+    }
+    try {
+      const saved = localStorage.getItem(key);
+      if (options.includes(saved)) return saved;
+    } catch {}
+    return 'art';
+  }
+
+  function remember(value) {
+    if (!options.includes(value)) return;
+    try { localStorage.setItem(key, value); } catch {}
+    if (shared) {
+      try { document.cookie = 'fervor_site_theme=' + value + '; Domain=usefervor.com; Path=/; Max-Age=31536000; SameSite=Lax; Secure'; } catch {}
+    }
+  }
+
+  window.FervorSiteAppearance = {options, read, remember};
+  document.documentElement.dataset.theme = read();
+})();
+</script>

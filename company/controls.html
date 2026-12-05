@@ -40,14 +40,24 @@
     themePicker.setAttribute('aria-label', 'Theme ' + label + '. Change appearance');
     themePicker.dataset.value = value;
   }
-  const themes = ['auto','dark','light','art'];
-  applyTheme('art');
-  let requestedTheme = themePicker.dataset.value;
+  const appearance = window.FervorSiteAppearance;
+  const themes = appearance.options;
+  let requestedTheme = appearance.read();
+  applyTheme(requestedTheme);
+  function restoreTheme() {
+    requestedTheme = appearance.read();
+    applyTheme(requestedTheme);
+  }
+  window.addEventListener('pageshow', event => { if (event.persisted) restoreTheme(); });
+  window.addEventListener('storage', event => {
+    if (event.key === 'fervor_theme_mode_v1' || event.key === null) restoreTheme();
+  });
   themePicker.addEventListener('click', () => {
     const next = themes[(themes.indexOf(requestedTheme) + 1) % themes.length];
     requestedTheme = next;
+    appearance.remember(next);
     if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.startViewTransition(() => applyTheme(next));
+      document.startViewTransition(() => applyTheme(requestedTheme));
     } else {
       applyTheme(next);
     }
