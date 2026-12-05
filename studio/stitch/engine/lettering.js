@@ -93,6 +93,7 @@ function refreshTextPicker(){
  select.value=String(selectedText>=0?selectedText+1:-1);
  $('remove-text').disabled=$('duplicate-text').disabled=selectedText<0;
  $('split-text').disabled=selectedText<0||(textRaster(textLayers[selectedText]).letters?.length||0)<2;
+ $('convert-text-objects').disabled=selectedText<0;
 }
 function selectText(i){
  focusedOrderPart=null;selectedText=i>=0&&i<textLayers.length?i:-1;
@@ -125,6 +126,28 @@ function splitTextIntoLetters(){
  selectText(first);queueRebuild();
  $('text-feedback').textContent=`${parts.length} editable letters. Select one here or on the canvas to change its position, font or stitches.`;
 }
+function convertTextToObjects(){
+ const t=textLayers[selectedText],index=selectedText;if(!t)return;
+ const s=getSettings(),factor=nomuLayerScale(),geometry=textRaster(t),world=textTransform(t);
+ const toLocal=p=>{const q=fromWorld(p.x,p.y,s);return {x:q.x/factor,y:q.y/factor};};
+ const regions=geometry.paths?geometry.paths.map(p=>[p.map(world)]):textRegions(t);
+ if(!regions.length){alertMessage('No editable letter contours found.',true);return;}
+ const parts=[],type=Object.hasOwn(stitchPatterns.types,t.style)?t.style:'fill';
+ for(const [i,region] of regions.entries()){
+  const rings=region.map(r=>r.map(toLocal));if(!rings.length)continue;
+  const L=makeJefLayer(rings,0,(t.content||'Lettering').replace(/\n/g,' ')+' · '+(i+1));
+  L.fvSource={kind:geometry.paths?'line':'fill',rings,physical:true};
+  L.fvRecipe={type:geometry.paths?(t.microRun==='triple'?'triple':'outline'):type,patterns:{...s.patterns,...t.patterns},spacing:t.spacing||.45,satinSpacing:t.spacing||.45,angle:((stitchPatterns.family(type)==='satin'?(t.satinAxis??90)+90:(s.fillAngle||0))+(t.rotation||0)-(s.angle||0)+360)%180,direction:'angle',underlay:t.height<5?false:s.underlayType||'auto',pull:s.pullComp??.15,ties:true};
+  Object.assign(L,{threadCode:t.threadCode??palette[0]??1,threadHex:t.threadHex||null,borderEnabled:!!t.borderEnabled,borderOnly:!!t.borderOnly,borderWidth:t.borderWidth||1.2,borderStep:t.borderStep||.36,borderPosition:t.borderPosition||'center',borderPatterns:structuredClone(t.borderPatterns||{}),borderUnderlay:t.borderUnderlay!==false,hidden:!!t.hidden});
+  if(!fvRegenerateLayer(L)){alertMessage('Could not generate stitches for one letter. Original retained.',true);return;}
+  parts.push(L);
+ }
+ if(!parts.length)return;
+ captureLayerUndo();textLayers.splice(index,1);jefLayers.push(...parts);
+ stitchOrderKeys=stitchOrderKeys.flatMap(k=>{if(!k.startsWith('text:'))return [k];const n=+k.slice(5);return n===index?parts.map(p=>'jef:'+p.id):['text:'+(n>index?n-1:n)];});
+ selectedText=-1;selectedParts=new Set(parts.map(p=>partKey('jef',p.id)));selectionSync();refreshTextPicker();refreshLayerList();queueRebuild();
+ switchTab('layers');window.FervorStitchInspector?.(true);alertMessage('Converted '+parts.length+' editable contour parts. Select a part and use Nodes. Undo restores lettering.');
+}
 function textGeometryKey(t){return JSON.stringify([t.content,t.font,t.height,t.tracking,t.width,t.lineGap,t.align]);}
 function textRaster(value){
  const t=lettering.fields(value),key=textGeometryKey(t);
@@ -145,8 +168,11 @@ function textRaster(value){
  });
  const advance=Math.max(1,...rows.map(row=>row.width));
  // Layout operates on a fixed pixel cap height. Preserve exact physical dimensions at any zoom.
- canvas.width=Math.ceil(advance+96);canvas.height=Math.ceil(210+(rows.length-1)*lineStep);
- c=canvas.getContext('2d',{willReadFrequently:true});c.font=font;c.textBaseline='alphabetic';c.fillStyle='#000';
+ const baseW=Math.ceil(advance+96),baseH=Math.ceil(210+(rows.length-1)*lineStep);
+ // Rasterize at up to 4× resolution; keep physical metrics and bound memory for long text.
+ const supersample=Math.max(1,Math.min(4,8192/baseW,8192/baseH,Math.sqrt(8000000/(baseW*baseH))));
+ canvas.width=Math.ceil(baseW*supersample);canvas.height=Math.ceil(baseH*supersample);
+ c=canvas.getContext('2d',{willReadFrequently:true});c.scale(supersample,supersample);c.font=font;c.textBaseline='alphabetic';c.fillStyle='#000';
  const letters=[];
  rows.forEach((row,i)=>{
   let x=45+lettering.offset(t.align,advance,row.width);
@@ -172,7 +198,7 @@ function textRaster(value){
  }
  const W=Math.max(0,maxX-minX+1),H=Math.max(0,maxY-minY+1),ink=new Uint8Array(W*H);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)ink[y*W+x]=d[((y+minY)*canvas.width+x+minX)*4+3]>140?1:0;
- const result={W,H,letters:letters.map(g=>({content:g.content,x:(g.x-minX-W/2)*mmPerPxX,y:(g.y-minY-H/2)*mmPerPx})),mmW:W*mmPerPxX,mmH:H*mmPerPx,mmPerPx,mmPerPxX,ink};
+ const result={W,H,letters:letters.map(g=>({content:g.content,x:(g.x*supersample-minX-W/2)*mmPerPxX/supersample,y:(g.y*supersample-minY-H/2)*mmPerPx/supersample})),mmW:W*mmPerPxX/supersample,mmH:H*mmPerPx/supersample,mmPerPx:mmPerPx/supersample,mmPerPxX:mmPerPxX/supersample,ink};
  if(textImageCache.size>=18)textImageCache.clear();textImageCache.set(key,result);return result;
 }
 function textTransform(t){const m=letteringWorld(t);
@@ -187,7 +213,7 @@ function textRegions(t){t=lettering.fields(t);const key=textGeometryKey(t);let r
     for(let n=0;n<q.length;n++){const k=q[n],x=k%W,y=(k-x)/W;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const m=ny*W+nx;if(ink[m]&&!label[m]){label[m]=id;q.push(m);}}}
     if(q.length<4)continue;const me=id;
-    const rings=traceRings((x,y)=>x>=0&&y>=0&&x<W&&y<H&&label[y*W+x]===me,x0,y0,x1,y1,(x,y)=>({x:(x-W/2)*mmPerPxX,y:(y-H/2)*mmPerPx}),Math.min(.15,Math.max(.03,mmPerPx*.6))).filter(r=>{const a=ringArea(r);return a>0?a>.005:-a>=.04;});
+    const rings=traceRings((x,y)=>x>=0&&y>=0&&x<W&&y<H&&label[y*W+x]===me,x0,y0,x1,y1,(x,y)=>({x:(x-W/2)*mmPerPxX,y:(y-H/2)*mmPerPx}),Math.min(.12,Math.max(.045,Math.max(mmPerPx,mmPerPxX)*.85))).filter(r=>{const a=ringArea(r);return a>0?a>.005:-a>=.04;});
     if(rings.length)regions.push({rings,order:x0});}
    regions.sort((a,b)=>a.order-b.order);}
   if(textRingCache.size>25)textRingCache.clear();textRingCache.set(key,regions);}

@@ -313,6 +313,10 @@ $('sl-shapes').addEventListener('click',e=>openFly(e.currentTarget,'Shapes',
    $(b.dataset.nomuShape).click();closeFly();
   }));
  }));
+const borderTab=$('tab-borders');
+if(borderTab)borderTab.addEventListener('click',()=>{setInspector(true);});
+const borderShortcut=document.createElement('button');borderShortcut.type='button';borderShortcut.className='sl-btn';borderShortcut.textContent='Border';borderShortcut.title='Adjust selected part border and texture';
+$('sl-shapes').after(borderShortcut);borderShortcut.onclick=()=>{setInspector(true);W.goToStage('digitize');click('tab-borders');};
 const ALIGN=[['hoop-both','Center in hoop'],['hoop-x','Hoop center X'],['hoop-y','Hoop center Y'],['left','Left'],['hcenter','Center X'],['right','Right'],['top','Top'],['vcenter','Center Y'],['bottom','Bottom'],['distribute-x','Distribute X'],['distribute-y','Distribute Y']];
 $('sl-align').addEventListener('click',e=>openFly(e.currentTarget,'Align',
  `<p class="sl-hint">Select two or more parts to align them to each other; the first stays put.</p><div class="sl-align-grid">${ALIGN.map(([k,l])=>`<button type="button" class="sl-btn" data-align="${k}">${l}</button>`).join('')}</div>

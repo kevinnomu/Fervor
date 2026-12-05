@@ -100,6 +100,7 @@ function bindControls(){
  });
  $('border-clear-all').addEventListener('click',()=>{captureLayerUndo();for(const o of [...objects,...textLayers,...jefLayers]){o.borderEnabled=false;o.borderOnly=false;}if(textLayers[selectedText])setTextFields(textLayers[selectedText]);syncBorderControls();queueRebuild();});
  $('split-text').addEventListener('click',splitTextIntoLetters);
+ $('convert-text-objects').addEventListener('click',convertTextToObjects);
  $('text-font').addEventListener('input',e=>{if(e.target.value==='trebuchet')$('text-style').value='outline';});
  $('text-character').addEventListener('change',e=>{
   const input=$('text-content'),symbol=e.target.value;if(!symbol)return;
