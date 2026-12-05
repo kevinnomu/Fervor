@@ -19,7 +19,7 @@ library.innerHTML=`
   <button type="button" id="mvp-restore">Restore backup</button>
  </div>
 </div>
-<section class="mvp-bay-content"><header class="mvp-bay-heading"><div><div class="mvp-bay-heading-tools"><small>FERVOR / YOUR WORK</small></div><h1>Bay</h1><p>Projects, ready to pick up again.</p></div><button type="button" data-mvp-new>New project <span aria-hidden="true">+</span></button></header><div class="mvp-bay-toolbar"><strong id="mvp-bay-filter-label">All projects</strong><div class="mvp-bay-find"><input type="search" aria-label="Search projects" placeholder="Find a project…" id="mvp-bay-search"><label class="mvp-bay-sort">Sort<select id="mvp-bay-sort" aria-label="Sort projects"><option value="recent">Recently updated</option><option value="oldest">Oldest updated</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option></select></label></div></div><p id="mvp-bay-status" role="status" aria-live="polite"></p><div id="mvp-bay-projects"></div><div id="mvp-bay-empty" hidden><h2>Start with an idea.</h2><p>Make something in Stitch or Mold. Save it here and return whenever you are ready.</p><div><button type="button" data-create="stitch">New Stitch project</button><button type="button" data-create="mold">New Mold project</button><button type="button" data-open-file>Open .fer or artwork</button></div></div><footer class="mvp-bay-footer"><p id="mvp-bay-storage-note"></p></footer></section>`;
+<section class="mvp-bay-content"><header class="mvp-bay-heading"><div><div class="mvp-bay-heading-tools"><small>FERVOR / YOUR WORK</small></div><h1>Bay</h1><p>Projects, ready to pick up again.</p></div><button type="button" data-mvp-new>New project <span aria-hidden="true">+</span></button></header><div class="mvp-bay-toolbar"><strong id="mvp-bay-filter-label">All projects</strong><div class="mvp-bay-find"><input type="search" aria-label="Search projects" placeholder="Find a project…" id="mvp-bay-search"><label class="mvp-bay-sort">Sort<select id="mvp-bay-sort" aria-label="Sort projects"><option value="recent">Recently updated</option><option value="oldest">Oldest updated</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="type">Type</option></select></label></div></div><p id="mvp-bay-status" role="status" aria-live="polite"></p><div id="mvp-bay-projects"></div><div id="mvp-bay-empty" hidden><h2>Start with an idea.</h2><p>Make something in Stitch or Mold. Save it here and return whenever you are ready.</p><div><button type="button" data-create="stitch">New Stitch project</button><button type="button" data-create="mold">New Mold project</button><button type="button" data-open-file>Open .fer or artwork</button></div></div><footer class="mvp-bay-footer"><p id="mvp-bay-storage-note"></p></footer></section>`;
 root.append(library);window.FervorNavigation.mountLibrary(library);const work=root.querySelector('.bay-work');work.hidden=true;work.inert=true;
 const by=id=>document.getElementById(id),status=by('mvp-bay-status');let rows=[],filter='all',refreshId=0,lastEditor='stitch';
 let driveRows=[],driveError='',driveGeneration=0;
@@ -28,9 +28,9 @@ const names=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
 const documents=new Map();
 const photoTabs=by('mvp-bay-photo-tabs');
 const projectPage=library.querySelector('.mvp-bay-content');
-let activeFolder=null,folderList=[],folderGeneration=0;
+let activeFolder=null,folderList=[],folderGeneration=0,folderOrder=[],navigating=false;
 const folderPage=document.createElement('section');folderPage.className='mvp-bay-content bay-folder-page';folderPage.hidden=true;
-folderPage.innerHTML='<header class="mvp-bay-heading"><div><button type="button" data-folders-back>← All folders</button><h1 data-folder-name></h1><p data-folder-count></p></div><button type="button" data-folder-upload>+ Import photos</button></header><div class="bay-folder-drop">Drop photographs here or choose Import photos.</div><div class="bay-folder-grid"></div>';
+folderPage.innerHTML='<header class="mvp-bay-heading"><div><button type="button" data-folders-back>← All folders</button><h1 data-folder-name></h1><p data-folder-count></p></div><label>Sort <select data-folder-sort aria-label="Sort photos"><option value="recent">Recently added</option><option value="oldest">Oldest added</option><option value="name">Name A–Z</option><option value="type">File type</option></select></label><button type="button" data-folder-upload>+ Import photos</button></header><div class="bay-folder-drop">Drop photographs here or choose Import photos.</div><div class="bay-folder-grid"></div>';
 library.append(folderPage);
 const folderCards=document.createElement('div');folderCards.className='bay-folder-grid';projectPage.querySelector('#mvp-bay-projects').before(folderCards);
 async function refreshFolders(){
@@ -50,7 +50,10 @@ async function openFolder(folder){
 async function paintFolderPhotos(){
  const folder=activeFolder;if(!folder)return;const token=++folderGeneration;
  const photos=await window.FervorBay.folderPhotos(folder.id);
+ const order=folderPage.querySelector('[data-folder-sort]').value,cmp=(a,b)=>names.compare(a.name,b.name)||names.compare(a.id,b.id);
+ photos.sort((a,b)=>order==='name'?cmp(a,b):order==='type'?names.compare((a.ext||a.name.split('.').pop()).toLowerCase(),(b.ext||b.name.split('.').pop()).toLowerCase())||cmp(a,b):(order==='oldest'?(a.added||0)-(b.added||0):(b.added||0)-(a.added||0))||cmp(a,b));
  if(token!==folderGeneration||activeFolder?.id!==folder.id)return;
+ folderOrder=photos.map(p=>p.id);syncNav();
  folderPage.querySelector('[data-folder-count]').textContent=photos.length+' photos · Stored on this device';
  const grid=folderPage.querySelector('.bay-folder-grid');grid.replaceChildren();
  for(const p of photos){
@@ -88,7 +91,7 @@ sheet.innerHTML=`
   <button type="button" data-rotate>Rotate 90°</button>
   <button type="button" data-vector aria-pressed="false">Vectorize</button>
   <button type="button" data-native aria-pressed="false">100%</button>
-  <button type="button" data-develop>Open full editor</button>
+  <button type="button" data-bay-back>← Back to Bay</button><button type="button" data-prev aria-label="Previous photo">←</button><span data-index></span><button type="button" data-next aria-label="Next photo">→</button><button type="button" data-develop>Open full editor</button>
   <button type="button" data-photo-import>+ Import photos</button>
   <button type="button" data-photo-new>+ New project</button>
  </div>
@@ -107,7 +110,7 @@ const downloadButton=sheet.querySelector('[data-download]');
 let currentPhoto=null,renderFrame=0,photoSerial=0,fullPhoto=null;
 const nativeButton=sheet.querySelector("[data-native]");
 const fullBar=document.createElement("div");fullBar.className="bay-full-bar";fullBar.hidden=true;
-fullBar.innerHTML=`<button type="button" data-return>← Back to photos</button><strong>Bay · Develop</strong><button type="button" data-full-import>+ Import photos</button><button type="button" data-full-keep>Keep in folder</button><button type="button" data-full-export>Export full resolution</button><button type="button" data-full-new>+ New project</button>`;
+fullBar.innerHTML=`<button type="button" data-return>← Back to photos</button><strong>Bay · Develop</strong><button type="button" data-bay-back>← Back to Bay</button><button type="button" data-prev aria-label="Previous photo">←</button><span data-index></span><button type="button" data-next aria-label="Next photo">→</button><button type="button" data-full-import>+ Import photos</button><button type="button" data-full-keep>Keep in folder</button><button type="button" data-full-export>Export full resolution</button><button type="button" data-full-new>+ New project</button>`;
 work.before(fullBar);
 function leaveFull(){
  if(!fullPhoto)return;
@@ -120,12 +123,49 @@ fullBar.querySelector("[data-full-keep]").onclick=()=>{leaveFull();sheet.querySe
 fullBar.querySelector("[data-full-new]").onclick=()=>window.FervorNewProject.show(lastEditor);
 fullBar.querySelector("[data-full-export]").onclick=()=>window.FervorBay.exportDevelop();
 sheet.querySelector("[data-photo-new]").onclick=()=>window.FervorNewProject.show(lastEditor);
-sheet.querySelector("[data-develop]").onclick=async event=>{
- const photo=currentPhoto;if(!photo)return;const control=event.currentTarget;control.disabled=true;
+async function enterDevelop(){
+ const photo=currentPhoto;if(!photo)return;const control=sheet.querySelector("[data-develop]");control.disabled=true;
  try{photo.fullId=await window.FervorBay.openDevelopFile(photo.file,photo.edit,photo.fullId,photo.rawDecoded);if(currentPhoto!==photo||root.hidden)return;fullPhoto=photo;cancelAnimationFrame(renderFrame);library.hidden=true;root.classList.add("bay-full-develop");work.hidden=false;work.inert=false;fullBar.hidden=false;window.FervorBay.refreshDevelop();}
- catch(error){window.FervorApp.report(error);}finally{control.disabled=false;}
-};
+ catch(error){window.FervorApp.report(error);}finally{control.disabled=false;syncNav();}
+}
+sheet.querySelector("[data-develop]").onclick=enterDevelop;
 
+function photoNav(){
+ if(activeFolder&&currentPhoto?.fullId&&folderOrder.includes(currentPhoto.fullId))return {ids:folderOrder,index:folderOrder.indexOf(currentPhoto.fullId),saved:true};
+ const photos=[...documents.values()];return {ids:photos.map(p=>p.tab.id),index:photos.indexOf(currentPhoto),saved:false};
+}
+function syncNav(){
+ const {ids,index}=photoNav();
+ for(const panel of [sheet,fullBar]){
+  panel.querySelector('[data-prev]').disabled=navigating||index<=0;
+  panel.querySelector('[data-next]').disabled=navigating||index<0||index>=ids.length-1;
+  panel.querySelector('[data-index]').textContent=index<0?'':(index+1)+' / '+ids.length;
+ }
+}
+async function saveCurrentFolderPhoto(){
+ if(currentPhoto?.dirty&&currentPhoto.folderId){const folder=folderList.find(f=>f.id===currentPhoto.folderId);if(folder)await keepPhoto(currentPhoto,folder);}
+}
+async function browsePhoto(delta){
+ if(navigating||!currentPhoto)return;
+ const {ids,index,saved}=photoNav(),next=ids[index+delta];if(!next)return;
+ const full=!!fullPhoto;navigating=true;syncNav();
+ try{if(full)leaveFull();await saveCurrentFolderPhoto();if(saved)await openSavedPhoto(next);else activatePhoto(documents.get(next));if(full&&currentPhoto)await enterDevelop();}
+ catch(error){window.FervorApp.report(error);}finally{navigating=false;syncNav();}
+}
+async function backToBay(){
+ if(fullPhoto)leaveFull();await saveCurrentFolderPhoto();
+ if(activeFolder)await openFolder(activeFolder);else{showProjects();selectFilter(filter);paint();}
+}
+for(const panel of [sheet,fullBar]){
+ panel.querySelector('[data-bay-back]').onclick=()=>backToBay().catch(window.FervorApp.report);
+ panel.querySelector('[data-prev]').onclick=()=>browsePhoto(-1);
+ panel.querySelector('[data-next]').onclick=()=>browsePhoto(1);
+}
+document.addEventListener('keydown',e=>{
+ if(root.hidden||!currentPhoto||sheet.hidden&&!fullPhoto||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.target?.closest?.('input,textarea,select,[contenteditable],#mvp-bay-photo-tabs')||document.querySelector('dialog[open]'))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopImmediatePropagation();void browsePhoto(e.key==='ArrowLeft'?-1:1);}
+},true);
+folderPage.querySelector('[data-folder-sort]').onchange=()=>paintFolderPhotos().catch(window.FervorApp.report);
 function showProjects(){
  cancelAnimationFrame(renderFrame);currentPhoto=null;
  sheet.hidden=true;folderPage.hidden=true;projectPage.hidden=false;
@@ -178,7 +218,7 @@ function activatePhoto(photo){
  for(const button of library.querySelectorAll('[data-filter]'))button.setAttribute('aria-pressed','false');
  sheet.setAttribute('aria-labelledby',photo.tab.id);
  for(const input of sheet.querySelectorAll('input'))input.value=photo.edit[input.name];
- photo.tab.scrollIntoView({block:'nearest',inline:'nearest'});drawPhoto();
+ photo.tab.scrollIntoView({block:'nearest',inline:'nearest'});drawPhoto();syncNav();
 }
 function changeEdit(key,value){
  const photo=currentPhoto;if(!photo)return;
@@ -212,11 +252,11 @@ async function closePhoto(photo){
  const all=[...documents.values()],i=all.indexOf(photo),neighbor=all[i+1]||all[i-1];
  photo.tab.parentElement.remove();documents.delete(photo.tab.id);
  if(currentPhoto===photo){if(neighbor)activatePhoto(neighbor);else if(activeFolder)await openFolder(activeFolder);else{preview.replaceChildren();showProjects();selectFilter(filter);}}
- photoTabs.hidden=!documents.size;
+ photoTabs.hidden=!documents.size;syncNav();
 }
 sheet.querySelector('[data-close]').onclick=()=>closePhoto(currentPhoto).catch(window.FervorApp.report);
 sheet.querySelector('[data-keep]').onclick=async()=>{try{let folder=folderList.find(f=>f.id===sheet.querySelector('[data-keep-folder]').value);if(!folder){window.FervorNewProject.show('bay');return;}await keepPhoto(currentPhoto,folder);}catch(e){window.FervorApp.report(e);}};
-sheet.querySelector('[data-folder-return]').onclick=()=>{if(activeFolder)openFolder(activeFolder).catch(window.FervorApp.report);};
+sheet.querySelector('[data-folder-return]').onclick=()=>backToBay().catch(window.FervorApp.report);
 folderPage.querySelector('[data-folders-back]').onclick=()=>{activeFolder=null;showProjects();selectFilter('bay');paint();};
 folderPage.querySelector('[data-folder-upload]').onclick=()=>choosePhotos();
 function addPhotoTab(file,image,rawDecoded,edit){
@@ -254,7 +294,7 @@ async function importBatch(files){
    const photo=addPhotoTab(file,image,rawDecoded,window.FervorBayDevelop.defaults());
    if(destination)await keepPhoto(photo,destination);
    if(!first){first=photo;photoTabs.hidden=false;activatePhoto(photo);}
-   photoTabs.hidden=false;
+   photoTabs.hidden=false;syncNav();
   }catch(error){errors.push(file.name+': '+(error.message||error));}
   finally{if(url)URL.revokeObjectURL(url);done++;}
  }
@@ -277,7 +317,7 @@ photoInput.onchange=()=>{const files=[...photoInput.files];photoInput.value='';o
 
 {{FV:file:studio/bay/bay-storage.js}}function selectFilter(value){filter=['all','stitch','mold','bay'].includes(value)?value:'all';for(const b of library.querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===filter));by('mvp-bay-filter-label').textContent=filter==='all'?'All projects':filter==='stitch'?'Stitch':filter==='bay'?'Bay folders':'Mold';}
 function updated(row){const value=row.modified||row.updated||row.created||0;return typeof value==='number'&&Number.isFinite(value)?value:Date.parse(value)||0;}
-function ordered(list){const sort=by('mvp-bay-sort').value,byName=(a,b)=>names.compare(String(a.name||'Untitled'),String(b.name||'Untitled'))||String(a.id).localeCompare(String(b.id));return list.sort((a,b)=>sort==='name-asc'?byName(a,b):sort==='name-desc'?-byName(a,b):(sort==='oldest'?updated(a)-updated(b):updated(b)-updated(a))||byName(a,b));}
+function ordered(list){const sort=by('mvp-bay-sort').value,byName=(a,b)=>names.compare(String(a.name||'Untitled'),String(b.name||'Untitled'))||String(a.id).localeCompare(String(b.id));return list.sort((a,b)=>sort==='name-asc'?byName(a,b):sort==='name-desc'?-byName(a,b):sort==='type'?names.compare(a.workspace||'',b.workspace||'')||byName(a,b):(sort==='oldest'?updated(a)-updated(b):updated(b)-updated(a))||byName(a,b));}
 const escapeName=name=>String(name||'Untitled').replace(/[\\/:*?"<>|]/g,'_');
 function button(label,run){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=async()=>{b.disabled=true;try{await run();}catch(error){status.textContent=error.message;window.FervorApp.report(error);}finally{b.disabled=false;}};return b;}
 async function openRow(row,previous=false){
