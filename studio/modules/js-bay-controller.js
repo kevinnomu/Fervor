@@ -868,15 +868,20 @@
   if(!media?.original)throw Error('The original image is unavailable in this Bay library.');
   download(media.original,photo.name);
  }
- async function openDevelopFile(file,settings,key,rawDecoded=null){
+ async function persistPhoto(file,settings,key,rawDecoded=null,folderId=null){
   await ready();
   let p=items.find(item=>item.id===key&&!item.deleted);
   if(!p){
    const ext=(file.name.split('.').pop()||'').toLowerCase(),decoded=rawDecoded||await decode(file,ext,'photo'),{rendered,...info}=decoded;
    p={id:id(),name:file.name,ext,kind:'photo',bytes:file.size,added:Date.now(),rating:0,flag:false,albumIds:[],edit:D.normalize(settings),versions:[],...info};
+   if(folderId)p.albumIds.push(folderId);
    await db.insert(p,{original:file,rendered});items.push(p);
-  }else{p.edit=D.normalize(settings);await save(p,true);}
+  }else{p.edit=D.normalize(settings);if(folderId&&!p.albumIds.includes(folderId))p.albumIds.push(folderId);await db.update(D.copy(p));}
+  return p.id;
+ }
+ async function openDevelopFile(file,settings,key,rawDecoded=null){
+  const saved=await persistPhoto(file,settings,key,rawDecoded),p=items.find(item=>item.id===saved);
   collection='all';$('search').value='';selected=p.id;panel='edit';paintLibrary();setView('detail');await loadSelection();return p.id;
  }
- window.FervorBay={decodeRawFile:file=>decode(file,'dng','photo'),openDevelopFile,readDevelopEdit:key=>{const p=items.find(item=>item.id===key);return p?D.copy(p.edit):null;},refreshDevelop(){renderPanel();setLayout();scheduleRender();},exportDevelop:exportFile,importFiles:async files=>{await ready();return addFiles(Array.from(files));},currentId:()=>active()?.id,async flush(){if(lastWriteError&&active())await save(active());await Promise.allSettled([...pendingWrites]);if(lastWriteError)throw lastWriteError;},toggleInspector(){showInspector=!showInspector;updateInspector();scheduleRender();},open,close,saveGenerated,openGenerated,saveOriginal,get active(){return !root.hidden;}};
+ window.FervorBay={persistPhoto,async photoFolders(){await ready();return D.copy(albums.filter(a=>a.photoProject));},async createPhotoFolder(name){await ready();const album={id:id(),name,photoProject:true,created:Date.now()};await db.saveAlbum(album);albums.push(album);return D.copy(album);},async folderPhotos(key){await ready();return D.copy(items.filter(p=>!p.deleted&&p.albumIds.includes(key)));},async savedPhoto(key){await ready();const p=items.find(item=>item.id===key&&!item.deleted);if(!p)throw Error('Photo not found.');return {record:D.copy(p),media:await db.media(key)};},decodeRawFile:file=>decode(file,'dng','photo'),openDevelopFile,readDevelopEdit:key=>{const p=items.find(item=>item.id===key);return p?D.copy(p.edit):null;},refreshDevelop(){renderPanel();setLayout();scheduleRender();},exportDevelop:exportFile,importFiles:async files=>{await ready();return addFiles(Array.from(files));},currentId:()=>active()?.id,async flush(){if(lastWriteError&&active())await save(active());await Promise.allSettled([...pendingWrites]);if(lastWriteError)throw lastWriteError;},toggleInspector(){showInspector=!showInspector;updateInspector();scheduleRender();},open,close,saveGenerated,openGenerated,saveOriginal,get active(){return !root.hidden;}};
 })();

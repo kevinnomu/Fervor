@@ -27,7 +27,8 @@ for (const button of workspaceChoices.children) {
   });
 }
 function syncPrompt(){
- promptButton.disabled=!navigator.onLine||dialog.dataset.creating==='true';
+ promptButton.hidden=workspaceValue.value==='bay';
+ promptButton.disabled=promptButton.hidden||!navigator.onLine||dialog.dataset.creating==='true';
  promptButton.textContent=navigator.onLine?'Start from prompt':'Start from prompt · Offline';
  promptButton.title=navigator.onLine?'Open a new design prompt':'Reconnect to start from a prompt';
 }
@@ -42,7 +43,7 @@ function issuedNames(){
 async function projectNames(){
  const files=window.FervorProjectFiles;
  const lists=await Promise.all([files.listPortable(),files.list()]);
- return [...lists.flat().map(row=>row.name),...issuedNames()].filter(name=>typeof name==='string');
+ return [...lists.flat().map(row=>row.name),...(await window.FervorMVPLibrary?.folderNames?.()||[]),...issuedNames()].filter(name=>typeof name==='string');
 }
 function nextName(request,automatic,names){
  const clean=request.trim()||'Project',fold=s=>s.normalize('NFKC').toLowerCase(),used=new Set(names.map(fold));
@@ -59,6 +60,7 @@ function nextName(request,automatic,names){
  return label;
 }
 function baseName(){
+ if(workspaceValue.value==='bay')return 'Photo folder';
  if(workspaceValue.value==='stitch')return 'Stitch';
  return selectedTemplate||'Model';
 }
@@ -77,7 +79,9 @@ async function createNamedProject(kind,shape,request,automatic,fromPrompt){
  async function create(){
   const names=await projectNames(),name=nextName(request,automatic,names);
   if(fromPrompt&&!navigator.onLine)throw Error('Reconnect to start from a prompt.');
-  if(fromPrompt&&kind==='mold'){
+  if(kind==='bay'){
+   await window.FervorSuite.open('bay');await window.FervorMVPLibrary.createFolder(name);
+  }else if(fromPrompt&&kind==='mold'){
    await window.FervorSuite.open('mold');
    await window.FervorMoldStudio.startPrompt(name);
   }else{
@@ -146,7 +150,7 @@ form.onsubmit = async event => {
   const fromPrompt = event.submitter === promptButton;
   const workspace = workspaceValue.value;
   if (dialog.dataset.creating || (fromPrompt && !navigator.onLine)) return;
-  if (!['stitch', 'mold'].includes(workspace)) return;
+  if (!['stitch', 'mold','bay'].includes(workspace)) return;
 
   setCreating(true);
   try {
@@ -171,7 +175,7 @@ dialog.addEventListener('cancel', event => {
 
 window.FervorNewProject = {
   show(workspace = 'mold') {
-    workspaceValue.value = workspace === 'mold' ? 'mold' : 'stitch';
+    workspaceValue.value = ['mold','stitch','bay'].includes(workspace) ? workspace : 'mold';
     nameField.value = '';
     status.textContent = '';
     beginNames();

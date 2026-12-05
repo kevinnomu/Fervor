@@ -9,6 +9,7 @@ library.innerHTML=`
   <button type="button" data-filter="all" aria-pressed="true">All projects</button>
   <button type="button" data-filter="stitch" aria-pressed="false">Stitch</button>
   <button type="button" data-filter="mold" aria-pressed="false">Mold</button>
+  <button type="button" data-filter="bay" aria-pressed="false">Bay folders</button>
  </nav>
  <button type="button" data-upload>Import photos…</button>
  <button type="button" data-drive-action="open" hidden>Open from Google Drive…</button>
@@ -27,6 +28,56 @@ const names=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
 const documents=new Map();
 const photoTabs=by('mvp-bay-photo-tabs');
 const projectPage=library.querySelector('.mvp-bay-content');
+let activeFolder=null,folderList=[],folderGeneration=0;
+const folderPage=document.createElement('section');folderPage.className='mvp-bay-content bay-folder-page';folderPage.hidden=true;
+folderPage.innerHTML='<header class="mvp-bay-heading"><div><button type="button" data-folders-back>← All folders</button><h1 data-folder-name></h1><p data-folder-count></p></div><button type="button" data-folder-upload>+ Import photos</button></header><div class="bay-folder-drop">Drop photographs here or choose Import photos.</div><div class="bay-folder-grid"></div>';
+library.append(folderPage);
+const folderCards=document.createElement('div');folderCards.className='bay-folder-grid';projectPage.querySelector('#mvp-bay-projects').before(folderCards);
+async function refreshFolders(){
+ folderList=await window.FervorBay.photoFolders();paintFolders();
+}
+function paintFolders(){
+ folderCards.replaceChildren();const query=by('mvp-bay-search').value.trim().toLowerCase();
+ if(!['all','bay'].includes(filter))return;
+ for(const folder of folderList.filter(f=>f.name.toLowerCase().includes(query))){
+  const card=button('▱  '+folder.name,()=>openFolder(folder));card.className='bay-folder-card';card.title='Open photo folder';folderCards.append(card);
+ }
+}
+async function openFolder(folder){
+ activeFolder=folder;showProjects();projectPage.hidden=true;folderPage.hidden=false;
+ folderPage.querySelector('[data-folder-name]').textContent=folder.name;await paintFolderPhotos();
+}
+async function paintFolderPhotos(){
+ const folder=activeFolder;if(!folder)return;const token=++folderGeneration;
+ const photos=await window.FervorBay.folderPhotos(folder.id);
+ if(token!==folderGeneration||activeFolder?.id!==folder.id)return;
+ folderPage.querySelector('[data-folder-count]').textContent=photos.length+' photos · Stored on this device';
+ const grid=folderPage.querySelector('.bay-folder-grid');grid.replaceChildren();
+ for(const p of photos){
+  const card=button('',()=>openSavedPhoto(p.id));card.className='bay-folder-card';const img=new Image();img.alt='';img.src=p.thumb||'';img.loading='lazy';const label=document.createElement('span');label.textContent=p.name;card.append(img,label);grid.append(card);
+ }
+}
+async function createFolder(name){
+ const folder=await window.FervorBay.createPhotoFolder(name);await refreshFolders();await openFolder(folder);return folder;
+}
+async function keepPhoto(photo,folder){
+ if(!photo||!folder)throw Error('Select a photo and a Bay folder.');
+ photo.fullId=await window.FervorBay.persistPhoto(photo.file,photo.edit,photo.fullId,photo.rawDecoded,folder.id);
+ photo.savedRevision=photo.revision;photo.dirty=false;photo.folderId=folder.id;
+ importStatus.hidden=false;importStatus.textContent='Kept '+photo.name+' in '+folder.name;
+ await paintFolderPhotos();
+}
+async function openSavedPhoto(key){
+ const existing=[...documents.values()].find(p=>p.fullId===key);
+ if(existing){activatePhoto(existing);return;}
+ const {record,media}=await window.FervorBay.savedPhoto(key);
+ if(!media?.original)throw Error('Original file unavailable.');
+ const file=new File([media.original],record.name,{type:media.original.type}),url=URL.createObjectURL(media.rendered||file);
+ try{const image=new Image();image.src=url;await image.decode();
+ const photo=addPhotoTab(file,image,media.rendered?{rendered:media.rendered,width:record.width,height:record.height,thumb:record.thumb,mode:record.mode}:null,record.edit);
+ photo.fullId=key;photo.folderId=activeFolder?.id;photo.savedRevision=0;activatePhoto(photo);
+ }finally{URL.revokeObjectURL(url);}
+}
 const sheet=document.createElement('section');
 sheet.id='mvp-bay-photo';sheet.className='bay-photo-sheet';sheet.hidden=true;
 sheet.setAttribute('role','tabpanel');
@@ -43,6 +94,8 @@ sheet.innerHTML=`
  </div>
  <div class="bay-photo-preview" aria-label="Image preview"></div>
  <footer><span data-photo-dimensions>Open for this session. Download to keep your edits.</span>
+  <select data-keep-folder aria-label="Folder to keep photo in"></select><button type="button" data-keep>Keep in folder</button>
+  <button type="button" data-folder-return hidden>Back to folder</button>
   <button type="button" data-original hidden>Download original DNG</button>
   <button type="button" data-download>Download PNG</button>
   <button type="button" data-close>Close photo</button>
@@ -54,7 +107,7 @@ const downloadButton=sheet.querySelector('[data-download]');
 let currentPhoto=null,renderFrame=0,photoSerial=0,fullPhoto=null;
 const nativeButton=sheet.querySelector("[data-native]");
 const fullBar=document.createElement("div");fullBar.className="bay-full-bar";fullBar.hidden=true;
-fullBar.innerHTML=`<button type="button" data-return>← Back to photos</button><strong>Bay · Develop</strong><button type="button" data-full-import>+ Import photos</button><button type="button" data-full-export>Export full resolution</button><button type="button" data-full-new>+ New project</button>`;
+fullBar.innerHTML=`<button type="button" data-return>← Back to photos</button><strong>Bay · Develop</strong><button type="button" data-full-import>+ Import photos</button><button type="button" data-full-keep>Keep in folder</button><button type="button" data-full-export>Export full resolution</button><button type="button" data-full-new>+ New project</button>`;
 work.before(fullBar);
 function leaveFull(){
  if(!fullPhoto)return;
@@ -63,6 +116,7 @@ function leaveFull(){
  const photo=fullPhoto;fullPhoto=null;root.classList.remove("bay-full-develop");work.hidden=true;work.inert=true;fullBar.hidden=true;library.hidden=false;activatePhoto(photo);
 }
 fullBar.querySelector("[data-return]").onclick=()=>leaveFull();
+fullBar.querySelector("[data-full-keep]").onclick=()=>{leaveFull();sheet.querySelector('[data-keep-folder]').focus();};
 fullBar.querySelector("[data-full-new]").onclick=()=>window.FervorNewProject.show(lastEditor);
 fullBar.querySelector("[data-full-export]").onclick=()=>window.FervorBay.exportDevelop();
 sheet.querySelector("[data-photo-new]").onclick=()=>window.FervorNewProject.show(lastEditor);
@@ -74,9 +128,9 @@ sheet.querySelector("[data-develop]").onclick=async event=>{
 
 function showProjects(){
  cancelAnimationFrame(renderFrame);currentPhoto=null;
- sheet.hidden=true;projectPage.hidden=false;
+ sheet.hidden=true;folderPage.hidden=true;projectPage.hidden=false;
  for(const photo of documents.values()){photo.tab.setAttribute('aria-selected','false');photo.tab.tabIndex=-1;}
- if(documents.size)photoTabs.firstElementChild.tabIndex=0;
+ if(documents.size)documents.values().next().value.tab.tabIndex=0;
 }
 function tracePhoto(photo){
  const develop=window.FervorBayDevelop;
@@ -116,7 +170,8 @@ function drawPhoto(){
  sheet.querySelector('[data-original]').hidden=!photo.rawDecoded;
 }
 function activatePhoto(photo){
- currentPhoto=photo;sheet.hidden=false;projectPage.hidden=true;
+ currentPhoto=photo;sheet.hidden=false;projectPage.hidden=true;folderPage.hidden=true;
+ const keep=sheet.querySelector('[data-keep-folder]');keep.replaceChildren(new Option('Choose folder…',''),...folderList.map(f=>new Option(f.name,f.id)));keep.value=photo.folderId||activeFolder?.id||'';sheet.querySelector('[data-folder-return]').hidden=!activeFolder;
  for(const item of documents.values()){
   item.tab.setAttribute('aria-selected',String(item===photo));item.tab.tabIndex=item===photo?0:-1;
  }
@@ -150,15 +205,30 @@ downloadButton.onclick=async()=>{
   if(!svg&&photo.revision===revision)photo.dirty=false;
  }catch(error){window.FervorApp.report(error);}
 };
-sheet.querySelector('[data-close]').onclick=()=>{
- const photo=currentPhoto;if(!photo||photo.dirty&&!window.confirm('Close this photo and discard its session edits?'))return;
- const neighbor=photo.tab.nextElementSibling||photo.tab.previousElementSibling;
- photo.tab.remove();documents.delete(photo.tab.id);
- if(neighbor){activatePhoto(documents.get(neighbor.id));neighbor.focus();}
- else{photoTabs.hidden=true;preview.replaceChildren();showProjects();selectFilter(filter);library.querySelector('[data-upload]').focus();}
-};
+async function closePhoto(photo){
+ if(!photo)return;
+ if(photo.folderId&&photo.dirty){const folder=folderList.find(f=>f.id===photo.folderId);if(folder)await keepPhoto(photo,folder);}
+ if(photo.dirty&&!window.confirm('Close this photo and discard its unsaved edits?'))return;
+ const all=[...documents.values()],i=all.indexOf(photo),neighbor=all[i+1]||all[i-1];
+ photo.tab.parentElement.remove();documents.delete(photo.tab.id);
+ if(currentPhoto===photo){if(neighbor)activatePhoto(neighbor);else if(activeFolder)await openFolder(activeFolder);else{preview.replaceChildren();showProjects();selectFilter(filter);}}
+ photoTabs.hidden=!documents.size;
+}
+sheet.querySelector('[data-close]').onclick=()=>closePhoto(currentPhoto).catch(window.FervorApp.report);
+sheet.querySelector('[data-keep]').onclick=async()=>{try{let folder=folderList.find(f=>f.id===sheet.querySelector('[data-keep-folder]').value);if(!folder){window.FervorNewProject.show('bay');return;}await keepPhoto(currentPhoto,folder);}catch(e){window.FervorApp.report(e);}};
+sheet.querySelector('[data-folder-return]').onclick=()=>{if(activeFolder)openFolder(activeFolder).catch(window.FervorApp.report);};
+folderPage.querySelector('[data-folders-back]').onclick=()=>{activeFolder=null;showProjects();selectFilter('bay');paint();};
+folderPage.querySelector('[data-folder-upload]').onclick=()=>choosePhotos();
+function addPhotoTab(file,image,rawDecoded,edit){
+ const tab=document.createElement('button');tab.type='button';tab.id='bay-photo-tab-'+(++photoSerial);
+ tab.textContent=tab.title=file.name;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',sheet.id);
+ const photo={name:file.name,file,image,rawDecoded,edit:window.FervorBayDevelop.normalize(edit),tab,vector:false,svg:null,revision:0,dirty:false};
+ const wrap=document.createElement('div');wrap.className='bay-photo-tab-wrap';
+ const close=document.createElement('button');close.type='button';close.className='bay-tab-close';close.textContent='×';close.setAttribute('aria-label','Close '+file.name);close.onclick=()=>closePhoto(photo).catch(window.FervorApp.report);
+ tab.onclick=()=>activatePhoto(photo);wrap.append(tab,close);photoTabs.append(wrap);documents.set(tab.id,photo);photoTabs.hidden=false;return photo;
+}
 photoTabs.onkeydown=event=>{
- const tabs=[...photoTabs.children],i=tabs.indexOf(event.target);
+ const tabs=[...documents.values()].map(p=>p.tab),i=tabs.indexOf(event.target);
  if(i<0)return;
  const dest={ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
  if(dest===undefined)return;
@@ -171,7 +241,7 @@ function openPhotos(files){
 }
 async function importBatch(files){
  if(fullPhoto)leaveFull();
- let first,done=0;const errors=[];
+ const destination=activeFolder;let first,done=0;const errors=[];
  importStatus.hidden=false;
  for(const file of files){
   importStatus.textContent='Importing '+(done+1)+' of '+files.length+' · '+file.name;
@@ -181,16 +251,15 @@ async function importBatch(files){
    if(/\.dng$/i.test(file.name))rawDecoded=await window.FervorBay.decodeRawFile(file);
    url=URL.createObjectURL(rawDecoded?.rendered||file);
    const image=new Image();image.src=url;await image.decode();
-   const tab=document.createElement('button');tab.type='button';tab.id='bay-photo-tab-'+(++photoSerial);
-   tab.textContent=tab.title=file.name;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',sheet.id);
-   const photo={name:file.name,file,image,rawDecoded,edit:window.FervorBayDevelop.defaults(),tab,vector:false,svg:null,revision:0,dirty:false};
-   tab.onclick=()=>activatePhoto(photo);photoTabs.append(tab);documents.set(tab.id,photo);
+   const photo=addPhotoTab(file,image,rawDecoded,window.FervorBayDevelop.defaults());
+   if(destination)await keepPhoto(photo,destination);
    if(!first){first=photo;photoTabs.hidden=false;activatePhoto(photo);}
    photoTabs.hidden=false;
   }catch(error){errors.push(file.name+': '+(error.message||error));}
   finally{if(url)URL.revokeObjectURL(url);done++;}
  }
  importStatus.textContent='Imported '+(done-errors.length)+' of '+files.length+' photos · '+documents.size+' open'+(errors.length?' · '+errors.length+' failed':'');
+ if(destination&&activeFolder?.id===destination.id&&!currentPhoto)await paintFolderPhotos();
  if(errors.length)throw Error('Could not open '+errors.join(', ')+'.');
 }
 const photoInput=document.createElement('input');photoInput.type='file';photoInput.multiple=true;photoInput.hidden=true;
@@ -206,7 +275,7 @@ work.querySelector('#bay-import')?.addEventListener('click',event=>{event.preven
 work.querySelectorAll('[data-bay-action=import]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();choosePhotos();},true));
 photoInput.onchange=()=>{const files=[...photoInput.files];photoInput.value='';openPhotos(files).catch(window.FervorApp.report);};
 
-{{FV:file:studio/bay/bay-storage.js}}function selectFilter(value){filter=['all','stitch','mold'].includes(value)?value:'all';for(const b of library.querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===filter));by('mvp-bay-filter-label').textContent=filter==='all'?'All projects':filter==='stitch'?'Stitch':'Mold';}
+{{FV:file:studio/bay/bay-storage.js}}function selectFilter(value){filter=['all','stitch','mold','bay'].includes(value)?value:'all';for(const b of library.querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===filter));by('mvp-bay-filter-label').textContent=filter==='all'?'All projects':filter==='stitch'?'Stitch':filter==='bay'?'Bay folders':'Mold';}
 function updated(row){const value=row.modified||row.updated||row.created||0;return typeof value==='number'&&Number.isFinite(value)?value:Date.parse(value)||0;}
 function ordered(list){const sort=by('mvp-bay-sort').value,byName=(a,b)=>names.compare(String(a.name||'Untitled'),String(b.name||'Untitled'))||String(a.id).localeCompare(String(b.id));return list.sort((a,b)=>sort==='name-asc'?byName(a,b):sort==='name-desc'?-byName(a,b):(sort==='oldest'?updated(a)-updated(b):updated(b)-updated(a))||byName(a,b));}
 const escapeName=name=>String(name||'Untitled').replace(/[\\/:*?"<>|]/g,'_');
@@ -217,6 +286,7 @@ async function openRow(row,previous=false){
  else {const saved=await PF.open(row.id);window.FervorMVPAdmission.assertNative('stitch',saved.project);await window.FervorSuite.open('stitch');await window.FervorDocs.openSaved(saved.name);await window.FervorWorkspace.restore({...saved.project,fileId:row.id});window.FervorDocs.afterOpen();}
 }
 function paint(){
+ paintFolders();
  const guest=window.FervorProfiles.identity.kind==='guest';by('mvp-restore').disabled=guest;by('mvp-restore').title=guest?'Open Local to restore a backup.':'';
  const cloud=window.FervorDriveSync;
  const cloudButton=library.querySelector('[data-drive-action]');
@@ -236,7 +306,7 @@ function paint(){
   if(row.portable){actions.append(button('Download .fer',async()=>window.FervorFiles.download(await PF.openPortable(row.id),escapeName(row.name)+'.fer')));if(!cloud && window.FervorExternal?.driveEnabled)actions.append(button('Save to Google Drive…',()=>FervorExternal.drive(async()=>({name:row.name,blob:await PF.openPortable(row.id)}))));if(row.hasRecovery)actions.append(button('Recover previous',()=>openRow(row,true)));}
   meta.append(title,detail,date,actions);card.append(preview,meta);target.append(card);
  }
- by('mvp-bay-empty').hidden=shown.length>0;by('mvp-bay-empty').querySelector('h2').textContent=(storageFilter!=='all'||rows.length||driveRows.length)?'No matching projects.':'Start with an idea.';by('mvp-bay-empty').querySelector('p').hidden=storageFilter!=='all'||rows.length>0||driveRows.length>0;
+ by('mvp-bay-empty').hidden=shown.length>0||folderCards.childElementCount>0;by('mvp-bay-empty').querySelector('h2').textContent=(storageFilter!=='all'||rows.length||driveRows.length)?'No matching projects.':'Start with an idea.';by('mvp-bay-empty').querySelector('p').hidden=storageFilter!=='all'||rows.length>0||driveRows.length>0;
  status.textContent=(driveError?driveError+' · ':'')+shown.length+' project'+(shown.length===1?'':'s');
  by('mvp-bay-storage-note').textContent=cloud?(cloud.connected?'Google Drive connected · Changes sync after your first save or export.':'Connect Google Drive to see your synced projects on this device.'):window.FervorProfiles.identity.kind==='guest'?'Guest session · Download your work to keep it. Open Local to restore backups.':'Saved on this device · Download a .fer or backup for an independent copy.';
 }
@@ -249,7 +319,7 @@ async function loadDrive(){
  paint();
 }
 for(const event of ['fervor:drive-connected','fervor:drive-files','online'])window.addEventListener(event,()=>{if(!root.hidden)void loadDrive();});
-async function enter(){library.hidden=false;await refresh();void loadDrive();}
+async function enter(){library.hidden=false;await refreshFolders();await refresh();void loadDrive();}
 async function backup(){status.textContent='Preparing backup…';try{const value=await window.FervorBackup.create();window.FervorFiles.download(new Blob([JSON.stringify(value)],{type:'application/json'}),'FERVOR_MVP_'+String(window.FervorRelease?.version||'MVP').replaceAll('.','_')+'_Backup.json');status.textContent='Backup downloaded.';return true;}catch(error){status.textContent='Backup failed: '+error.message;throw error;}}
 const restoreInput=document.createElement('input');restoreInput.type='file';restoreInput.accept='.json';restoreInput.hidden=true;library.append(restoreInput);
 restoreInput.onchange=async()=>{const file=restoreInput.files[0];restoreInput.value='';if(!file)return;const control=by('mvp-restore');control.disabled=true;status.textContent='Checking backup…';try{const result=await window.FervorBackup.restore(JSON.parse(await file.text()));status.textContent='Restored '+result.records+' records.'+(result.recoveredDraft?' The restored Builder draft is an editable copy in Bay.':'')+' Reload to finish; your current project is preserved.';const reload=button('Reload now',()=>location.reload());status.append(' ',reload);}catch(error){status.textContent='Restore stopped: '+error.message;}finally{control.disabled=window.FervorProfiles.identity.kind==='guest';}};
@@ -258,11 +328,11 @@ library.querySelector('[data-mvp-new]').onclick=()=>window.FervorNewProject.show
 for(const b of library.querySelectorAll('[data-create]'))b.onclick=()=>window.FervorNewProject.show(b.dataset.create);
 for(const b of library.querySelectorAll('[data-open-file]'))b.onclick=()=>{window.FervorFiles.choose('bay');};
 library.querySelector('[data-examples]').onclick=()=>{window.FervorApp.execute('examples',{workspace:'bay'}).catch(window.FervorApp.report);};
-for(const b of library.querySelectorAll('[data-filter]'))b.onclick=()=>{showProjects();selectFilter(b.dataset.filter);paint();};
+for(const b of library.querySelectorAll('[data-filter]'))b.onclick=()=>{activeFolder=null;showProjects();selectFilter(b.dataset.filter);paint();};
 by('mvp-bay-search').oninput=paint;by('mvp-bay-sort').onchange=paint;
 root.ondragover=e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();};root.ondrop=e=>{if(e.dataTransfer.files.length){e.preventDefault();window.FervorFiles.open([...e.dataTransfer.files],'bay').catch(window.FervorApp.report);}};
 window.addEventListener('fervor:project-files-change',()=>{if(!root.hidden)refresh().catch(window.FervorApp.report);});
 window.FervorBay.open=async()=>{if(fullPhoto)leaveFull();document.getElementById('fervor-home').hidden=true;document.body.classList.remove('fervor-home-open');document.body.classList.add('fv-bay-active');root.hidden=false;await enter();};
 window.FervorHub={enter,leave(){},showPage:()=>window.FervorSuite.open('bay'),flush:()=>window.FervorBay.flush(),currentId:()=>null,saveActive:()=>window.FervorBay.flush(),backup,get lastEditor(){return lastEditor;},set lastEditor(value){if(['mold','stitch'].includes(value))lastEditor=value;},api:async()=>{throw Error('Production records are outside the MVP.');}};
-window.FervorMVPLibrary=Object.freeze({refresh,openRow,backup,openPhotos,showStorage});
+window.FervorMVPLibrary=Object.freeze({refresh,openRow,backup,openPhotos,showStorage,createFolder,folderNames:async()=>(await window.FervorBay.photoFolders()).map(f=>f.name)});
 })();
