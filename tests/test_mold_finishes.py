@@ -54,6 +54,13 @@ class MoldFinishes(unittest.TestCase):
           assert.equal(new Set(keys.map(field)).size,keys.length);
           assert(finish('fp_stoneware_body_natural_celadon').character[2]);
           assert.equal(finish('fp_steel_polished').character[2],0);
+          const pvd='fp_steel_black_pvd';
+          assert.equal(MoldMaterialGuide.profileForFinish(pvd),'steel');
+          assert(MoldLook.policy(MoldMaterialGuide.select('steel')).keys.includes(pvd));
+          assert(!MoldLook.policy(MoldMaterialGuide.select('titanium')).keys.includes(pvd));
+          assert.equal(MoldLook.names[pvd],'Satin black PVD');
+          assert.deepEqual(finish(pvd).layers.slice(0,2),[0,0]);
+          assert(finish(pvd).layers[3]>0 && finish(pvd).layers[3]<finish('fp_steel_matte').layers[3]);
           assert(finish('fp_glassBlown_glass_clear').character[3]);
           assert.equal(finish('fp_pla').character[3],0);
           require('./studio/mold/wood-grain.js');

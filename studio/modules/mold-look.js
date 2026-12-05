@@ -69,6 +69,9 @@ window.MoldLook=(()=>{
    else if(tintable.has(p.id)){addFinish(p.id,'matte','Matte finish',p.color,.72,0);addFinish(p.id,'satin','Satin finish',p.color,.44,0);}
  }
  names.fp_steel_polished = 'Polished stainless steel';
+ // Neutral dark coating over fine bead-blasted steel. Color reference:
+ // Ionbond Decobond Dark Black, L* 33, a* 0, b* 0.5.
+ addFinish('steel','black_pvd','Satin black PVD','#4e4e4d',.43,.78);
  // Body pigment and glaze are separate project parameters. Named combined presets
  // use the existing renderer/undo system and never enter the fabrication dimensions.
  const M=MoldMaterialGuide;
