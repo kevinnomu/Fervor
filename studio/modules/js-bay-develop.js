@@ -5,7 +5,7 @@
  const defaults = () => ({
   exposure:0, contrast:0, highlights:0, shadows:0, whites:0, blacks:0,
   temperature:0, tint:0, vibrance:0, saturation:0, monochrome:false,
-  curveShadows:0, curveMidtones:0, curveHighlights:0, grain:0, vignette:0, mixer:{},
+  curveShadows:0, curveMidtones:0, curveHighlights:0, grain:0, vignette:0, deband:0, debandDirection:'auto', mixer:{},
   crop:{x:0,y:0,w:1,h:1}, aspect:'free', rotation:0, straighten:0, flipX:false, flipY:false, strokes:[]
  });
  const copy = value => structuredClone(value);
@@ -36,7 +36,7 @@
   return [[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][Math.floor(h)].map(v=>v+m);
  }
  const toneKeys=['exposure','contrast','highlights','shadows','whites','blacks','temperature','tint','vibrance','saturation','grain','vignette','curveShadows','curveMidtones','curveHighlights'];
- const hasTone=e=>e.monochrome||toneKeys.some(key=>e[key])||Object.values(e.mixer).some(v=>Object.values(v).some(Boolean));
+ const hasTone=e=>e.deband||e.monochrome||toneKeys.some(key=>e[key])||Object.values(e.mixer).some(v=>Object.values(v).some(Boolean));
  const hasGeometry=e=>e.rotation||e.straighten||e.flipX||e.flipY||e.crop.w!==1||e.crop.h!==1;
  const isNeutral=settings=>{const e=normalize(settings);return !hasTone(e)&&!hasGeometry(e)&&!e.strokes.length;};
  function previewLimit(width,height,scale,dpr,native=false){
@@ -45,6 +45,68 @@
   if(native)return Math.max(1,Math.floor(longest*safe));
   return Math.max(1,Math.floor(longest*Math.min(safe,scale*Math.max(1,dpr))));
  }
+ function bandEstimate(data,w,h,axis){
+ const horizontal=axis==='horizontal', length=horizontal?h:w, cross=horizontal?w:h;
+ if(length<48||cross<48)return null;
+ const n=Math.min(384,length), tiles=8, profiles=[], window=Float64Array.from({length:n},(_,i)=>.5-.5*Math.cos(2*Math.PI*(i+.5)/n)), weight=window.reduce((a,b)=>a+b,0);
+ const median=values=>{const v=[...values].sort((a,b)=>a-b);return (v[(v.length-1)>>1]+v[v.length>>1])/2;};
+ for(let t=0;t<tiles;t++){
+  const p=new Float64Array(n);
+  for(let i=0;i<n;i++){
+   let sum=0,count=0;
+   for(let k=0;k<16;k++){
+    const u=Math.min(length-1,Math.floor((i+(k%4+.5)/4)*length/n));
+    const v=Math.min(cross-1,Math.floor((t+(k+.5)/16)*cross/tiles));
+    const j=4*(horizontal?u*w+v:v*w+u);
+    if(data[j+3]<250)continue;
+    const l=.2126*data[j]+.7152*data[j+1]+.0722*data[j+2];
+    if(l<8||l>247)continue;
+    sum+=Math.log(l);count++;
+   }
+   p[i]=count>=5?sum/count:NaN;
+  }
+  if(p.some(v=>!Number.isFinite(v)))continue;
+  // Remove scene-wide illumination trends before looking for periodic exposure changes.
+  const mid=(n-1)/2, mean=p.reduce((a,b)=>a+b,0)/n;
+  let slope=0, denom=0;for(let i=0;i<n;i++){slope+=(i-mid)*(p[i]-mean);denom+=(i-mid)**2;}
+  slope/=denom;
+  for(let i=0;i<n;i++)p[i]-=mean+slope*(i-mid);
+  profiles.push(p);
+ }
+ if(profiles.length<5)return null;
+ let best=null;
+ for(let f=2;f<=Math.min(28,n/8);f+=.25){
+  const c=Float64Array.from({length:n},(_,i)=>Math.cos(2*Math.PI*f*(i+.5)/n)*window[i]);
+  const s=Float64Array.from({length:n},(_,i)=>Math.sin(2*Math.PI*f*(i+.5)/n)*window[i]);
+  const coeff=profiles.map(p=>{let x=0,y=0;for(let i=0;i<n;i++){x+=p[i]*c[i];y+=p[i]*s[i];}return [2*x/weight,2*y/weight];});
+  const x=median(coeff.map(v=>v[0])),y=median(coeff.map(v=>v[1])),amp=Math.hypot(x,y);
+  if(amp<.012)continue;
+  const align=coeff.map(([a,b])=>(a*x+b*y)/(Math.max(1e-9,Math.hypot(a,b))*amp));
+  const agreement=align.filter(v=>v>.7).length/profiles.length;
+  const noise=median(coeff.map(([a,b])=>Math.hypot(a-x,b-y)));
+  const coherence=amp/(amp+noise+1e-9);
+  if(agreement<.75||coherence<.53)continue;
+  const score=amp*coherence*agreement;
+  if(!best||score>best.score)best={axis,f,x,y,score};
+ }
+ if(!best)return null;
+ const amp=Math.hypot(best.x,best.y), cap=Math.min(1,.24/amp);
+ best.x*=cap;best.y*=cap;return best;
+}
+ function deband(data,w,h,strength=0,direction='auto'){
+ const amount=Math.max(0,Math.min(1,Number(strength)/100||0));
+ if(!amount)return data;
+ const axes=direction==='horizontal'||direction==='vertical'?[direction]:['horizontal','vertical'];
+ const candidates=axes.map(axis=>bandEstimate(data,w,h,axis)).filter(Boolean).sort((a,b)=>b.score-a.score);
+ const band=candidates[0];if(!band)return data;
+ const horizontal=band.axis==='horizontal',n=horizontal?h:w;
+ const gain=Float32Array.from({length:n},(_,i)=>{const phase=2*Math.PI*band.f*(i+.5)/n;return Math.exp(-amount*(band.x*Math.cos(phase)+band.y*Math.sin(phase)));});
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const j=4*(y*w+x);if(!data[j+3])continue;
+  const g=gain[horizontal?y:x];data[j]*=g;data[j+1]*=g;data[j+2]*=g;
+ }
+ return data;
+}
  function tone(data, e, width=0, height=0){
   const activeMixer=Object.entries(e.mixer).filter(([key,v])=>key in channels&&Object.values(v).some(Boolean)).map(([key,v])=>[channels[key],v]);
   if(!hasTone(e))return data;
@@ -134,6 +196,7 @@
   ctx.drawImage(image,0,0,w,h);
   if(hasTone(e)){
    const pixels=ctx.getImageData(0,0,w,h);
+   if(e.deband)deband(pixels.data,w,h,e.deband,e.debandDirection);
    tone(pixels.data,e,w,h);ctx.putImageData(pixels,0,0);
   }
   applyStrokes(base,e.strokes);
@@ -146,7 +209,7 @@
   base.width=base.height=0;
   return result;
  }
- const api={defaults,copy,normalize,clamp,points,tone,geometry,cropRect,setAspect,sourcePoint,render,channels,isNeutral,previewLimit};
+ const api={defaults,copy,normalize,clamp,points,tone,deband,bandEstimate,geometry,cropRect,setAspect,sourcePoint,render,channels,isNeutral,previewLimit};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  else host.FervorBayDevelop=api;
 })(typeof window!=='undefined'?window:globalThis);

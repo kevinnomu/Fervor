@@ -440,7 +440,7 @@
   const bw=btn('B&W',()=>{p.edit.monochrome=!p.edit.monochrome;setEdit(p,p.edit);});
   bw.setAttribute('aria-pressed',String(p.edit.monochrome));
   const reset=btn('Reset tone & color',()=>{
-   const e=D.defaults();for(const key of ['crop','aspect','rotation','straighten','flipX','flipY','strokes'])e[key]=p.edit[key];
+   const e=D.defaults();for(const key of ['crop','aspect','rotation','straighten','flipX','flipY','strokes','deband','debandDirection'])e[key]=p.edit[key]??e[key];
    setEdit(p,e);
   });
   body.append(row(bw,reset));
@@ -469,7 +469,13 @@
   };
   mixer.append(selectField('Channel',mixerOptions,mixerChannel,v=>{mixerChannel=v;showChannel();}),controls);showChannel();
   const effects=detail('Effects',false);effects.append(range(p,'Grain','grain',0,100),range(p,'Vignette','vignette',-100,100));
-  body.append(light,curve,color,mixer,effects);
+  const bands=detail('Remove banding');
+  const resetBands=btn('Reset',()=>setEdit(p,{...p.edit,deband:0,debandDirection:'auto'}));
+  bands.append(copyText('Correct repeating light flicker stripes without blurring the photo.'),
+   row(btn('Auto correct',()=>setEdit(p,{...p.edit,deband:100,debandDirection:'auto'})),resetBands),
+   selectField('Direction',[['auto','Auto detect'],['horizontal','Horizontal lines'],['vertical','Vertical lines']],p.edit.debandDirection||'auto',v=>setEdit(p,{...p.edit,debandDirection:v})),
+   slider('Strength',p.edit.deband||0,0,100,1,v=>p.edit.deband=v,()=>save(p,true)));
+  body.append(bands,light,curve,color,mixer,effects);
  }
  function resolution(p){
   const g=D.geometry(p.width,p.height,p.edit);
@@ -645,7 +651,7 @@
   const form=await dialog('Export photo','Export',fields=>{
    let format='jpeg';fields.append(selectField('Format',[['jpeg','JPEG'],['png','PNG'],['original','Original file']],format,v=>{format=v;control.hidden=v!=='jpeg';}));
    const control=elt('label','','JPEG quality'),input=elt('input');input.type='range';input.min='20';input.max='100';input.value='94';control.append(input);
-   fields.append(control,copyText('Export size · '+resolution(p)));return ()=>({format,quality:Number(input.value)/100});
+   fields.append(control,copyText('Full resolution · '+resolution(p)+' · no preview downsampling'));return ()=>({format,quality:Number(input.value)/100});
   });
   if(!form)return;
   if(form.format==='original'){await originalFile(p);return;}
