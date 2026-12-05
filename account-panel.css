@@ -1,0 +1,7 @@
+#fv-profiles .fv-account-section {padding:14px 0;border-top:1px solid var(--fx-line-2,#8885);overflow-wrap:anywhere}
+#fv-profiles .fv-account-section h3 {margin:0 0 8px}
+#fv-profiles .fv-account-section p {margin:0 0 7px}
+#fv-profiles .fv-account-section div {display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+#fv-profiles .fv-account-section a {color:inherit;padding:6px}
+#fv-profiles .fv-account-section ul {max-height:9rem;overflow:auto;padding-inline-start:1.3rem}
+#mvp-storage-filter {max-width:100%;background:var(--fx-bg);color:var(--fx-text);border:1px solid var(--fx-line-2);border-radius:6px;padding:6px;font:inherit}

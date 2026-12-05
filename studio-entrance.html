@@ -192,11 +192,12 @@
       Object.defineProperty(window, 'FervorHostedSession', {value:Object.freeze({
         id:account.id || '', email:account.email || '',
         driveAccess:() => Date.now() < until - 15000 ? account.driveToken : '',
-        async signOut() {
+        async signOut({chooseAccount=false}={}) {
           const token = sessionStore.getItem(key);
           if (token) await request('logout', token).catch(error => { if (error.status !== 401) throw error; });
           sessionStore.removeItem(key);
-          location.reload();
+          if(chooseAccount){const target=new URL(location.href);target.searchParams.set('entry','switch');location.replace(target.href);}
+          else location.reload();
         }
       })});
       document.open(); document.write(studio); document.close();
@@ -258,7 +259,7 @@
         el('oauth').textContent=create?'Sign up with Google':'Sign in with Google';
         const client=google.accounts.oauth2.initCodeClient({
           client_id:clientId,scope:'openid email https://www.googleapis.com/auth/drive.file',
-          include_granted_scopes:false,ux_mode:'popup',
+          include_granted_scopes:false,ux_mode:'popup',select_account:entry==='switch',
           callback:r=>{if(version!==generation || entering)return;if(r.code)finish(action,{code:r.code});else fail(Error('Google sign-in did not finish. Please try again.'));},
           error_callback:()=>{if(version===generation)fail(Error('Google sign-in closed. You can try again.'));}
         });
@@ -311,6 +312,6 @@
         showAccount('returning-signin');
       } else resetGate(error.message);
     });
-  } else if(knownAccount() || entry==='request' || entry==='signin') showAccount('returning-signin');
+  } else if(knownAccount() || entry==='request' || entry==='signin' || entry==='switch') showAccount('returning-signin');
 })();
 </script></body></html>
