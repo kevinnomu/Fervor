@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const source=fs.readFileSync(require('node:path').join(__dirname,'../studio/stitch/engine/layers.js'),'utf8');
+const start=source.indexOf('function rotateAround('),end=source.indexOf('function startRotation(',start);
+const {rotateAround,rotationDelta,wrapRotation}=new Function(source.slice(start,end)+';return {rotateAround,rotationDelta,wrapRotation};')();
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8);
+let p=rotateAround({x:3,y:2},{x:1,y:2},90);near(p.x,1);near(p.y,4);
+let q=rotateAround({x:-1,y:2},{x:1,y:2},90);near(q.x,1);near(q.y,0);
+near(Math.hypot(p.x-q.x,p.y-q.y),4);
+near(rotationDelta(179*Math.PI/180,-179*Math.PI/180),2);
+assert.equal(rotationDelta(0,23*Math.PI/180,true),30);
+assert.equal(wrapRotation(190),-170);

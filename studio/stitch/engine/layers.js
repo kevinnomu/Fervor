@@ -212,7 +212,7 @@ function selectedLayerMetrics(){if(selectedParts.size>1||selectedText>=0)return 
 // ⌘Z follows the most recent kind of edit: brush/erase pixels or layer changes.
 let undoKinds=[],redoKinds=[];
 function noteUndoKind(kind){window.FervorMVPEmbroidery?.sync?.();undoKinds.push(kind);if(undoKinds.length>60)undoKinds.shift();redoKinds=[];}
-function captureLayerUndo(){layerHistory.push(snapshotLayerState());if(layerHistory.length>30)layerHistory.shift();futureLayerHistory=[];noteUndoKind('layer');}
+function captureLayerUndo(before=snapshotLayerState()){layerHistory.push(before);if(layerHistory.length>30)layerHistory.shift();futureLayerHistory=[];noteUndoKind('layer');}
 function undoLayers(redo=false){let from=redo?futureLayerHistory:layerHistory,to=redo?layerHistory:futureLayerHistory;if(!from.length)return;to.push(snapshotLayerState());restoreLayerState(from.pop());}
 // Selection is deliberately cleared when a project opens. It cannot be the
 // parent of portable inverse patches; geometry and all other edits stay checked.
@@ -240,7 +240,7 @@ function refreshLayerList(){let root=$('layer-list');if(!root)return;root.replac
  for(const id of ['layer-x','layer-y','layer-w','layer-h','layer-rotation','layer-hide','layer-delete','layer-duplicate','layer-split-runs','layer-split-box','layer-rename'])$(id).disabled=!active||(!stitchSelected&&(['layer-split-runs','layer-split-box','layer-rename'].includes(id)||(id==='layer-rotation'&&selectedText<0)));
  $('layer-current').textContent=selectedParts.size>1?`${selectedParts.size} selected parts`:(active?(selectedText>=0?L.content:stitchSelected?L.name:`Shape ${selectedObject}`):'Select a part in the list or canvas');
  if(!active)return;
- if(selectedParts.size>1){for(const id of ['layer-x','layer-y','layer-w','layer-h','layer-rotation','layer-rename','layer-split-runs','layer-split-box'])$(id).disabled=true; $('layer-hint').textContent='Drag the selection together, or use the corner handle to scale it. Copy, paste, delete, and outline affect all selected parts.';return;}
+ if(selectedParts.size>1){for(const id of ['layer-x','layer-y','layer-w','layer-h','layer-rotation','layer-rename','layer-split-runs','layer-split-box'])$(id).disabled=true; $('layer-hint').textContent='Drag to move, resize with the corner handles, or rotate with the circular handle. Copy, paste, delete, and outline affect all selected parts.';return;}
  const b=selectedLayerMetrics(),w=Math.max(.1,b.maxx-b.minx),h=Math.max(.1,b.maxy-b.miny);
  $('layer-x').value=(selectedText>=0?L.x:L.dx||0).toFixed(1);$('layer-y').value=(selectedText>=0?L.y:L.dy||0).toFixed(1);$('layer-w').value=w.toFixed(1);$('layer-h').value=h.toFixed(1);$('layer-rotation').value=stitchSelected||selectedText>=0?L.rotation||0:0;
  $('layer-hide').textContent=(stitchSelected||selectedText>=0?L.hidden:!L.enabled)?'Show':'Hide';$('layer-hint').textContent=selectedText>=0?'Double-click the lettering to edit its text or font.':stitchSelected?(L.authoredStitches?'Scanned outline. Editing nodes or stitch settings replaces the imported needle path.':L.fvSource?'Vector object: stitches are recalculated from its shape when you resize it or change how it sews.':'Imported stitches: resizing stretches the existing needle points (no source shape to recalculate from). Keep size changes small.'):'Position offsets are relative to the original silhouette; W/H are final displayed dimensions.';
@@ -325,12 +325,56 @@ function resizeHandles(bounds){const b=bounds,cx=(b.minx+b.maxx)/2;return [
  {id:'w',x:b.minx,y:(b.miny+b.maxy)/2},{id:'e',x:b.maxx,y:(b.miny+b.maxy)/2},
  {id:'sw',x:b.minx,y:b.maxy},{id:'s',x:cx,y:b.maxy},{id:'se',x:b.maxx,y:b.maxy}
 ];}
-function hitResizeHandle(wp){if(!selectedParts.size||tool!=='select')return null;const b=selectedLayerMetrics();if(!b)return null;let dmax=Math.max(.6,11/Math.max(display.scale,.01));for(const h of resizeHandles(b))if(Math.hypot(wp.x-h.x,wp.y-h.y)<dmax)return {h,b};return null;}
-function startResize(e,wp){const hit=hitResizeHandle(wp);if(!hit)return false;
+function rotationHandle(b){
+ const parts=selectedPartRecords();
+ if(tool!=='select'||!parts.length||parts.some(p=>p.kind==='raster'))return null;
+ const rect=canvas.getBoundingClientRect(),px=canvas.width/Math.max(1,rect.width),gap=30*px/Math.max(.01,display.scale);
+ const cx=(b.minx+b.maxx)/2,top=display.cy+b.miny*display.scale;
+ const bottom=display.cy+b.maxy*display.scale,left=display.cx+b.minx*display.scale,right=display.cx+b.maxx*display.scale;
+ if(top>=42*px)return {id:'rotate',x:cx,y:b.miny-gap,anchor:{x:cx,y:b.miny}};
+ if(bottom<=canvas.height-42*px)return {id:'rotate',x:cx,y:b.maxy+gap,anchor:{x:cx,y:b.maxy}};
+ const cy=(b.miny+b.maxy)/2;
+ if(right<=canvas.width-42*px)return {id:'rotate',x:b.maxx+gap,y:cy,anchor:{x:b.maxx,y:cy}};
+ if(left>=42*px)return {id:'rotate',x:b.minx-gap,y:cy,anchor:{x:b.minx,y:cy}};
+ return {id:'rotate',x:cx,y:b.miny-gap,anchor:{x:cx,y:b.miny}};
+}
+function rotateAround(p,center,angle){
+ const a=angle*Math.PI/180,dx=p.x-center.x,dy=p.y-center.y;
+ return {x:center.x+dx*Math.cos(a)-dy*Math.sin(a),y:center.y+dx*Math.sin(a)+dy*Math.cos(a)};
+}
+function rotationDelta(start,current,snap=false){
+ const d=Math.atan2(Math.sin(current-start),Math.cos(current-start))*180/Math.PI;
+ return snap?Math.round(d/15)*15:d;
+}
+const wrapRotation=angle=>((angle+180)%360+360)%360-180;
+function startRotation(e,wp,bb){
+ const center={x:(bb.minx+bb.maxx)/2,y:(bb.miny+bb.maxy)/2};
+ const items=selectedPartRecords().map(p=>{
+  const L=p.L,origin=p.kind==='text'?{x:L.x,y:L.y}:layerPointWorld(L.center||{x:0,y:0},L);
+  return {kind:p.kind,id:p.id,origin,rotation:L.rotation||0,center:L.center||{x:0,y:0}};
+ });
+ resizer={handle:'rotate',center,items,before:snapshotLayerState(),start:Math.atan2(wp.y-center.y,wp.x-center.x),angle:0,changed:false};
+ canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';e.preventDefault();return true;
+}
+function moveRotation(wp,e){
+ const d=resizer,s=getSettings(),factor=mode==='jef'?nomuLayerScale():1;
+ const angle=rotationDelta(d.start,Math.atan2(wp.y-d.center.y,wp.x-d.center.x),e.shiftKey);
+ if(Math.abs(angle-d.angle)<.0001)return true;d.angle=angle;d.changed=true;
+ for(const item of d.items){
+  const L=partObject(item.kind,item.id);if(!L)continue;
+  const origin=rotateAround(item.origin,d.center,angle);
+  L.rotation=wrapRotation(item.rotation+angle);
+  if(item.kind==='text'){L.x=origin.x;L.y=origin.y;}
+  else{const local=fromWorld(origin.x,origin.y,s);L.dx=local.x/factor-item.center.x;L.dy=local.y/factor-item.center.y;}
+ }
+ queueRebuild();render();return true;
+}
+function hitResizeHandle(wp){if(!selectedParts.size||tool!=='select')return null;const b=selectedLayerMetrics();if(!b)return null;let dmax=Math.max(.6,11/Math.max(display.scale,.01));const rotate=rotationHandle(b);if(rotate&&Math.hypot(wp.x-rotate.x,wp.y-rotate.y)<Math.max(dmax,10*canvas.width/Math.max(1,canvas.getBoundingClientRect().width)/display.scale))return {h:rotate,b};for(const h of resizeHandles(b))if(Math.hypot(wp.x-h.x,wp.y-h.y)<dmax)return {h,b};return null;}
+function startResize(e,wp){const hit=hitResizeHandle(wp);if(!hit)return false;if(hit.h.id==='rotate')return e.button===0&&startRotation(e,wp,hit.b);
  captureLayerUndo();const bb=hit.b,center={x:(bb.minx+bb.maxx)/2,y:(bb.miny+bb.maxy)/2};
  const items=selectedPartRecords().map(p=>{const bb=partBounds(p),obj=p.L;return {kind:p.kind,id:p.id,dx:obj.dx||0,dy:obj.dy||0,scaleX:obj.scaleX||1,scaleY:obj.scaleY||1,scale:obj.scale||100,stretchX:obj.stretchX||1,stretchY:obj.stretchY||1,height:obj.height,width:obj.width,frame:p.kind==='text'?letteringFrame(obj):null,centerWorld:{x:(bb.minx+bb.maxx)/2,y:(bb.miny+bb.maxy)/2}};});
  resizer={handle:hit.h.id,center,width:Math.max(1,bb.maxx-bb.minx),height:Math.max(1,bb.maxy-bb.miny),items};canvas.setPointerCapture(e.pointerId);canvas.style.cursor=resizeCursor(hit.h.id);return true;}
-function moveResize(wp,e){const d=resizer;if(!d)return false;const h=d.handle;
+function moveResize(wp,e){const d=resizer;if(!d)return false;const h=d.handle;if(h==='rotate')return moveRotation(wp,e);
  let fx=1,fy=1;
  if(h.includes('w')||h.includes('e'))fx=Math.max(.08,Math.min(8,Math.abs(wp.x-d.center.x)/(d.width/2)));
  if(h.includes('n')||h.includes('s'))fy=Math.max(.08,Math.min(8,Math.abs(wp.y-d.center.y)/(d.height/2)));
@@ -347,4 +391,5 @@ function moveResize(wp,e){const d=resizer;if(!d)return false;const h=d.handle;
  }
  queueRebuild();render();return true;
 }
-function endResize(){if(!resizer)return false;resizer=null;canvas.style.cursor='default';if(selectedText>=0)setTextFields(textLayers[selectedText]);refreshLayerList();queueRebuild();return true;}
+function cancelRotation(){if(resizer?.handle!=='rotate')return;const before=resizer.before;resizer=null;canvas.style.cursor='default';restoreLayerState(before);}
+function endResize(){if(!resizer)return false;if(resizer.handle==='rotate'&&resizer.changed)captureLayerUndo(resizer.before);resizer=null;canvas.style.cursor='default';if(selectedText>=0)setTextFields(textLayers[selectedText]);refreshLayerList();queueRebuild();return true;}

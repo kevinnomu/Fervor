@@ -599,7 +599,7 @@ canvas.addEventListener('pointerdown',e=>{
 });
 canvas.addEventListener('pointermove',e=>{
  if(panGesture){const g=panGesture;if(g.pointerId===e.pointerId){const r=canvas.getBoundingClientRect();setPan((e.clientX-g.x)*canvas.width/r.width,(e.clientY-g.y)*canvas.height/r.height);g.x=e.clientX;g.y=e.clientY;}return;}
- const wp=toWorld(e);if(tool==='nodes'){fvNodeMove(e,wp);return;}if(resizer){moveResize(wp,e);showBorderSize(e,selectedLayerMetrics());return;}
+ const wp=toWorld(e);if(tool==='nodes'){fvNodeMove(e,wp);return;}if(resizer){moveResize(wp,e);if(resizer.handle!=='rotate')showBorderSize(e,selectedLayerMetrics());else stitchSizeTip.hidden=true;return;}
  if(tool==='select'&&!e.buttons&&!dragLayer&&!marquee){
   const tolerance=7*canvas.width/canvas.getBoundingClientRect().width/Math.max(.01,display.scale);
   showBorderSize(e,hoverBounds(wp,tolerance));
@@ -609,7 +609,7 @@ canvas.addEventListener('pointermove',e=>{
 });
 canvas.addEventListener('pointerup',()=>{if(panGesture){panGesture=null;canvas.style.cursor=tool==='pan'||spaceHeld?'grab':'default';return;}if(tool==='nodes'){if(fvNodeDrag)fvNodeCommit();return;}if(endResize())return;if(marquee){finishMarquee();return;}if(splitBox&&splitBox.end){finishBoxSplit();return;}if(dragLayer){const kind=dragLayer.kind;dragLayer=null;if(kind==='shape'||kind==='jef'||kind==='group')snapDragged();queueRebuild();}if(dragText){dragText=null;snapDragged();queueRebuild();}if(paintInProgress){paintInProgress=false;queueRebuild();}if(dragNode){dragNode=false;queueRebuild();}});
 canvas.addEventListener('dblclick',e=>{if(tool==='nodes'){if(!fvNodeRound)fvNodeInsert(toWorld(e));return;}finishLine();});
-canvas.addEventListener('pointercancel',()=>{if(fvNodeDrag){const before=fvNodeDrag.before;fvNodeDrag=null;restoreLayerState(before);}});
+canvas.addEventListener('pointercancel',()=>{cancelRotation();if(fvNodeDrag){const before=fvNodeDrag.before;fvNodeDrag=null;restoreLayerState(before);}});
 function finishLine(){if(activeStroke&&activeStroke.length>1){manual.push(activeStroke);queueRebuild();}activeStroke=null;render();}
 window.addEventListener('keydown',e=>{if(window.FervorStitchKeys&&!window.FervorStitchKeys())return;let tag=(document.activeElement?.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select'||document.activeElement?.isContentEditable)return;
  if(fvNodeKey(e)){e.preventDefault();e.stopImmediatePropagation();return;}

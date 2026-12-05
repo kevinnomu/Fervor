@@ -18,6 +18,7 @@ function resizeLettering(layer, initial, fx, fy) {
  layer.letteringMatrix = [basis.a,basis.b,basis.c,basis.d];
 }
 function resizeCursor(handle) {
+ if(handle==='rotate')return 'grab';
  if (handle === 'w' || handle === 'e') return 'ew-resize';
  if (handle === 's' || handle === 'n') return 'ns-resize';
  return handle === 'nw' || handle === 'se' ? 'nwse-resize' : 'nesw-resize';
