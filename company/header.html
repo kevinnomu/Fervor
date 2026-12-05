@@ -30,9 +30,11 @@
     </div>
     <div id="radio-album" hidden>
       <a href="https://soundcloud.com/junio-8/sets/eye-spy-skinwalker" target="_blank" rel="noopener noreferrer" title="Listen on SoundCloud">Junior Mesa · eye/spy/skinwalker ↗</a>
-      <button type="button" data-album-prev aria-label="Previous song" disabled>‹</button>
-      <button type="button" data-album-play disabled>Play</button>
-      <button type="button" data-album-next aria-label="Next song" disabled>›</button>
+      <div class="album-controls" role="group" aria-label="Album playback">
+        <button type="button" data-album-prev aria-label="Previous song" title="Previous song" disabled><svg  viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M4 4h2v12H4zM16 4v12L7 10z"/></svg></button>
+        <button type="button" data-album-play aria-label="Play" title="Play" disabled><svg class="play-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M5 3v14l12-7z"/></svg><svg class="pause-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
+        <button type="button" data-album-next aria-label="Next song" title="Next song" disabled><svg  viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M14 4h2v12h-2zM4 4l9 6-9 6z"/></svg></button>
+      </div>
       <div data-album-player hidden></div>
     </div>
     <div id="radio-programme">

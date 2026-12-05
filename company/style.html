@@ -675,8 +675,11 @@
 .masthead .radio-station-status .radio-state:not(:empty)::before {content:"·";margin-right:.6em}
 .masthead #radio-album {width:min(320px,100%);margin:6px auto 0}
 .masthead #radio-album > a {font-size:11px;text-underline-offset:3px}
-.masthead #radio-album button {appearance:none;background:transparent;color:inherit;font:inherit;border:0;padding:3px 5px;cursor:pointer}
-.masthead #radio-album button:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:3px}
+.masthead .album-controls {display:flex;flex-flow:row nowrap;justify-content:center;align-items:center;gap:4px;margin-top:3px}
+.masthead #radio-album button {display:grid;place-items:center;flex:0 0 32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+.masthead #radio-album button:is(:hover,:focus-visible) {background:color-mix(in srgb,currentColor 15%,transparent)}
+.album-controls .pause-icon,.album-controls [aria-label="Pause"] .play-icon {display:none}
+.album-controls [aria-label="Pause"] .pause-icon {display:block}
 .masthead #radio-album button:disabled {opacity:.55;cursor:default}
 .masthead [data-album-toggle][aria-expanded=true] {text-decoration:underline;text-underline-offset:4px}
 .masthead #radio-details .fv-radio-line {flex-wrap:wrap}

@@ -130,11 +130,11 @@
       frame.tabIndex = -1;
       albumPlayer.append(frame);
       previousSong.disabled = nextSong.disabled = albumPlay.disabled = true;
-      albumPlay.textContent = 'Loading…';
+      albumPlay.setAttribute('aria-label', albumPlay.title = 'Loading…');
       const unavailable = () => {
         if (!frame.isConnected) return;
         previousSong.disabled = nextSong.disabled = albumPlay.disabled = true;
-        albumPlay.textContent = 'Unavailable';
+        albumPlay.setAttribute('aria-label', albumPlay.title = 'Unavailable');
       };
       getWidgetApi().then(Widget => {
         if (!frame.isConnected) return;
@@ -143,7 +143,7 @@
         const label = text => {
           if (!frame.isConnected) return;
           previousSong.disabled = nextSong.disabled = albumPlay.disabled = false;
-          albumPlay.textContent = text;
+          albumPlay.setAttribute('aria-label', albumPlay.title = text);
         };
         widget.bind(Widget.Events.READY, () => label('Play'));
         widget.bind(Widget.Events.PLAY, () => label('Pause'));
