@@ -35,6 +35,22 @@
     });
   });
 
+  let grid = null;
+  let elapsed = 0;
+  // Pull only nearby joints toward an intersection, with a smooth release.
+  function registerPoint(x, y, weight) {
+    if (!grid || weight <= 0) return [x, y];
+    const column = (x - grid.x) / grid.pitch;
+    const row = (y - grid.y) / grid.pitch;
+    const dx = (Math.round(column) - column) * grid.pitch;
+    const dy = (Math.round(row) - row) * grid.pitch;
+    const distance = Math.hypot(dx, dy) / grid.pitch;
+    if (distance >= .30) return [x, y];
+    const t = Math.max(0, (distance - .09) / .21);
+    const pull = weight * (1 - t*t*(3 - 2*t));
+    return [x + dx*pull, y + dy*pull];
+  }
+
   function render(seconds) {
     const strokes = layers.map(() => [[], []]);
     const phase = 1 + seconds / 8;
@@ -55,7 +71,12 @@
       const perspective = 440 / (440 - depth);
       const px = 50 + x * perspective;
       const py = 86 + (depth * .24 - level * height * .97) * perspective;
-      return {xy:px.toFixed(2)+' '+py.toFixed(2), depth:Math.sin(angle)};
+      const facing = Math.sin(angle);
+      const front = Math.max(0, Math.min(1, (facing + .25) / .6));
+      // Rim, shoulder, belly and foot lead; adjacent rings carry part of the bend.
+      const weight = [1, .55, .32, 1, .55, 1, .55, 1][row] * front * front * (3 - 2*front);
+      const [xOnGrid,yOnGrid] = registerPoint(px, py, weight);
+      return {xy:xOnGrid.toFixed(2)+' '+yOnGrid.toFixed(2), depth:facing};
     }));
     function depthLayer(z) { return Math.min(3, Math.floor((z + 1) * 2)); }
     function edge(a,b) {
@@ -86,6 +107,15 @@
     const size = cells ? cells * step : Math.max(0, Math.min(step / 2, available));
     drawing.style.setProperty('--vessel-size', size + 'px');
     drawing.style.setProperty('--vessel-top', (baseline - parentBox.top - size * .86) + 'px');
+    const field = drawing.getBoundingClientRect();
+    const unit = field.width / 100;
+    const body = document.body.getBoundingClientRect();
+    grid = unit && size >= 3 * step ? {
+      x: (body.left + .5 - field.left) / unit,
+      y: (body.top + .5 - field.top) / unit,
+      pitch: step / unit
+    } : null;
+    render(elapsed);
   }
   function align() {
     positionOnGrid();
@@ -101,7 +131,7 @@
   else align();
 
   let visible = true;
-  let elapsed = 0, previous = null, frame = 0;
+  let previous = null, frame = 0;
   function tick(now) {
     frame = 0;
     if (!drawing.isConnected || !visible || document.hidden || reduced.matches) return;
