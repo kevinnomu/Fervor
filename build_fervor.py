@@ -168,6 +168,8 @@ def build():
     studio = studio.replace(b'</head>', demo_import + studio_styles + (logo_vars + handoff).encode() + b'</head>', 1)
     # The Studio footer and its embedded template both contain the Contact link.
     studio = studio.replace(b'https://www.instagram.com/kevin.nomu/', b'mailto:kevin.nomu@gmail.com')
+    resume = b'<script>' + (ROOT / 'workspace-resume.js').read_bytes() + b'</script>'
+    studio = studio.replace(b'</body>\n</html>', resume + b'</body>\n</html>', 1)
     (app_dir / 'studio.html').write_bytes(studio.replace(b'<head>', b'<head>' + guard, 1))
     welcome = landing.replace('https://app.usefervor.com/offline.html', './offline.html').replace('https://app.usefervor.com', './index.html').replace(
         f'href="/{RELEASE}" download', 'href="./index.html" download="FERVOR_Studio.html"')

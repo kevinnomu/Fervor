@@ -21,7 +21,21 @@
   const api = 'https://fervor-design-chat.onrender.com/api/account/';
   const el = id => document.getElementById(id);
   const gate = el('gate'), choices = el('accounts'), notice = el('notice');
-  const sessionStore = window.sessionStorage, key = '__fervor_profile__:hosted-session';
+  // Capture the entrance stores before Studio installs account-scoped storage.
+  const tabStore=window.sessionStorage, key='__fervor_profile__:hosted-session';
+  let deviceStore;
+  try { deviceStore=window.localStorage; } catch {}
+  function remembered(){
+    try { const saved=deviceStore?.getItem(key);if(saved)return saved; } catch {}
+    return tabStore.getItem(key);
+  }
+  function remember(token){
+    try { if(deviceStore){deviceStore.setItem(key,token);tabStore.removeItem(key);return;} } catch {}
+    tabStore.setItem(key,token);
+  }
+  function forget(token){
+    for(const store of [deviceStore,tabStore]){try{if(store?.getItem(key)===token)store.removeItem(key);}catch{}}
+  }
   const knownKey = '__fervor_profile__:known-account';
   const entry = new URLSearchParams(location.search).get('entry');
   let pendingAccount;
@@ -95,26 +109,35 @@
     document.body.classList.toggle('is-opening',value);
     if (value) notice.textContent='';
   }
-  async function enter(account={}) {
+  async function enter(account={},restoredToken='') {
     if (entering) return;
     entering=true; busy(true);
     try {
       const studio=await studioHTML();
       const until = Date.now() + Number(account.expiresIn || 0) * 1000;
-      if (account.session) sessionStore.setItem(key, account.session);
+      const token=account.session||restoredToken;
+      if(restoredToken&&remembered()!==restoredToken){location.reload();return;}
+      if(account.id&&token)remember(token);
       if (account.id) { try { localStorage.setItem(knownKey,'yes'); } catch {} }
       Object.defineProperty(window, 'FervorHostedSession', {value:Object.freeze({
         id:account.id || '', email:account.email || '',
         driveAccess:() => Date.now() < until - 15000 ? account.driveToken : '',
         async signOut({chooseAccount=false}={}) {
-          const token = sessionStore.getItem(key);
           if (token) await request('logout', token).catch(error => { if (error.status !== 401) throw error; });
-          sessionStore.removeItem(key);
+          if(token)forget(token);
           if(chooseAccount){const target=new URL(location.href);target.searchParams.set('entry','switch');location.replace(target.href);}
           else location.reload();
         }
       })});
-      document.open(); document.write(studio); document.close();
+      document.open();
+      if(token){
+        const checkAccount=()=>{if(remembered()!==token)location.reload();};
+        window.addEventListener('storage',event=>{
+          if(event.storageArea===deviceStore&&(event.key===key||event.key===null))checkAccount();
+        },true);
+        window.addEventListener('pageshow',checkAccount);
+      }
+      document.write(studio);document.close();
 
     } catch (error) { entering=false; busy(false); throw error; }
   }
@@ -214,14 +237,18 @@
       });
     }
   }
-  const saved=sessionStore.getItem(key);
+  const saved=remembered();
   if(saved){
     gate.hidden=true;busy(true);
-    request('session',saved).then(enter).catch(error=>{
+    request('session',saved).then(account=>enter(account,saved)).catch(error=>{
       if(error.status===401) {
-        sessionStore.removeItem(key);
+        forget(saved);
         if(entry==='password') resetGate(); else showAccount('returning-signin');
-      } else if(entry==='signin' || entry==='switch') {showAccount('returning-signin');} else resetGate(error.message);
+      } else {
+        busy(false);gate.hidden=true;choices.hidden=false;
+        el('heading').textContent='Reconnect to Studio';notice.textContent='Your sign-in is saved. Check your connection and try again.';
+        el('guest').hidden=true;el('retry').hidden=false;el('retry').textContent='Try again';el('retry').onclick=()=>location.reload();
+      }
     });
   } else if((knownAccount() && entry!=='password') || entry==='request' || entry==='signin' || entry==='switch') showAccount('returning-signin');
   else gate.hidden=false;
