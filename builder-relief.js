@@ -3,6 +3,23 @@
   markTabs.classList.add('md-mark-tabs');
   $('mark-text').textContent='Typography';$('mark-logo').textContent='Emboss';$('mark-pattern').hidden=true;
   const canWrapBand=()=>p.mode==='vessel'&&!FervorUtensils.has(p);
+  let uploadShape=null,uploadName='',uploadRequest=0;
+  const file=document.createElement('input');file.type='file';file.accept='image/*';file.hidden=true;file.id='md-relief-file';
+  reliefHost.append(file);
+  const previewUpload=FervorEmbossLibrary.uploadPreview(designGrid.closest('details'));
+  file.onchange=async()=>{
+    const selected=file.files[0];file.value='';if(!selected)return;
+    const doc=p,request=++uploadRequest;
+    try{
+      const mask=await FervorEmbossLibrary.readReliefImage(selected);
+      if(p!==doc||request!==uploadRequest)return;
+      uploadShape=FervorEmbossLibrary.legacy(mask);uploadName=selected.name;
+      markIndex=-1;$('mark-select').value='new';markPattern=uploadName;markKind='image';wrapArmed=false;
+      markType();syncMarkDimensions();syncBuilderRelief();placing=true;
+      $('mark-apply').textContent='Add emboss';$('mark-delete').hidden=true;
+      reliefStatus('Adjust the size, angle and depth, then click the piece to place your design.');
+    }catch(error){reliefStatus(error.message||'The image could not be opened.');}
+  };
   const reliefMenu=FervorEmbossLibrary.reliefMenu(designGrid,markTabs.nextElementSibling,chooseBuilderRelief,canWrapBand);
   designGrid.closest('details').before(bands);
   bands.open=true;
@@ -13,11 +30,15 @@
     const text=markKind==='text'&&!wrap;
     reliefHost.classList.toggle('md-wrap-active',wrap);
     pressed($('mark-text'),text);pressed($('mark-logo'),!text);
-    reliefMenu.sync(wrap?'wrap':markPattern,!text);
+    const uploaded=markKind==='image'&&!wrap;
+    reliefMenu.sync(wrap?'wrap':uploaded?'image':markPattern,!text);
+    previewUpload(uploaded?uploadShape:null,uploadName);
+    if(uploaded)designGrid.closest('details').hidden=true;
     bands.hidden=!wrap;
     if(wrap){designGrid.hidden=false;designGrid.closest('details').hidden=false;}
   }
   function chooseBuilderRelief(id){
+    if(id==='image'){file.click();return;}
     if(id!=='wrap'||!canWrapBand())return;
     setView(false);placing=false;wrapArmed=true;
     $('band-select').value='new';bands.open=true;

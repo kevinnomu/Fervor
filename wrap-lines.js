@@ -308,11 +308,16 @@ const wrapPanel=(()=>{
   panel.hidden=true;
   mark.add(new Option('Wrap around','wrap'));
   const grid=Ee('designs'), drawer=grid.closest('details');
-  const menu=FervorEmbossLibrary.reliefMenu(grid,Ee('mark-row'),id=>{mark.value=id;mark.onchange();},()=>true,true);
+  const previewUpload=FervorEmbossLibrary.uploadPreview(drawer);
+  const menu=FervorEmbossLibrary.reliefMenu(grid,Ee('mark-row'),id=>{
+    if(id==='image'){Ee('logo-file').click();return;}
+    mark.value=id;mark.onchange();
+  },()=>true);
   const changeMark=mark.onchange;
   let lastMark='pattern';
   mark.onchange=()=>{
     const wrap=mark.value==='wrap';
+    previewUpload(mark.value==='image'&&R3?FervorEmbossLibrary.legacy(R3):null,Ee('logo-open').textContent);
     panel.hidden=!wrap;
     emboss.classList.toggle('ms-wrap-selected',wrap);
     clearPreview();releasePrepared();
@@ -323,7 +328,7 @@ const wrapPanel=(()=>{
     if(_a==='emboss')zt?.setMode('emboss');
     lastMark=mark.value;changeMark.call(mark);
     const text=mark.value==='text';
-    drawer.hidden=grid.hidden=text;
+    drawer.hidden=grid.hidden=text||mark.value==='image';
     menu.sync(mark.value==='pattern'?E3:mark.value,!text);
   };
   Ee('finish').addEventListener('change',()=>{if(placing){clearPreview();schedulePreview();}});

@@ -29,7 +29,7 @@ def apply(data):
     change("label.textContent='Symbols & marks';el.before(label);", "label.hidden=true;")
     change(' return {fonts,names,visibleNames,pattern,legacy,fromLegacy,loadFont,patterns,fontPicker};',
            (ROOT / 'relief-menu.js').read_text() +
-           ' return {fonts,names,visibleNames,pattern,legacy,fromLegacy,loadFont,patterns,fontPicker,reliefMenu};')
+           ' return {fonts,names,visibleNames,pattern,legacy,fromLegacy,loadFont,patterns,fontPicker,reliefMenu,readReliefImage,uploadPreview};')
     change("placing=false,markKind='text'", "placing=false,wrapArmed=false,markKind='text'")
     change("function selectTool(name){\n    placing=false;", "function selectTool(name){\n    wrapArmed=false;placing=false;")
     change("pane=name;for(const v of ['shape'", "if(name!=='surface')wrapArmed=false;pane=name;for(const v of ['shape'")
@@ -51,6 +51,13 @@ def apply(data):
           const v=(j+offset)*b.period+k*half/4;out.add(quant(((v+wrap/2)%wrap+wrap)%wrap-wrap/2));
         }continue;
       }const half=b.style==='dots'?b.w/(2*b.scale):b.period*.32;""")
+    change("markKind==='text'?markTextShape():markKind==='logo'", "markKind==='text'?markTextShape():markKind==='image'?uploadShape:markKind==='logo'")
+    change("const shape=markKind==='logo'?MoldEmboss.logo(markPattern)", "const shape=markKind==='image'?uploadShape:markKind==='logo'?MoldEmboss.logo(markPattern)")
+    change("markKind=m?.kind||'text';markPattern=", "markKind=m?.kind||'text';if(markKind==='image'){uploadShape=m.shape;uploadName=m.pattern;}markPattern=")
+    change("m.kind==='pattern'?m.pattern:m.word", "m.kind==='pattern'||m.kind==='image'?m.pattern:m.word")
+    change(',Ee("mark").value==="image"&&!R3&&Ee("logo-file").click()', '')
+    change('R3=await T5(e),Jl=null,Ee("logo-open").textContent=e.name,Do()',
+           'const doc=Ie,mask=await T5(e);if(doc!==Ie)return;R3=mask;Ee("logo-open").textContent=e.name;Ee("mark").value="image";Ee("mark").onchange()')
     change('Ee("mark-row").hidden=s==="typography";', 'Ee("mark-row").hidden=true;')
     change('s==="emboss"&&Ee("mark").value==="text"', 's==="emboss"')
     change('Ee("mark").value="nomu-emblem";Ee("mark").onchange();','Ee("designs").querySelector(\'[data-pattern="circle"]\').click();')

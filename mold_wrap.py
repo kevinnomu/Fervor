@@ -36,7 +36,7 @@ def apply(studio):
 #fv-mold [data-ms-pane="emboss"].ms-wrap-selected > :not(#ms-relief-title,.fv-relief-categories,.fv-relief-options,#ms-wrap-patterns,details:has(#ms-designs),label:has(#ms-finish)) {display:none!important}
 #fv-mold #md-emboss-section.md-wrap-active > :not(.md-heading,#md-relief-feedback,.md-mark-tabs,.fv-relief-categories,.fv-relief-options,details:has(#md-mark-designs),#md-band-section){display:none!important}
 #fv-mold :is(#ms-wrap-patterns,.fv-relief-categories,.fv-relief-options,.fv-relief-preview,.fv-relief-tile)[hidden],
-#fv-mold .fv-relief-options button[hidden],#fv-mold #md-mark-pattern,#fv-mold #md-band-apply {display:none!important}
+#fv-mold .fv-relief-options button[hidden],#fv-mold #ms-logo-open,#fv-mold #md-mark-pattern,#fv-mold #md-band-apply {display:none!important}
 #fv-mold .fv-relief-categories,#fv-mold .fv-relief-options{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
 #fv-mold :is(.fv-relief-categories,.fv-relief-options) button{padding:.45em .85em;border:1px solid var(--fx-line-2);border-radius:999px;color:var(--fx-text);background:var(--fx-bg)}
 #fv-mold :is(.fv-relief-categories,.fv-relief-options) button[aria-pressed=true]{background:var(--fx-text);color:var(--fx-bg)}
