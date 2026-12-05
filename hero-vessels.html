@@ -86,6 +86,26 @@
     return t * t * (3 - 2 * t);
   }
 
+  let phraseAnimation;
+  function connectVesselPhrase() {
+    const phrase = drawing.closest('.company-intro')?.querySelector('[data-vessel-cue]');
+    if (!phrase) return;
+    function bind() {
+      phraseAnimation = phrase.getAnimations().find(animation => animation.animationName === 'signature-ending');
+    }
+    phrase.addEventListener('animationstart', bind);
+    bind();
+  }
+
+  function phraseAccent() {
+    if (!phraseAnimation || reduced.matches) return 0;
+    const {progress, duration} = phraseAnimation.effect.getComputedTiming();
+    if (progress == null) return 0;
+    // The tagline is fully visible at the wrap from the end of its fade-in to phase zero.
+    const distance = Math.min(progress, 1 - progress) * duration;
+    return ease(1 - distance / 1800);
+  }
+
   let transition = nextTransition();
   // Pull only nearby joints toward an intersection, with a smooth release.
   function registerPoint(x, y, weight) {
@@ -119,8 +139,11 @@
     const visibility = 1 - ease(progress / fadeOut) + ease((progress - fadeOut - hidden) / fadeIn);
     // Briefly sharpen the front of the settled form, away from either fade.
     const peak = ease(1 - Math.abs(age - hold / 2) / 1.8);
-    drawing.style.opacity = ((.65 + .23 * peak) * (onLoadingScreen ? 1 : visibility)).toFixed(3);
-    layers[3][0].setAttribute('stroke-width', (.78 + .34 * peak).toFixed(2));
+    const accent = phraseAccent();
+    const opacity = (.65 + .23 * peak) * (onLoadingScreen ? 1 : visibility);
+    drawing.style.opacity = (opacity + (.94 - opacity) * accent).toFixed(3);
+    const frontWidth = .78 + .34 * peak;
+    layers[3][0].setAttribute('stroke-width', (frontWidth + (1.2 - frontWidth) * accent).toFixed(2));
     const mix = (a,b) => a + (b-a)*blend;
     const height = mix(form.height, next.height);
     const yaw = seconds * Math.PI / 30 + .35;
@@ -264,6 +287,7 @@
     queueSample();
   }
   function align() {
+    connectVesselPhrase();
     positionOnGrid();
     followWallpaper();
     const resize = new ResizeObserver(positionOnGrid);
