@@ -3,6 +3,8 @@ from pathlib import Path
 import subprocess
 import unittest
 
+from source_build import Sources
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -14,7 +16,7 @@ class MoldFinishes(unittest.TestCase):
           global.MoldBuilderDetails = {finishes:{}};
           require('./studio/modules/mold-material-guide.js');
           require('./studio/modules/mold-look.js');
-          require('./studio/mold/material-surface.js');
+          require('node:vm').runInThisContext(require('node:fs').readFileSync(0, 'utf8'));
           const finish = (key, pitch, texture) => MoldSurface.settings(key, pitch, texture);
           for (const key of Object.keys(MoldLook.presets)) {
             assert.equal(MoldLook.presets[key].finishName, key);
@@ -90,4 +92,5 @@ class MoldFinishes(unittest.TestCase):
           assert(finish('fp_steel_satin').finish[0] > finish('fp_steel_matte').finish[0]);
           assert(finish('fp_glassPrint').layers[0] > finish('fp_pla').layers[0]);
           assert(finish('fp_pla', .2, 'linen').detail[1] > 0);
-        """], cwd=ROOT, check=True)
+        """], cwd=ROOT, check=True, text=True,
+            input=Sources(ROOT).render('studio/mold/material-surface.js'))

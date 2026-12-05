@@ -1,8 +1,8 @@
 /* FERVOR 4.0 · Shared base styles and the home screen.
    Rules keep their original order; legacy selectors are scoped away from Stitch Lab. */
-:root{color-scheme:light;--bg:#f7f8f5;--paper:#fff;--ink:#17251e;--sub:#708178;--stroke:#dde4dc;--accent:#1e6659;--accent-soft:#edf5ef;--warning:#fff5e7;--shadow:0 3px 18px rgba(26,41,30,.035)}
-*:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)){box-sizing:border-box}
-body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+:root{--bg:#f7f8f5;--paper:#fff;--ink:#17251e;--sub:#708178;--stroke:#dde4dc;--accent:#1e6659;--accent-soft:#edf5ef;--warning:#fff5e7;--shadow:0 3px 18px rgba(26,41,30,.035)}
+
+body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
 button:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)),input:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)),select:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)){font:inherit}
 button:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)){cursor:pointer}
 button:focus-visible:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)),input:focus-visible:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)),select:focus-visible:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)){outline:2px solid #287e70;outline-offset:2px}
@@ -11,7 +11,7 @@ button:disabled:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar
 .symbol{font-size:27px;line-height:1;letter-spacing:-3px;font-weight:850;width:43px;height:43px;display:grid;place-items:center;border:1px solid #bfcfc5;border-radius:12px}
 .top-actions{display:flex;align-items:center;gap:8px}
 .top-actions .version{font-size:12px;color:var(--sub);margin-right:14px}
-.workspace{padding:25px 28px;min-width:0}
+.workspace{padding:25px 28px;}
 .section{padding-bottom:19px;margin-bottom:19px;border-bottom:1px solid var(--stroke)}
 .section:last-child{border-bottom:0}
 .section h2{margin:0 0 7px;font-size:15px;font-weight:750}
@@ -32,8 +32,8 @@ input[type=number]:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-ra
 .field select{font-size:12px}
 .offsets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .offsets .field{margin:5px 0}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:17px}
-.tool{border:1px solid #d9e3db;color:#456258;background:#fff;border-radius:8px;min-width:65px;height:32px;padding:4px 10px;font-size:12px;font-weight:600}
+.stats{display:grid;gap:11px;margin-bottom:17px}
+.tool{border:1px solid #d9e3db;color:#456258;background:#fff;border-radius:8px;min-width:65px;padding:4px 10px;font-size:12px;font-weight:600}
 .tool.chosen{color:#fff;background:var(--accent);border-color:var(--accent)}
 .status{display:flex;align-items:center;gap:8px;font-weight:600}
 
@@ -76,11 +76,11 @@ input[type=number]:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-ra
 /* AI visualization: keeps the existing stitch design as the edit source */
 /* Janome 500E LE timing and stitch-by-stitch sew-out simulator */
 /* Editable layers */
-:root{color-scheme:light;--bg:#f6f7f7;--paper:#fff;--ink:#171a18;--sub:#666d69;--stroke:#dfe4e1;--accent:#17764b;--accent-soft:#edf7f1;--warning:#fff5f4;--shadow:0 6px 30px rgba(15,22,17,.045)}
+:root{--bg:#f6f7f7;--paper:#fff;--ink:#171a18;--sub:#666d69;--stroke:#dfe4e1;--accent:#17764b;--accent-soft:#edf7f1;--warning:#fff5f4;--shadow:0 6px 30px rgba(15,22,17,.045)}
 *:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)),*:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *))::before,*:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *))::after{box-sizing:border-box}
 body,button:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)),input:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)),select:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)),textarea:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)){font-family:var(--fx-sans)!important}
 body{background:var(--bg)!important;color:var(--ink)!important}
-.topbar{background:#fff!important;border-bottom:1px solid #e2e6e3!important}
+.topbar{border-bottom:1px solid #e2e6e3!important}
 .symbol{background:#151817;color:#fff;border-color:#151817;border-radius:11px}
 .workspace{background:#f7f8f7}
 .hint{color:#6c7570}
@@ -110,7 +110,7 @@ body{margin:0;color:#101010!important;background-color:#fff!important;
 button:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)),input:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)),select:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)),textarea:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)){font-family:var(--fx-sans)!important}
 button:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)){transition:background .12s ease,border-color .12s ease,transform .12s ease}
 button:focus-visible:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)),input:focus-visible:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)),select:focus-visible:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)),textarea:focus-visible:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)),[tabindex]:focus-visible:where(:not(#stitch-lab,#stitch-lab *,#fervor-radar,#fervor-radar *,.sl-flyout,.sl-flyout *,.sl-commands,.sl-commands *)){outline:3px solid #4a936a!important;outline-offset:2px!important}
-.topbar{height:76px;padding:0 clamp(14px,3vw,48px);background:#fff!important;border-bottom:2px solid #141414!important;position:relative;z-index:5;gap:16px}
+.topbar{height:76px;padding:0 clamp(14px,3vw,48px);border-bottom:2px solid #141414!important;position:relative;z-index:5;gap:16px}
 .topbar .symbol{width:47px;height:47px;border:2px solid #111!important;border-radius:50%!important;color:#111!important;background:repeating-linear-gradient(90deg,#fff 0,#fff 3px,#111 3px,#111 4px)!important;text-shadow:1px 1px #fff,-1px -1px #fff,-1px 1px #fff,1px -1px #fff;box-shadow:inset 0 0 0 4px #fff;font-size:24px}
 .top-actions{gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .top-actions .version{font:700 12px var(--fx-mono)!important;color:#5f5f5f!important;white-space:nowrap;margin-right:6px}
@@ -292,12 +292,12 @@ body.fervor-home-open>.topbar{display:none!important}
    The original drafting grid, dotted borders and mono typographic system remain. */
 body:not(.fervor-home-open){--fv-green:#176b47;--fv-grey:#777}
 body:not(.fervor-home-open) .topbar{height:62px!important;min-height:62px!important;position:sticky!important;top:0!important;padding:7px clamp(13px,2vw,34px)!important;border-bottom:1.5px solid #111!important;gap:8px!important;z-index:80!important}
-body:not(.fervor-home-open) .topbar .top-actions{display:flex!important;align-items:center!important;gap:6px!important;flex:0 1 auto!important;width:auto!important;justify-content:flex-end!important}
+body:not(.fervor-home-open) .topbar .top-actions{align-items:center!important;gap:6px!important;flex:0 1 auto!important;width:auto!important;justify-content:flex-end!important}
 body:not(.fervor-home-open) .topbar .version{display:none!important}
 body:not(.fervor-home-open) .topbar .top-actions .btn{min-height:34px!important;padding:7px 11px!important;font:800 12px var(--fx-sans)!important;border-radius:99px!important;box-shadow:none!important}
 body:not(.fervor-home-open) .topbar .top-actions #guide{display:none!important}
 body:not(.fervor-home-open) .topbar .top-actions #fv-header-home,body:not(.fervor-home-open) .topbar .top-actions #fv-header-files{border:0!important;background:transparent!important;color:#222!important}
-body:not(.fervor-home-open) .topbar .top-actions #export-jef{background:#111!important;border:1.5px solid #111!important;color:#fff!important}
+body:not(.fervor-home-open) .topbar .top-actions #export-jef{border:1.5px solid #111!important;}
 body:not(.fervor-home-open) .workspace{padding:14px clamp(14px,2.3vw,28px) 24px!important;background:#fff!important;border:2px dotted #151515!important;min-width:0!important}
 
 
@@ -324,11 +324,11 @@ body:not(.fervor-home-open) .topbar .top-actions #fv-header-home{display:none!im
 }
 /* FERVOR v2.2: canvas-first structure, stable controls, no mystery pills */
 :root{--fv22-ink:#101010;--fv22-green:#25834b;--fv22-border:#d9d9d9;--fv22-gray:#777}
-body:not(.fervor-home-open)>.topbar{height:58px!important;min-height:58px!important;padding:0 20px!important;box-shadow:none!important;position:sticky!important;top:0!important;z-index:60!important;gap:15px!important;background:#fff!important}
+body:not(.fervor-home-open)>.topbar{height:58px!important;min-height:58px!important;padding:0 20px!important;z-index:60!important;gap:15px!important;}
 body:not(.fervor-home-open) .fv22-brand{display:flex;flex:0 0 auto!important;min-width:0!important;align-items:center;gap:8px!important}
-body:not(.fervor-home-open) .topbar .top-actions{margin-left:auto!important;gap:7px!important;display:flex!important;flex-wrap:nowrap!important}
+body:not(.fervor-home-open) .topbar .top-actions{margin-left:auto!important;display:flex!important;flex-wrap:nowrap!important}
 body:not(.fervor-home-open) .topbar .top-actions>.btn:not(#fv21-save):not(#export-jef),body:not(.fervor-home-open) .topbar .top-actions .version{display:none!important}
-body:not(.fervor-home-open) .topbar .top-actions #export-jef{display:inline-flex!important;align-items:center!important;justify-content:center!important;background:#111!important;color:#fff!important;border:1px solid #111!important;border-radius:5px!important;min-height:34px!important;padding:5px 14px!important;font:800 12px var(--fx-sans)!important}
+body:not(.fervor-home-open) .topbar .top-actions #export-jef{align-items:center!important;justify-content:center!important;background:#111!important;color:#fff!important;border:1px solid #111!important;border-radius:5px!important;min-height:34px!important;padding:5px 14px!important;font:800 12px var(--fx-sans)!important}
 /* One workflow navigation only. Keep the per-stage subpanels reachable. */
 /* Button text: explicit contrast, including when inherited selectors mark controls selected */
 @media(max-width:600px){
@@ -340,12 +340,12 @@ body:not(.fervor-home-open)>.topbar{background:#fff!important;border-bottom:2px 
 /* Canvas prioritized over large text blocks */
 body:not(.fervor-home-open) .workspace .stats{margin-top:7px!important;margin-bottom:10px!important}
 /* FERVOR / Home and editor share a single drafting-paper identity. */
-body:not(.fervor-home-open)>.topbar{position:sticky!important;top:0!important;z-index:85!important;
+body:not(.fervor-home-open)>.topbar{top:0!important;z-index:85!important;
  height:72px!important;min-height:72px!important;padding:0 clamp(13px,2.4vw,37px)!important;
- background-color:#fff!important;
+ 
  background-image:linear-gradient(to right,rgba(45,45,45,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(45,45,45,.06) 1px,transparent 1px)!important;
  background-size:44px 44px!important;
- border:0!important;border-bottom:1px solid #b9b9b9!important;box-shadow:none!important;
+ border:0!important;border-bottom:1px solid #b9b9b9!important;
  gap:12px!important;}
 body:not(.fervor-home-open)>.topbar:before{content:"";position:absolute;pointer-events:none;width:17px;height:17px;left:37%;top:17px;background:#f7d6d5;opacity:.68}
 body:not(.fervor-home-open) .topbar .top-actions{margin-left:0!important;gap:7px!important}
@@ -445,12 +445,12 @@ body:not(.fervor-home-open)>.topbar{height:66px!important;min-height:66px!import
   z-index:100!important;border-bottom:1.5px solid #1b211d!important;
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 body:not(.fervor-home-open)>.topbar .fv22-brand{gap:8px!important;min-width:0!important;white-space:nowrap}
-body:not(.fervor-home-open)>.topbar .top-actions{flex:0 0 auto!important;min-width:0!important;display:flex!important;align-items:center!important;gap:7px!important;margin-left:auto!important}
+body:not(.fervor-home-open)>.topbar .top-actions{flex:0 0 auto!important;min-width:0!important;display:flex!important;gap:7px!important;margin-left:auto!important}
 body:not(.fervor-home-open)>.topbar .top-actions #export-jef{min-height:35px!important;height:35px!important;border-radius:7px!important;
  font-family:var(--fx-sans)!important;font-size:12px!important;
- padding:6px clamp(9px,.9vw,14px)!important;letter-spacing:0!important;
+ padding:6px clamp(9px,.9vw,14px)!important;
  box-shadow:none!important}
-body:not(.fervor-home-open)>.topbar .top-actions #export-jef{background:#161a18!important;color:#fff!important;letter-spacing:.01em!important}
+body:not(.fervor-home-open)>.topbar .top-actions #export-jef{background:#161a18!important;letter-spacing:.01em!important}
 body:not(.fervor-home-open)>.topbar .top-actions #export-jef:hover{background:#1e7544!important;border-color:#1e7544!important}
 /* Rail, controls, and studio canvas: fluid, never a phantom reserved column. */
 body:not(.fervor-home-open) .workspace .stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;

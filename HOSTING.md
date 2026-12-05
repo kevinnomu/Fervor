@@ -5,6 +5,7 @@ A clean checkout and Python 3.10 or newer can build the frontend without network
 ```sh
 python3 build_fervor.py
 python3 demo/build.py
+python3 -m pip install -r tests/requirements.txt
 python3 -m unittest discover -s tests -v
 ```
 
@@ -21,6 +22,27 @@ With Node.js installed, run `python3 tests/check_scripts.py` to parse the execut
 Open the named source file for the feature. The Studio document sets the execution order and embeds each module with `{{FV:file:path}}`. Binary assets use `{{FV:base64:path}}`. Paths start at the repository root. Studio checks every source file under its directory and the shared inputs listed in its inventory. Missing, duplicate, circular, and unused module includes fail the build. The release check also validates the mapping between the editor and its standalone preview.
 
 The company pages use one header, stylesheet, radio script and controls. The public demo and company showcases share their page templates. Named demo sections in those templates select the appropriate controls for each edition. Workspace-specific sources live under `studio/account`, `studio/bay`, `studio/home`, `studio/mold`, `studio/stitch`, and `studio/suite`. The Stitch engine entry declares the initialization order of its feature files. New Project renders its form directly from its template.
+
+## Shared module boundaries
+
+`studio/document.html` controls when each public browser API becomes available. Both the hosted editor and the offline preview assemble standalone modules through `{{FV:module:path}}`. A module exports its implementation through `module.exports`. The build wraps it in a private scope inside the HTML.
+
+- `studio/core/display-units.js` handles measurement conversion. `unit-controls.js` owns the display preference and translates fields between the displayed value and the millimetres read by fabrication tools.
+- `studio/mold/finish-settings.js` maps a finish, layer spacing and texture to shader parameters. The renderer in `material-surface.js` owns the WebGL binding and per-material cache.
+- `studio/suite/workspace-adapters.js` supplies editor services to `register-workspaces.js`. Services that can appear after startup are read when a command runs. The adapters preserve each workspace’s save, undo and export behavior.
+- `studio/stitch/formats/` contains the independent machine-file writers. Byte regression fixtures use a fixed date for the JEF header and cover color changes, long movements and cuts.
+
+For these modules, use two-space indentation and descriptive names for physical quantities. Keep measurement units and coordinate conventions beside conversions. For optional browser storage, document the fallback where access can fail.
+
+## Comparing two releases
+
+Build both frontend directories. With Node.js, Playwright and Chromium available in the test environment, run the comparison from the edited checkout:
+
+```sh
+node tests/compare_releases.cjs /path/to/original/frontend
+```
+
+Set `CHROME_BIN` to use an installed Chrome executable. The comparison opens the two local builds, checks the browser’s cascade for the edited stylesheets and compares screenshots, material settings and wrap placement. It also opens each standalone editor with network access disabled.
 
 ## Hosting and offline use
 

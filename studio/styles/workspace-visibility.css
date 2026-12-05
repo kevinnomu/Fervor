@@ -1,5 +1,5 @@
 /* A deliberately small edition, using the existing Fervor design tokens. */
-body.fv-mvp :is(#fv-arcade,#fv-home-compose,#fervor-compose,#fervor-vector,#fv8-fabrication){display:none!important}
+
 body.fv-mvp #fervor-bay .bay-work{display:none!important}
 body.fv-mvp #fervor-bay{background:var(--fx-bg)!important;grid-template-rows:var(--fv-shell-height,54px) minmax(0,1fr)}
 #mvp-bay-library{box-sizing:border-box;overflow:auto;height:calc(100dvh - var(--fv-shell-height,54px));padding:48px max(30px,calc((100vw - 1260px)/2));color:var(--fx-text);background:linear-gradient(var(--fv-draft-line) 1px,transparent 1px) center/30px 30px,linear-gradient(90deg,var(--fv-draft-line) 1px,transparent 1px) center/30px 30px,var(--fx-bg);font:13px/1.6 var(--fx-mono)}

@@ -4,7 +4,7 @@
 body.fv-vector-active{overflow:hidden!important;background:#f5f7f3!important}
 body.fv-vector-active > :not(#fervor-vector,#fv-project-files,#fv-suite-guide,dialog,script,style){display:none!important}
 #fervor-vector[hidden]{display:none!important}
-#fervor-vector{--vv-paper:#f7f8f5;--vv-panel:#ffffff;--vv-surface:#f1f4ef;--vv-ink:#263329;--vv-muted:#68796b;--vv-line:#b8c7b9;--vv-grid:rgba(75,98,77,.14);--vv-accent:#426b50;display:flex;flex-direction:column;position:fixed;inset:0;z-index:19000;background:var(--vv-paper);color:var(--vv-ink);font-family:var(--fx-sans);font-size:12px}
+#fervor-vector{--vv-paper:#f7f8f5;--vv-panel:#ffffff;--vv-surface:#f1f4ef;--vv-ink:#263329;--vv-muted:#68796b;--vv-line:#b8c7b9;--vv-grid:rgba(75,98,77,.14);--vv-accent:#426b50;display:flex;flex-direction:column;position:fixed;inset:0;z-index:19000;color:var(--vv-ink);font-size:12px}
 body.fv-theme-dark #fervor-vector{--vv-paper:#080a08;--vv-panel:#101311;--vv-surface:#171b18;--vv-ink:#f2f4f0;--vv-muted:#afb9b0;--vv-line:#6c7b6e;--vv-grid:rgba(255,255,255,.16);--vv-accent:#e0ece1;color-scheme:dark}
 #fervor-vector *{box-sizing:border-box}
 #fervor-vector button,#fervor-vector select,#fervor-vector input{font:inherit;letter-spacing:0;box-shadow:none}
@@ -14,33 +14,33 @@ body.fv-theme-dark #fervor-vector{--vv-paper:#080a08;--vv-panel:#101311;--vv-sur
 #fervor-vector button:focus-visible,#fervor-vector select:focus-visible,#fervor-vector input:focus-visible{outline:2px dotted var(--vv-accent);outline-offset:3px}
 #fervor-vector .fvv-primary{background:var(--vv-ink);color:var(--vv-panel);border-color:var(--vv-ink);font-weight:700}
 #fervor-vector .fvv-primary:hover{opacity:.83;background:var(--vv-ink)}
-#fervor-vector .fvv-header{display:flex;align-items:center;gap:clamp(9px,1.7vw,24px);min-height:66px;background:var(--vv-panel);border-bottom:1px solid var(--vv-line);padding:8px clamp(12px,2vw,30px);flex-shrink:0}
-#fervor-vector .fvv-brand{display:flex;align-items:center;gap:10px;min-width:154px;font-family:var(--fx-mono)}
+#fervor-vector .fvv-header{gap:clamp(9px,1.7vw,24px);min-height:66px;border-bottom:1px solid var(--vv-line);padding:8px clamp(12px,2vw,30px);}
+#fervor-vector .fvv-brand{gap:10px;min-width:154px;}
 
 #fervor-vector .fvv-brand strong{display:block;font-size:15px;letter-spacing:.09em}
 #fervor-vector .fvv-brand small{display:block;font-size:12px;letter-spacing:.055em;color:var(--vv-muted)}
 
 
 
-#fervor-vector .fvv-status-local{color:var(--vv-muted);font:700 12px var(--fx-mono);letter-spacing:.04em;margin-left:auto}
+#fervor-vector .fvv-status-local{letter-spacing:.04em;}
 #fervor-vector .fvv-header-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-#fervor-vector .fvv-project-bar{background:var(--vv-surface);display:flex;align-items:center;gap:11px;border-bottom:1px dotted var(--vv-line);height:37px;min-height:37px;padding:0 16px;color:var(--vv-ink);font:700 12px var(--fx-mono)}
+#fervor-vector .fvv-project-bar{background:var(--vv-surface);align-items:center;gap:11px;border-bottom:1px dotted var(--vv-line);height:37px;min-height:37px;padding:0 16px;color:var(--vv-ink);font:700 12px var(--fx-mono)}
 
 
 
 #fervor-vector .fvv-project-bar button{font-size:12px;padding:4px 9px;background:transparent}
-#fervor-vector .fvv-main{display:grid;grid-template-columns:73px minmax(0,1fr) 302px;flex:1;min-height:0}
-#fervor-vector .fvv-tools{border-right:1px dotted var(--vv-line);background:var(--vv-panel);display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:12px 7px;overflow:auto}
-#fervor-vector .fvv-tools-label{color:var(--vv-muted);text-align:center;font:700 12px var(--fx-mono);letter-spacing:.12em;margin-bottom:5px}
+#fervor-vector .fvv-main{grid-template-columns:73px minmax(0,1fr) 302px;}
+#fervor-vector .fvv-tools{border-right:1px dotted var(--vv-line);display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:12px 7px;overflow:auto}
+#fervor-vector .fvv-tools-label{color:var(--vv-muted);text-align:center;letter-spacing:.12em;margin-bottom:5px}
 #fervor-vector .fvv-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid transparent;padding:8px 2px;min-height:52px;background:transparent}
 #fervor-vector .fvv-tools button.active{background:var(--vv-surface);border:1px dotted var(--vv-accent);color:var(--vv-ink)}
 #fervor-vector .fvv-tools button small{font-size:12px}
-#fervor-vector .fvv-icon{font-family:Arial,sans-serif;font-size:23px;line-height:23px}
-#fervor-vector .fvv-tool-separator{border-top:1px dotted var(--vv-line);margin:4px}
-#fervor-vector .fvv-canvas-area{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background-color:var(--vv-paper);background-image:linear-gradient(var(--vv-grid) 1px,transparent 1px),linear-gradient(90deg,var(--vv-grid) 1px,transparent 1px);background-size:25px 25px}
-#fervor-vector .fvv-canvas-top{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:29px;padding:0 16px;background:var(--vv-panel);border-bottom:1px dotted var(--vv-line);color:var(--vv-muted);font:12px var(--fx-mono);letter-spacing:.05em}
-#fervor-vector .fvv-svg-frame{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;padding:clamp(10px,2vw,30px)}
-#fervor-vector #fvv-svg{max-width:100%;max-height:100%;width:100%;height:100%;touch-action:none;background:var(--vv-panel);box-shadow:0 0 0 1px var(--vv-line),5px 5px 0 rgba(46,71,52,.05);cursor:crosshair;user-select:none}
+#fervor-vector .fvv-icon{font-family:Arial,sans-serif;line-height:23px}
+#fervor-vector .fvv-tool-separator{margin:4px}
+#fervor-vector .fvv-canvas-area{overflow:hidden;background-color:var(--vv-paper);background-image:linear-gradient(var(--vv-grid) 1px,transparent 1px),linear-gradient(90deg,var(--vv-grid) 1px,transparent 1px);background-size:25px 25px}
+#fervor-vector .fvv-canvas-top{justify-content:space-between;gap:10px;min-height:29px;padding:0 16px;background:var(--vv-panel);border-bottom:1px dotted var(--vv-line);font:12px var(--fx-mono);letter-spacing:.05em}
+#fervor-vector .fvv-svg-frame{padding:clamp(10px,2vw,30px)}
+#fervor-vector #fvv-svg{touch-action:none;background:var(--vv-panel);box-shadow:0 0 0 1px var(--vv-line),5px 5px 0 rgba(46,71,52,.05);user-select:none}
 #fervor-vector #fvv-svg .fvv-shape{cursor:pointer;stroke-linejoin:round;stroke-linecap:round}
 #fervor-vector #fvv-svg .fvv-shape.fvv-selected{filter:drop-shadow(0 0 1px rgba(0,0,0,.25))}
 #fervor-vector #fvv-svg .fvv-selection-box{stroke:#2f9261;stroke-width:1.8;stroke-dasharray:4 5;fill:none;pointer-events:none}
@@ -48,11 +48,11 @@ body.fv-theme-dark #fervor-vector{--vv-paper:#080a08;--vv-panel:#101311;--vv-sur
 #fervor-vector #fvv-svg .fvv-anchor.chosen{fill:#91d0a1}
 #fervor-vector #fvv-svg .fvv-control{fill:#d8e6d9;stroke:#3b7252;stroke-width:1.4;cursor:crosshair}
 #fervor-vector #fvv-svg .fvv-handle-line{stroke:#689577;stroke-width:1.3;pointer-events:none}
-#fervor-vector .fvv-bottom-bar{min-height:37px;background:var(--vv-panel);border-top:1px dotted var(--vv-line);display:flex;align-items:center;gap:12px;padding:5px 13px;font-size:12px;color:var(--vv-muted)}
+#fervor-vector .fvv-bottom-bar{min-height:37px;border-top:1px dotted var(--vv-line);display:flex;align-items:center;padding:5px 13px;font-size:12px;color:var(--vv-muted)}
 #fervor-vector .fvv-bottom-bar #fvv-message{flex:1;text-align:center}
-#fervor-vector .fvv-zoom-group{display:flex;align-items:center;gap:5px;font:700 12px var(--fx-mono)}
+#fervor-vector .fvv-zoom-group{gap:5px;font:700 12px var(--fx-mono)}
 #fervor-vector .fvv-zoom-group button{padding:3px 8px}
-#fervor-vector .fvv-inspector{background:var(--vv-panel);border-left:1px dotted var(--vv-line);min-width:0;display:flex;flex-direction:column;overflow:hidden}
+#fervor-vector .fvv-inspector{border-left:1px dotted var(--vv-line);display:flex;flex-direction:column;}
 
 
 
@@ -61,7 +61,7 @@ body.fv-theme-dark #fervor-vector{--vv-paper:#080a08;--vv-panel:#101311;--vv-sur
 #fervor-vector .fvv-panel-header{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:4px 0 15px;font:700 12px var(--fx-mono)}
 #fervor-vector .fvv-panel-header small{font-size:12px;color:var(--vv-muted);font-weight:400}
 #fervor-vector .fvv-section{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:14px;min-height:28px}
-#fervor-vector .fvv-section label{color:var(--vv-muted);font-size:12px;white-space:nowrap}
+#fervor-vector .fvv-section label{font-size:12px;white-space:nowrap}
 #fervor-vector select,#fervor-vector input[type=number]{width:60%;background:var(--vv-surface);border:1px solid var(--vv-line);border-radius:2px;color:var(--vv-ink);padding:7px;min-width:0}
 #fervor-vector .fvv-range{display:block}
 #fervor-vector .fvv-range>div{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
@@ -135,7 +135,7 @@ body.fv-theme-dark #fervor-vector{--vv-paper:#080a08;--vv-panel:#0f120f;--vv-sur
 #fervor-vector button{font-family:var(--fx-sans);border-radius:6px;transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease}
 #fervor-vector .fvv-header{position:relative;display:flex;gap:14px;min-height:76px;height:76px;
   flex-shrink:0;align-items:center;padding:0 clamp(12px,2.2vw,31px);
-  border-bottom:2px solid var(--vv-ink);background:var(--vv-panel);isolation:isolate;}
+  border-bottom:2px solid var(--vv-ink);background:var(--vv-panel);}
 #fervor-vector .fvv-editor-ambient{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:1;background-image:linear-gradient(var(--vv-grid) 1px,transparent 1px),linear-gradient(90deg,var(--vv-grid) 1px,transparent 1px);background-size:25px 25px}
 #fervor-vector .fvv-editor-ambient i{position:absolute;display:block;width:25px;height:25px;background:#b7a4db;opacity:0;left:27%;top:25px;animation:fvEditorGlow var(--fv-editor-duration,18s) ease-in-out var(--fv-editor-delay,0s) infinite;pointer-events:none}
 #fervor-vector .fvv-editor-ambient i:nth-child(2){left:34%;background:#a3cda7;opacity:0;}
@@ -170,7 +170,7 @@ body.fv-theme-dark #fervor-vector .fvv-header-actions .fvv-primary{color:#080a08
 #fervor-vector .fvv-project-title{border:0!important;overflow:hidden;text-overflow:ellipsis;max-width:170px;background:transparent!important;padding:5px 5px!important;font:700 13px var(--fx-sans)!important}
 #fervor-vector .fvv-project-close{border:0!important;background:transparent!important;font:bold 17px var(--fx-sans)!important;padding:4px!important;min-width:23px}
 #fervor-vector .fvv-new-project{border:0!important;border-radius:0!important;background:transparent!important;color:var(--vv-ink);font:700 23px var(--fx-sans)!important;padding:0 17px!important}
-#fervor-vector .fvv-stage-bar{height:49px;min-height:49px;background:var(--vv-panel);border-bottom:1px solid var(--vv-line);display:flex;align-items:center;justify-content:center;position:relative;padding:0 22px}
+#fervor-vector .fvv-stage-bar{height:49px;min-height:49px;background:var(--vv-panel);display:flex;align-items:center;justify-content:center;position:relative;padding:0 22px}
 #fervor-vector .fvv-stage-mark{position:absolute;left:18px;font:700 12px var(--fx-mono);color:var(--vv-muted);letter-spacing:.06em}
 #fervor-vector .fvv-stages{height:100%;display:flex;gap:21px;align-items:center}
 #fervor-vector .fvv-stage{height:100%;padding:0 13px!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;background:transparent!important;color:#79817b!important;font:700 15px var(--fx-sans)!important}
@@ -180,7 +180,7 @@ body.fv-theme-dark #fervor-vector .fvv-header-actions .fvv-primary{color:#080a08
 #fervor-vector.fvv-settings-open .fvv-main{grid-template-columns:72px minmax(0,1fr) minmax(260px,302px)}
 #fervor-vector .fvv-tools{border-right:1px solid var(--vv-line);background:var(--vv-panel);padding:11px 6px;gap:7px;align-items:center;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 #fervor-vector .fvv-tools-label{font:700 12px var(--fx-mono);color:#aab2ab;margin-bottom:3px}
-#fervor-vector .fvv-tools button{position:relative;width:59px;min-height:58px;padding:6px 2px!important;border-radius:7px!important;border:1px solid transparent!important;gap:2px}
+#fervor-vector .fvv-tools button{position:relative;width:59px;min-height:58px;padding:6px 2px!important;border:1px solid transparent!important;gap:2px}
 #fervor-vector .fvv-tools button.active{background:#e9f4eb!important;border:1px solid #83b58d!important;color:#25864b!important;box-shadow:inset 4px 0 #25864b!important}
 body.fv-theme-dark #fervor-vector .fvv-tools button.active{background:#1e3023!important;color:#e9f5eb!important;border-color:#d0e1d1!important;box-shadow:inset 4px 0 #ecf0ec!important}
 #fervor-vector .fvv-tools button small{font:700 12px var(--fx-sans);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -188,8 +188,8 @@ body.fv-theme-dark #fervor-vector .fvv-tools button.active{background:#1e3023!im
 #fervor-vector .fvv-icon svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none}
 #fervor-vector .fvv-tool-separator{margin:3px 0;width:55px;border-top:1px dotted var(--vv-line)}
 #fervor-vector .fvv-tool-bottom{border-top:1px dotted var(--vv-line);margin-top:5px;padding-top:9px;display:flex;flex-direction:column;align-items:center;gap:8px}
-#fervor-vector .fvv-canvas-area{display:flex;flex-direction:column;padding:12px 13px;min-width:0;min-height:0;background:var(--vv-paper);background-image:none}
-#fervor-vector .fvv-preview-shell{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--vv-panel);border:1.4px solid #3d4a40;border-radius:12px;box-shadow:0 2px 6px rgba(31,50,35,.08);overflow:hidden}
+#fervor-vector .fvv-canvas-area{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--vv-paper);background-image:none}
+#fervor-vector .fvv-preview-shell{flex:1;display:flex;flex-direction:column;background:var(--vv-panel);border:1.4px solid #3d4a40;border-radius:12px;box-shadow:0 2px 6px rgba(31,50,35,.08);overflow:hidden}
 body.fv-theme-dark #fervor-vector .fvv-preview-shell{border-color:#c3cbc5;box-shadow:none}
 #fervor-vector .fvv-preview-tools{min-height:65px;padding:9px 14px 9px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--vv-line);background:var(--vv-panel)}
 #fervor-vector .fvv-view-tabs{display:flex;align-items:center;gap:14px;height:45px}
@@ -298,7 +298,7 @@ body.fv-vector-active{overflow:hidden!important}
 #fervor-vector .fvv-header{z-index:50}
 #fervor-vector .fvv-more-menu{z-index:60}
 /* Continuous technical grid across the full viewport, not only the intrinsic SVG viewport. */
-#fervor-vector .fvv-svg-frame{background-color:var(--vv-canvas-paper)!important;
+#fervor-vector .fvv-svg-frame{
  background-image:linear-gradient(var(--vv-canvas-line) 1px,transparent 1px),linear-gradient(90deg,var(--vv-canvas-line) 1px,transparent 1px),linear-gradient(var(--vv-canvas-major) 1px,transparent 1px),linear-gradient(90deg,var(--vv-canvas-major) 1px,transparent 1px)!important;
  background-size:var(--fvv-grid-size,25px) var(--fvv-grid-size,25px),var(--fvv-grid-size,25px) var(--fvv-grid-size,25px),var(--fvv-major-size,100px) var(--fvv-major-size,100px),var(--fvv-major-size,100px) var(--fvv-major-size,100px)!important;}
 #fervor-vector #fvv-svg{background:transparent!important}
