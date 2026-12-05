@@ -68,10 +68,10 @@
     const mix = (a,b) => a + (b-a)*blend;
     const height = mix(form.height, next.height);
     const yaw = seconds * Math.PI / 22 + .35;
-    const rimRadius = mix(form.radius.at(-1), next.radius.at(-1));
-    const rimTop = 86 - (.24 * rimRadius + .97 * height) * 440 / (440 + rimRadius);
+    const footRadius = mix(form.radius[0], next.radius[0]);
+    const footDepth = .24 * footRadius * 440 / (440 - footRadius);
     const centerX = grid ? grid.anchorX : 50;
-    const shiftY = grid ? grid.anchorY - rimTop : 0;
+    const baseline = grid ? grid.baseline : 86;
     const rings = levels.map((level, row) => Array.from({length:sides}, (_, side) => {
       const meridian = 2 * Math.PI * side / sides;
       const angle = meridian + yaw;
@@ -81,7 +81,7 @@
       // The camera looks down slightly onto the open rim.
       const perspective = 440 / (440 - depth);
       const px = centerX + x * perspective;
-      const py = shiftY + 86 + (depth * .24 - level * height * .97) * perspective;
+      const py = baseline - footDepth + (depth * .24 - level * height * .97) * perspective;
       const facing = Math.sin(angle);
       const front = Math.max(0, Math.min(1, (facing + .25) / .6));
       // Rim, shoulder, belly and foot lead; adjacent rings carry part of the bend.
@@ -97,17 +97,16 @@
       // Each pair of arcs draws a solid disk centered exactly on the vertex.
       strokes[layer][1].push('M'+point.xy+'m-1.3 0a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0Z');
     }
-    // Split the rotating rim edge at its true rear extremum to keep a joint on the grid.
-    const rearAngle = 1.5 * Math.PI;
-    const rearSide = Math.floor((rearAngle - yaw) * sides / (2 * Math.PI));
-    const splitSide = ((rearSide % sides) + sides) % sides;
-    const rimJoint = {xy:centerX.toFixed(2)+' '+(rimTop + shiftY).toFixed(2), depth:-1};
+    // Insert the frontmost point of the foot so rotation never lifts it off the baseline.
+    const frontSide = Math.floor((Math.PI / 2 - yaw) * sides / (2 * Math.PI));
+    const splitSide = ((frontSide % sides) + sides) % sides;
+    const footJoint = {xy:centerX.toFixed(2)+' '+baseline.toFixed(2), depth:1};
     rings.forEach((ring, row) => ring.forEach((point, side) => {
       const neighbor = ring[(side+1)%sides];
-      if (row === rings.length - 1 && side === splitSide) {
-        edge(point, rimJoint);
-        edge(rimJoint, neighbor);
-        joint(rimJoint, 2);
+      if (row === 0 && side === splitSide) {
+        edge(point, footJoint);
+        edge(footJoint, neighbor);
+        joint(footJoint, depthLayer(footJoint.depth));
       } else {
         edge(point, neighbor);
       }
@@ -117,7 +116,7 @@
     layers.forEach((layer, i) => layer.forEach((path, j) => path.setAttribute('d',strokes[i][j].join(''))));
   }
 
-  // Use the grid crossing closest to the center of the logo and the top of the tall vase.
+  // Set the foot on the last full grid line above the logo.
   function positionOnGrid() {
     const logo = document.getElementById('wordmark-slot');
     if (!logo || !drawing.isConnected) return;
@@ -139,10 +138,9 @@
     const body = document.body.getBoundingClientRect();
     const center = field.left + field.width / 2;
     const anchorX = body.left + .5 + Math.round((center - body.left - .5) / step) * step;
-    const anchorY = baseline - Math.round(cells * .75) * step;
     grid = unit > 0 ? {
       anchorX: (anchorX - field.left) / unit,
-      anchorY: (anchorY - field.top) / unit,
+      baseline: (baseline - field.top) / unit,
       x: (body.left + .5 - field.left) / unit,
       y: (body.top + .5 - field.top) / unit,
       pitch: step / unit
