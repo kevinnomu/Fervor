@@ -427,7 +427,7 @@
     }
     .customer-entry-links {display:inline-flex;align-items:center;justify-content:center;align-self:center;gap:2px;color:inherit}
     .customer-entry-links .customer-signin {display:inline-flex;align-items:center;min-height:44px}
-    .entering-studio .customer-entry-links {visibility:hidden}
+    .customer-entry-links {flex-wrap:wrap;row-gap:0}
     .company-intro .customer-signin {
       align-self:center;width:fit-content;padding:4px 10px;
       background:transparent;border:0;color:inherit;
@@ -614,16 +614,20 @@
 
     body.entering-studio {overflow:hidden}
     #wallpaper .held-art {z-index:1;opacity:1}
-    .entering-studio :is(.masthead,main>.section,footer,.hero-base,.customer-signin,.scroll-cue,.fv-home-ambient) {
+    :root {--entry-width:360px;--entry-height:58px}
+    @media(max-width:760px){:root{--entry-width:285px;--entry-height:48px}}
+    .company-intro .launch {box-sizing:border-box;width:min(var(--entry-width),100%);height:var(--entry-height);min-height:var(--entry-height);position:relative}
+    .entering-studio :is(.masthead,main>.section,footer,.hero-base,.customer-entry-links,.scroll-cue,.fv-home-ambient) {
       opacity:0!important;pointer-events:none;transition:opacity .38s ease!important
     }
-    .entering-studio .company-intro .launch {
-      --gate-width:340px;position:relative;justify-items:start;padding-inline:22px;
-      animation:studio-pill-open .42s ease both;pointer-events:none
-    }
-    @keyframes studio-pill-open {to{width:min(var(--gate-width),100%)}}
-    .entering-studio .company-intro .launch::after {content:"→";position:absolute;right:7px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:36px;height:36px;border:1px dotted currentColor;border-radius:50%}
-    @media(max-width:760px){.entering-studio .company-intro .launch{--gate-width:285px}}
+    .launch .entry-prompt {position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:5px 6px 5px 22px;opacity:0}
+    .entry-prompt::after {content:"→";display:grid;place-items:center;width:calc(var(--entry-height) - 14px);height:calc(var(--entry-height) - 14px);border:1px dotted currentColor;border-radius:50%}
+    .launch .entry-label,.launch .entry-prompt {transition:opacity .24s ease}
+    .entering-studio .launch .entry-label {opacity:0}
+    .entering-studio .launch .entry-prompt {opacity:1}
+    .entering-studio .company-intro .launch {pointer-events:none}
+    :root[data-theme="art"] body.entering-studio .company-intro .launch {background:rgba(35,27,24,.76);color:#fff7ee}
+    :root[data-art-light] body.entering-studio .company-intro .launch {background:rgba(246,226,217,.89);color:#28251f}
     @media(prefers-reduced-motion:reduce){body.entering-studio *{animation-duration:.001ms!important;transition-duration:.001ms!important}}
     #workspaces .workspace-overview h3 {display:flex;align-items:center;gap:8px}
     .workspace-symbol {display:block;flex:none;width:1.2em;height:1.2em}
@@ -755,8 +759,8 @@
         <path fill="#fff" stroke="var(--mark-outline)" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill" fill-rule="evenodd" d="M419.53,105.40C410.25,102.43 403.03,95.13 399.89,85.50C398.09,80.00 398.32,66.67 400.33,59.86C402.49,52.55 409.05,45.13 416.22,41.89C420.76,39.84 423.05,39.50 432.50,39.50C442.26,39.50 444.12,39.79 449.00,42.09C459.26,46.93 464.35,54.18 466.04,66.36C468.51,84.07 462.04,98.54 449.09,104.29C442.86,107.06 426.63,107.67 419.53,105.40ZM439.13,89.43C447.07,85.32 448.19,65.39 440.86,58.37C438.33,55.94 437.05,55.50 432.50,55.50C427.95,55.50 426.67,55.94 424.14,58.37C418.84,63.44 417.49,77.25 421.53,85.06C424.40,90.60 432.82,92.70 439.13,89.43ZM137.00,73.00L137.00,40.00 162.54,40.00L188.09,40.00 187.79,47.25L187.50,54.50 172.75,54.78L158.00,55.05 158.00,60.00L158.00,64.94 170.25,65.22L182.50,65.50 182.80,72.25L183.09,79.00 170.55,79.00L158.00,79.00 158.00,92.50L158.00,106.00 147.50,106.00L137.00,106.00 137.00,73.00ZM198.00,73.00L198.00,40.00 225.00,40.00L252.00,40.00 252.00,47.50L252.00,55.00 235.00,55.00L218.00,55.00 218.00,59.50L218.00,64.00 234.00,64.00L250.00,64.00 250.00,70.97L250.00,77.95 234.25,78.22L218.50,78.50 218.50,84.50L218.50,90.50 235.75,90.77L253.00,91.05 253.00,98.52L253.00,106.00 225.50,106.00L198.00,106.00 198.00,73.00ZM264.00,72.92L264.00,39.84 287.25,40.19C313.69,40.60 315.66,41.08 320.35,48.31C326.01,57.04 322.75,70.64 314.03,74.66C309.61,76.70 309.10,77.58 311.84,78.45C314.40,79.26 318.92,85.85 324.38,96.75L329.02,106.00 317.10,106.00L305.18,106.00 299.47,95.25C292.95,82.95 290.60,80.00 287.33,80.00C285.01,80.00 285.00,80.06 285.00,93.00L285.00,106.00 274.50,106.00L264.00,106.00 264.00,72.92ZM299.75,64.38C301.25,63.43 302.00,61.97 302.00,60.03C302.00,55.77 298.85,54.00 291.28,54.00L285.00,54.00 285.00,60.31L285.00,66.63 291.25,66.21C294.69,65.98 298.51,65.16 299.75,64.38ZM339.13,73.75C332.44,56.01 326.97,41.16 326.98,40.75C326.99,40.34 331.84,40.00 337.76,40.00L348.51,40.00 355.46,62.47C359.28,74.82 362.63,84.70 362.91,84.43C363.19,84.15 366.42,74.15 370.09,62.21L376.76,40.50 387.38,40.22C393.22,40.06 398.00,40.16 398.00,40.44C398.00,40.86 376.83,98.28 374.48,104.25C373.88,105.77 372.32,106.00 362.54,106.00L351.29,106.00 339.13,73.75ZM477.00,72.92L477.00,39.84 500.25,40.17C522.90,40.49 523.62,40.56 527.95,43.00C534.04,46.43 536.38,50.73 536.38,58.58C536.38,66.34 533.21,71.82 527.08,74.64C524.87,75.66 523.06,76.72 523.06,77.00C523.07,77.28 524.49,78.40 526.22,79.50C528.36,80.87 531.34,85.14 535.64,93.00C539.10,99.33 541.95,104.84 541.97,105.25C541.98,105.66 536.71,106.00 530.24,106.00L518.49,106.00 512.49,94.77C505.71,82.06 504.04,80.00 500.50,80.00L498.00,80.00 498.00,93.00L498.00,106.00 487.50,106.00L477.00,106.00 477.00,72.92ZM511.72,65.45C515.00,64.75 516.44,61.47 515.00,58.00C513.65,54.74 511.66,54.03 503.75,54.01L498.00,54.00 498.00,59.83C498.00,63.04 498.19,65.85 498.42,66.08C498.92,66.58 508.58,66.12 511.72,65.45Z"/>
       </svg></span></h1>
       <p class="summary"><b>A workspace for making ideas tangible.</b></p></div>
-      <div class="actions"><a class="pill primary launch" data-studio-entry href="https://app.usefervor.com">Open FERVOR app ↗</a>
-        <span class="customer-entry-links"><a class="customer-signin" data-studio-entry href="https://app.usefervor.com?entry=request">Request access</a><span aria-hidden="true">·</span><a class="customer-signin" data-studio-entry href="https://app.usefervor.com?entry=signin">Sign in</a></span></div>
+      <div class="actions"><a class="pill primary launch" data-studio-entry href="https://app.usefervor.com?entry=password"><span class="entry-label">Open FERVOR app ↗</span><span class="entry-prompt" aria-hidden="true">Studio password</span></a>
+        <span class="customer-entry-links"><a class="customer-signin" href="https://demo.usefervor.com/">Try Stitch and Mold</a><span aria-hidden="true">·</span><a class="customer-signin" data-studio-entry href="https://app.usefervor.com?entry=request">Request access</a><span aria-hidden="true">·</span><a class="customer-signin" data-studio-entry href="https://app.usefervor.com?entry=signin">Sign in</a></span></div>
       <a class="scroll-cue" href="#mold-demo">
         <span>Demo and more info</span>
         <svg viewBox="0 0 24 22" fill="none" aria-hidden="true"><path d="M12 2v16m-8-8 8 8 8-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2033,7 +2037,7 @@ window.FervorGarmentShapes = (() => {
 (() => {
   const launch = document.querySelector('.company-intro .launch');
   const wall = document.getElementById('wallpaper');
-  const original = launch.textContent;
+  const label = launch.querySelector('.entry-label');
   const links = [...document.querySelectorAll('a[data-studio-entry]')];
   let timer, heldImage;
   function appearance() {
@@ -2067,6 +2071,11 @@ window.FervorGarmentShapes = (() => {
   function prepare(link) {
     const {params,painting} = appearance();
     const url = new URL(link.href);
+    if (link === launch) {
+      const pill = launch.getBoundingClientRect();
+      const logo = document.getElementById('wordmark-slot').getBoundingClientRect();
+      params.set('pill', [pill.width, pill.height, pill.top - logo.bottom].map(Math.round).join(','));
+    }
     url.hash = params.toString();
     link.href = url.href;
     return painting;
@@ -2086,9 +2095,9 @@ window.FervorGarmentShapes = (() => {
         heldImage.classList.add('held-art');
         wall.append(heldImage);
       }
-      launch.style.width = launch.getBoundingClientRect().width + 'px';
       document.body.classList.add('entering-studio');
-      launch.textContent = 'Studio password';
+      label.setAttribute('aria-hidden','true');
+      launch.setAttribute('aria-label','Opening Studio');
       const destination = link.href;
       timer = setTimeout(() => location.assign(destination), matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 420);
     });
@@ -2096,8 +2105,8 @@ window.FervorGarmentShapes = (() => {
   window.addEventListener('pageshow', () => {
     clearTimeout(timer);
     heldImage?.remove();
-    launch.style.removeProperty('width');
-    launch.textContent = original;
+    label.removeAttribute('aria-hidden');
+    launch.removeAttribute('aria-label');
     document.body.classList.remove('entering-studio');
   });
 })();

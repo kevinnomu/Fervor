@@ -28,6 +28,9 @@ html body #fv-startup-title strong,html body #fv-home-stage .fv-home-main .fv-ho
   const values=(new URLSearchParams(location.hash.slice(1)).get('logo')||'').split(',').map(Number);
   const [width,height,center,viewport]=values;
   const valid=values.length===4 && values.every(Number.isFinite) && width>0 && width<=1000 && height/width>.14 && height/width<.3 && center>.15 && center<.75 && viewport>=240;
+  const pillValues=(new URLSearchParams(location.hash.slice(1)).get('pill')||'').split(',').map(Number);
+  const [pillWidth,pillHeight,pillGap]=pillValues;
+  const hasPill=pillValues.length===3 && pillValues.every(Number.isFinite) && pillWidth>=90 && pillWidth<=550 && pillHeight>=36 && pillHeight<=90 && pillGap>=0 && pillGap<220;
   function align(){
     const available=root.clientWidth;
     if(!available)return;
@@ -38,9 +41,21 @@ html body #fv-startup-title strong,html body #fv-home-stage .fv-home-main .fv-ho
     root.style.setProperty('--handoff-w',w+'px');root.style.setProperty('--handoff-h',h+'px');
     const gate=document.body?.classList.contains('studio-entry');
     const mark=document.querySelector(gate?'#wordmark-slot':'#fervor-home:not(.fv-arcade-active,.fv-choice-open,.fv-home-panel-open) #fv-home-stage .fv-home-main .fv-home-wordmark');
+    if (gate) {
+      for (const [name,value] of [['--entry-width',pillWidth],['--entry-height',pillHeight]]) {
+        if (same && hasPill) root.style.setProperty(name,value+'px');
+        else root.style.removeProperty(name);
+      }
+    }
     if(!mark)return;
     const box=mark.getBoundingClientRect();
     if(!box.height)return;
+    const form=gate && document.querySelector('#gate:not([hidden])');
+    if (same && hasPill && form) {
+      const offset=parseFloat(root.style.getPropertyValue('--entry-offset'))||0;
+      const difference=box.bottom+pillGap-form.getBoundingClientRect().top;
+      if(Math.abs(difference)>.15)root.style.setProperty('--entry-offset',(offset+difference)+'px');
+    } else root.style.removeProperty('--entry-offset');
     const shift=parseFloat(root.style.getPropertyValue('--handoff-shift'))||0;
     const delta=target-(box.top+box.height/2+(gate?scrollY:0));
     if(Math.abs(delta)>.15)root.style.setProperty('--handoff-shift',(shift+delta)+'px');
