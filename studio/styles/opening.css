@@ -40,7 +40,12 @@
       left:var(--opening-vessel-x);top:var(--opening-vessel-y);bottom:auto;
       transform:none;width:var(--opening-vessel-size);
     }
-    html[data-fv-handoff] #fv-startup .fv-opening::after {content:"Opening Studio…"}
+    html[data-fv-handoff] #fv-startup .fv-opening::after {content:none}
+    html[data-fv-handoff] #fv-startup .fv-opening > #fv-startup-status {
+      display:block;position:absolute;inset:calc(100% + 20px) 0 auto;
+      width:auto;height:auto;margin:0;padding:0;clip-path:none;overflow:visible;
+      opacity:var(--loading-opacity,1);text-align:center;font:600 13px/1.4 var(--opening-font,ui-monospace,Menlo,monospace);
+    }
     html[data-fv-handoff] #fv-startup .fv-opening {
       font:600 13px/1.4 ui-monospace,Menlo,monospace;
     }

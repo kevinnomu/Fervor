@@ -1197,6 +1197,7 @@ window.FervorGarmentShapes = (() => {
     const params = new URLSearchParams({theme});
     const mark = (document.querySelector('.moving-mark') || document.getElementById('wordmark-slot')).getBoundingClientRect();
     if (mark.width && mark.height) {
+      params.set('logoDpr', String(window.devicePixelRatio || 1));
       const center = (mark.top + mark.height / 2) / innerHeight;
       params.set('logo', [mark.width, mark.height, center, document.documentElement.clientWidth]
         .map(value => Number(value.toFixed(4))).join(','));

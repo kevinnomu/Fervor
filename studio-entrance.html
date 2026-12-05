@@ -156,6 +156,7 @@
         left:logo.left, top:logo.top, width:logo.width, height:logo.height,
         vesselX:figure.left - logo.left, vesselY:figure.top - logo.top, vesselSize:figure.width,
         background:bodyStyle.backgroundColor, ink:bodyStyle.color, theme,
+        labelFont:getComputedStyle(document.querySelector('.entry-progress')).fontFamily,
         vesselState:vessel.captureOpeningState?.(),
         entryTime:performance.now() - (vessel.getAnimations().find(a=>a.animationName==='entry-loader-in')?.currentTime ?? 360)
       };

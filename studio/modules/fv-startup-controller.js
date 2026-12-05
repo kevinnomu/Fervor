@@ -39,6 +39,7 @@
       'vessel-x':handoff.vesselX,'vessel-y':handoff.vesselY,'vessel-size':handoff.vesselSize
     })) root.style.setProperty('--opening-'+name, value+'px');
     root.style.setProperty('--opening-delay', Math.min(0,handoff.entryTime-performance.now())+'ms');
+    root.style.setProperty('--opening-font',handoff.labelFont);
     root.style.setProperty('--fv-startup-bg',handoff.background);
     root.style.setProperty('--fv-startup-ink',handoff.ink);
   }
@@ -58,7 +59,7 @@
     // Wait for the real home layout before the first visible letter.
     if (!homeMounted) return;
     alignOpening(shell);
-    displayed = skipMotion() ? target : Math.min(target, displayed + elapsed / 680);
+    displayed = (handoff || skipMotion()) ? target : Math.min(target, displayed + elapsed / 680);
     const percent = displayed * 100;
     shell.style.setProperty('--fv-ink-edge', percent + '%');
     shell.style.setProperty('--fv-ink-solid', (percent - 4 * (1 - displayed)) + '%');
@@ -93,7 +94,8 @@
     ]);
   }
 
-  function alignOpening(curtain, reveal = 0) { window.alignStudioHero?.();
+  function alignOpening(curtain) {
+    window.alignStudioHero?.();
     const hero = document.querySelector('#fv-home-stage .fv-home-main .fv-home-wordmark');
     const box = hero?.getBoundingClientRect();
     if (!document.body.classList.contains('fervor-home-open') || !box?.width || !box.height) return false;
@@ -105,7 +107,7 @@
       lastHeroKey = key;
     }
     const sameViewport = handoff && innerWidth === handoff.viewportWidth && innerHeight === handoff.viewportHeight;
-    const position = key => sameViewport ? handoff[key] + (box[key]-handoff[key])*reveal : box[key];
+    const position = key => sameViewport ? handoff[key] : box[key];
     opening.style.transform = 'none';
     opening.style.width = position('width') + 'px';
     title.style.height = position('height') + 'px';
@@ -130,16 +132,18 @@
     }
     function onChange() { if (skipMotion()) remove(); }
     if (skipMotion()) { remove(); return; }
-    const hold = atHome ? 420 : 0;
+    const hold = handoff ? 180 : atHome ? 420 : 0;
     const start = performance.now();
     const rail = curtain.querySelector('[role=progressbar]');
     function draw(time) {
       const elapsed = time - start;
       const t = Math.min(1, Math.max(0, (elapsed - hold) / 480));
       const blend = t * t * (3 - 2 * t);
-      if (atHome && !alignOpening(curtain, blend)) { remove(); return; }
+      if (atHome && !alignOpening(curtain)) { remove(); return; }
       curtain.style.setProperty('--fv-veil', String(1 - blend));
-      rail.style.opacity = String(Math.max(0, 1 - elapsed / 140));
+      const loaderOpacity = String(Math.max(0, 1 - elapsed / 180));
+      rail.style.opacity = loaderOpacity;
+      curtain.style.setProperty('--loading-opacity', loaderOpacity);
       if (!atHome) curtain.querySelector('.fv-opening').style.opacity = String(1 - blend);
       if (t === 1) remove();
       else frame = requestAnimationFrame(draw);
@@ -155,6 +159,12 @@
     if (!shell) return;
     shell.setAttribute('aria-busy', String(state === 'loading' || state === 'waiting'));
     const status = document.getElementById('fv-startup-status');
+    if (handoff) {
+      // Anchor the real label to the logo exactly as on the entrance page.
+      // Recovery messages stay with the retry button and diagnostics.
+      if (state === 'loading') shell.querySelector('.fv-opening').append(status);
+      else if (state !== 'ready') shell.querySelector('.fv-startup-content').insertBefore(status, document.getElementById('fv-startup-reload'));
+    }
     status.textContent = state === 'error'
       ? window.FervorMVP?.enabled && window.FervorProfiles?.error
         ? window.FervorProfiles.error
