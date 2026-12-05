@@ -5805,7 +5805,7 @@ window.MoldViewport = function(stage) {
       const to=view.camera.yaw+Math.PI*.42;
       if(reduced.matches){view.camera.yaw=to;updateView();return;}
       const from=view.camera.yaw,start=performance.now();
-      function turn(now){const t=Math.min(1,(now-start)/950);view.camera.yaw=from+(to-from)*t*t*(3-2*t);updateView();if(t<1)demoFrame=requestAnimationFrame(turn);}
+      function turn(now){const t=clamp((now-start)/950,0,1);view.camera.yaw=from+(to-from)*t*t*(3-2*t);updateView();if(t<1)demoFrame=requestAnimationFrame(turn);}
       demoFrame=requestAnimationFrame(turn);
     }else if(current==='shape'){
       selected=8;const target=state.profile[8]>21?13.5:28;
@@ -5941,16 +5941,6 @@ window.MoldViewport = function(stage) {
       stop();state.material=button.dataset.cupFinish;appearance();
       controls.querySelectorAll('[data-cup-finish]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
     };
-    if(!reduced.matches){
-      const observer=new IntersectionObserver(entries=>{
-        if(entries.some(e=>e.isIntersecting)){
-          observer.disconnect();
-          view.camera.yaw=.38-Math.PI*.42;
-          run();
-        }
-      },{threshold:.55});
-      observer.observe(stage);
-    }
   }
 })();
 </script></body></html>
