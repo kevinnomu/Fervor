@@ -1,10 +1,23 @@
 <style>
+  @property --vessel-tone {syntax:"<color>";inherits:false;initial-value:#8b8780}
+  @property --vessel-warmth {syntax:"<percentage>";inherits:false;initial-value:7%}
+  @keyframes vessel-tint {
+    from {--vessel-warmth:3%}
+    to {--vessel-warmth:15%}
+  }
   #hero-vessels {
     position:absolute;left:50%;bottom:100%;top:var(--vessel-top,auto);transform:translateX(-50%);
     width:var(--vessel-size,calc(5 * var(--step,25px)));opacity:.57;height:auto;overflow:visible;pointer-events:none;
-    color:var(--ink);filter:drop-shadow(0 0 .45px currentColor);
+    --vessel-tone:color-mix(in srgb,var(--ink) 73%,var(--paper));
+    color:color-mix(in srgb,var(--vessel-tone),#ae9684 var(--vessel-warmth));
+    filter:drop-shadow(0 0 .45px currentColor);
   }
-  :root[data-theme="art"] #hero-vessels {color:var(--art-ink,#fff2dc)}
+  :root[data-theme="art"] #hero-vessels {
+    --vessel-tone:color-mix(in srgb,var(--vessel-local-ink,var(--art-ink,var(--ink))) 68%,var(--vessel-sample,var(--paper)));
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    #hero-vessels {transition:--vessel-tone 4s ease-in-out;animation:vessel-tint 23s ease-in-out infinite alternate}
+  }
   :root:is([data-theme="art"],[data-theme="dark"]) #hero-vessels {
     filter:drop-shadow(0 0 .55px currentColor) drop-shadow(0 0 1.25px color-mix(in srgb,currentColor 25%,transparent));
   }
@@ -179,8 +192,62 @@
     } : null;
     render(elapsed);
   }
+  // Sample the displayed artwork behind the vessel, using the wallpaper's centered cover crop.
+  function followWallpaper() {
+    const wall = document.getElementById('wallpaper');
+    if (!wall) return;
+    const root = document.documentElement;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 4;
+    const ctx = canvas.getContext('2d', {willReadFrequently:true});
+    if (!ctx) return;
+    const unreadable = new WeakSet();
+    function sample() {
+      if (root.dataset.theme !== 'art') return;
+      const image = wall.querySelector('img.held-art') || wall.lastElementChild;
+      const clear = () => {
+        drawing.style.removeProperty('--vessel-sample');
+        drawing.style.removeProperty('--vessel-local-ink');
+      };
+      if (!image?.naturalWidth || unreadable.has(image)) {clear();return;}
+      const area = drawing.getBoundingClientRect();
+      const box = image.getBoundingClientRect();
+      if (!area.width || !box.width || !box.height || area.bottom <= box.top || area.top >= box.bottom) return;
+      const scale = Math.max(box.width / image.naturalWidth, box.height / image.naturalHeight);
+      const x = (area.left - box.left + (image.naturalWidth * scale - box.width) / 2) / scale;
+      const y = (area.top - box.top + (image.naturalHeight * scale - box.height) / 2) / scale;
+      ctx.clearRect(0,0,4,4);
+      ctx.drawImage(image,x,y,area.width/scale,area.height/scale,0,0,4,4);
+      let data;
+      try {data = ctx.getImageData(0,0,4,4).data;}
+      catch {unreadable.add(image);canvas.width = 4;clear();return;}
+      let r = 0, g = 0, b = 0, count = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (!data[i+3]) continue;
+        r += data[i];g += data[i+1];b += data[i+2];count++;
+      }
+      if (!count) {clear();return;}
+      r = Math.round(r/count);g = Math.round(g/count);b = Math.round(b/count);
+      drawing.style.setProperty('--vessel-sample', 'rgb('+r+' '+g+' '+b+')');
+      drawing.style.setProperty('--vessel-local-ink', .2126*r+.7152*g+.0722*b > 140 ? '#373531' : '#e2ded6');
+    }
+    let queued = false;
+    function queueSample() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {queued = false;sample();});
+    }
+    new MutationObserver(queueSample).observe(wall,{childList:true});
+    new MutationObserver(queueSample).observe(root,{attributes:true,attributeFilter:['data-theme','data-art-light']});
+    new ResizeObserver(queueSample).observe(drawing);
+    wall.addEventListener('load',queueSample,true);
+    window.addEventListener('resize',queueSample);
+    window.addEventListener('scrollend',queueSample);
+    queueSample();
+  }
   function align() {
     positionOnGrid();
+    followWallpaper();
     const resize = new ResizeObserver(positionOnGrid);
     for (const node of [drawing.parentElement, document.getElementById('wordmark-slot'), document.querySelector('.masthead')]) {
       if (node) resize.observe(node);
