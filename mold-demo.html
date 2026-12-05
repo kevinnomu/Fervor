@@ -5241,6 +5241,7 @@ window.MoldMaterialGuide=(()=>{'use strict';
 })();
 
 {{FV:file:studio/modules/mold-look.js}}
+{{FV:file:studio/modules/mold-gestures.js}}
 /* One camera projects both the drafting grid and the exported mesh. */
 {{FV:file:studio/modules/mold-viewport.js}}
 </script><script>(() => {
@@ -5318,7 +5319,7 @@ window.MoldMaterialGuide=(()=>{'use strict';
     if(!node||nodeDrag||e.button!==0)return;
     e.stopPropagation();e.preventDefault();stop();selected=Number(node.dataset.index);
     nodeDrag={id:e.pointerId,x:e.clientX,y:e.clientY,r:state.profile[selected],z:state.profileZ[selected]*state.height,height:state.height,scale};
-    view.holdFrame(true);overlay.setPointerCapture(e.pointerId);outline();view.draw();
+    view.holdFrame(true);MoldGestures.capture(overlay,e,endNodeDrag);outline();view.draw();
   };
   overlay.onpointermove=e=>{
     if(nodeDrag?.id!==e.pointerId)return;
@@ -5329,7 +5330,7 @@ window.MoldMaterialGuide=(()=>{'use strict';
     else if(selected>0)state.profileZ[selected]=clamp(z/d.height,state.profileZ[selected-1]+.012,state.profileZ[selected+1]-.012);
     edit();
   };
-  overlay.onlostpointercapture=e=>{
+  function endNodeDrag(e){
     if(nodeDrag?.id!==e.pointerId)return;
     nodeDrag=null;view.holdFrame(false);edit();
   };
@@ -5438,15 +5439,14 @@ window.MoldMaterialGuide=(()=>{'use strict';
   for(const b of document.querySelectorAll('[data-finish]'))b.onclick=()=>{stop();state.material=b.dataset.finish;appearance();};
   let shaping=null;
   profile.onpointerdown=e=>{
-    const dot=e.target.closest('[data-node]');if(!dot)return;
-    stop();selected=Number(dot.dataset.node);shaping=e.pointerId;profile.setPointerCapture(e.pointerId);outline();
+    const dot=e.target.closest('[data-node]');if(!dot||shaping!==null||e.button!==0)return;
+    stop();selected=Number(dot.dataset.node);shaping=e.pointerId;MoldGestures.capture(profile,e,()=>{shaping=null;});outline();
   };
   profile.onpointermove=e=>{
     if(shaping!==e.pointerId)return;
     const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(profile.getScreenCTM().inverse());
     state.profile[selected]=clamp(Math.round((point.x-68)/1.3*2)/2,6,42);edit();
   };
-  profile.onlostpointercapture=()=>{shaping=null;};
   // Keyboard users can select every point with left/right on the profile diagram.
   profile.setAttribute('tabindex','0');profile.setAttribute('role','group');
   profile.onkeydown=e=>{
@@ -5457,9 +5457,8 @@ window.MoldMaterialGuide=(()=>{'use strict';
     edit();
   };
   let drag=null;
-  stage.onpointerdown=e=>{if(e.button!==0)return;stop();drag={x:e.clientX,y:e.clientY,id:e.pointerId};stage.setPointerCapture(e.pointerId);};
+  stage.onpointerdown=e=>{if(drag||nodeDrag||e.button!==0)return;stop();drag={x:e.clientX,y:e.clientY,id:e.pointerId};MoldGestures.capture(stage,e,()=>{drag=null;});};
   stage.onpointermove=e=>{if(drag?.id!==e.pointerId)return;view.camera.yaw-=(e.clientX-drag.x)*.012;view.camera.pitch=clamp(view.camera.pitch+(e.clientY-drag.y)*.008,.04,1.35);drag.x=e.clientX;drag.y=e.clientY;updateView();};
-  stage.onlostpointercapture=()=>{drag=null;};
   function zoomBy(factor){stop();view.camera.zoom=clamp(view.camera.zoom*factor,.35,8);updateView();}
   stage.addEventListener('wheel',e=>{
     if(window.parent!==window && document.activeElement!==stage && !e.ctrlKey)return;

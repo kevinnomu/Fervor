@@ -399,7 +399,7 @@
     selected=hit.dataset.vertex.split('-').map(Number);
     const [g,l,i]=selected, [x,y]=p.parts[g][l][i];
     outlineDrag={id:e.pointerId,startX:e.clientX,startY:e.clientY,x,y,plane:plane.slice(),origin:{...bounds},recorded:false};
-    overlay.setPointerCapture(e.pointerId);viewport.holdFrame(true);$('stage').focus({preventScroll:true});viewport.draw();return true;
+    MoldGestures.capture(overlay,e,profileEnd);viewport.holdFrame(true);$('stage').focus({preventScroll:true});viewport.draw();return true;
   }
   function dragVertex(e){
     const d=outlineDrag;if(!d||d.id!==e.pointerId)return;
@@ -426,13 +426,14 @@
     record();p.utensilHandleOnly=e.target.checked;rebuild();
   };
   function profileStart(e){
+    if(e.button!==0||profileDrag||outlineDrag||guideDrag||stageDrag||partDrag||clayStroke||stroke)return;
     if(e.currentTarget===overlay&&dragOutline(e))return;
-    const g=e.target.closest('[data-guide-index]');if(g&&guideOpen){const i=+g.dataset.guideIndex,guide=p.guides[i];if(!guide)return;e.preventDefault();e.stopPropagation();guideDrag={id:e.pointerId,i,x:e.clientX,y:e.clientY,value:guide.value,step:1/sceneScale,zstep:1/(sceneScale*Math.max(.1,Math.cos(viewport.camera.pitch)))};e.currentTarget.setPointerCapture(e.pointerId);return;}
+    const g=e.target.closest('[data-guide-index]');if(g&&guideOpen){const i=+g.dataset.guideIndex,guide=p.guides[i];if(!guide)return;e.preventDefault();e.stopPropagation();guideDrag={id:e.pointerId,i,x:e.clientX,y:e.clientY,value:guide.value,step:1/sceneScale,zstep:1/(sceneScale*Math.max(.1,Math.cos(viewport.camera.pitch)))};MoldGestures.capture(e.currentTarget,e,profileEnd);return;}
     const node=e.target.closest('[data-index]');if(!node)return;
     e.preventDefault();e.stopPropagation();
     record();const i=+node.dataset.index,side=e.currentTarget===profile,ctm=side?profile.getScreenCTM():null;
     profileDrag={id:e.pointerId,index:i,x:e.clientX,y:e.clientY,r:p.profile[i],z:nodeZ(i),height:p.height,knots:knots().slice(),xstep:side?(profileSpan/99)/Math.max(.001,Math.abs(ctm.a)):(FervorUtensils.has(p)?Math.cos(viewport.camera.yaw):1)/sceneScale,zstep:side?(p.height/136)/Math.max(.001,Math.abs(ctm.d)):1/(sceneScale*Math.max(.1,Math.cos(viewport.camera.pitch)))};
-    viewport.holdFrame(true);e.currentTarget.setPointerCapture(e.pointerId);
+    viewport.holdFrame(true);MoldGestures.capture(e.currentTarget,e,profileEnd);
   }
   function profileMove(e){
     if(outlineDrag){dragVertex(e);return;}
@@ -448,7 +449,6 @@
   function profileEnd(e){if(guideDrag&&guideDrag.id===e.pointerId){guideDrag=null;save();return;}if(outlineDrag){finishVertex(e);return;}if(profileDrag&&profileDrag.id===e.pointerId){profileDrag=null;if(profileFrame){cancelAnimationFrame(profileFrame);profileFrame=0;}viewport.holdFrame(false);rebuild();}}
   for(const el of [profile,overlay]){
     el.addEventListener('pointerdown',profileStart);el.addEventListener('pointermove',profileMove);
-    el.addEventListener('pointerup',profileEnd);el.addEventListener('pointercancel',profileEnd);
   }
   profile.addEventListener('keydown',e=>{
     const idx=e.target.dataset.index;if(idx==null||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
@@ -462,8 +462,8 @@
   $('brush').onchange=()=>{p.brush=mesh.clamp(Number($('brush').value)||12,2,60);$('brush').value=p.brush;viewport.draw();save();};
   $('stage').onpointerleave=()=>{if(!stroke){brushAt=null;if(tool==='sculpt')viewport.draw();}};
   $('stage').onpointerdown=e=>{
-    if(player.active||e.target.closest('button,input,select'))return;
-    if(spaceHeld&&!clayStroke&&!stroke){stageDrag=[e.pointerId,e.clientX,e.clientY];$('stage').setPointerCapture(e.pointerId);return;}
+    if(player.active||stageDrag||partDrag||clayStroke||stroke||profileDrag||outlineDrag||guideDrag||e.target.closest('button,input,select'))return;
+    if(spaceHeld&&!clayStroke&&!stroke){stageDrag=[e.pointerId,e.clientX,e.clientY];MoldGestures.capture($('stage'),e,endStageDrag);return;}
     if(tool==='select'&&p.mode==='outline'&&!placing){
       const v=planePoint(e);if(!v)return;const hit=MoldParts.hit(p.parts,...v);
       if(hit<0){partIds=[];partPanel();viewport.draw();return;}
@@ -471,7 +471,7 @@
       else if(!partIds.includes(hit))partIds=[hit];
       partPanel();viewport.draw();if(!partIds.includes(hit))return;
       partDrag={id:e.pointerId, at:v, parts:p.parts, origin:{...bounds}, changed:false};
-      viewport.holdFrame(true);$('stage').setPointerCapture(e.pointerId);$('stage').focus();e.preventDefault();return;
+      viewport.holdFrame(true);MoldGestures.capture($('stage'),e,endStageDrag);$('stage').focus();e.preventDefault();return;
     }
     if(placing){
       const v=surfaceHit(e);if(!v){reliefStatus('Click a visible outer surface, not the background, opening or interior wall.');return;}
@@ -488,18 +488,18 @@
     if(tool==='sculpt'&&whichBrush()!=='edge'){
       const v=surfaceHit(e);if(!v){say('Start on the outer surface.');return;}
       $('stage').focus({preventScroll:true});record();const spec={mode:whichBrush(),radius:p.brush,strength:p.strength,band:p.mode==='vessel'&&p.symmetry==='band',mirror:p.symmetry==='mirror',points:[]};
-      clayStroke={spec,id:e.pointerId,faces:full,projection};p.clay=[...p.clay,spec];viewport.holdFrame(true);$('stage').setPointerCapture(e.pointerId);addDab(v,e.pointerType==='pen'?e.pressure:1);e.preventDefault();return;
+      clayStroke={spec,id:e.pointerId,faces:full,projection};p.clay=[...p.clay,spec];viewport.holdFrame(true);MoldGestures.capture($('stage'),e,endStageDrag);addDab(v,e.pointerType==='pen'?e.pressure:1);e.preventDefault();return;
     }
     if(tool==='sculpt'&&p.mode==='outline'){
       const v=planePoint(e);if(!v)return;
       const start=MoldSculpt.begin(p.parts,...v,p.brush);if(!start){say('Start your pull on an outline edge.');return;}
       stroke={start,at:v,id:e.pointerId,origin:{...bounds},changed:false};viewport.holdFrame(true);
-      $('stage').setPointerCapture(e.pointerId);e.preventDefault();return;
+      MoldGestures.capture($('stage'),e,endStageDrag);e.preventDefault();return;
     }
     if(e.target.closest('button,input,#md-playbar,[data-index],[data-vertex]'))return;
     if(editing())return;
     $('stage').focus({preventScroll:true});
-    stageDrag=[e.pointerId,e.clientX,e.clientY];$('stage').setPointerCapture(e.pointerId);
+    stageDrag=[e.pointerId,e.clientX,e.clientY];MoldGestures.capture($('stage'),e,endStageDrag);
   };
   $('stage').onpointermove=e=>{
     if(player.active)return;
@@ -529,7 +529,13 @@
     else{viewport.camera.yaw+=dx*.008;viewport.camera.pitch=mesh.clamp(viewport.camera.pitch+dy*.007,.025,1.53);}
     viewport.draw();
   };
-  $('stage').onpointercancel=$('stage').onpointerup=()=>{stageDrag=null;if(partDrag){partDrag=null;viewport.holdFrame(false);rebuild();}if(clayStroke){clayStroke=null;cancelAnimationFrame(clayFrame);clayFrame=0;viewport.holdFrame(false);rebuild();}if(stroke){stroke=null;viewport.holdFrame(false);rebuild();}};
+  function endStageDrag(e){
+    if(stageDrag?.[0]===e.pointerId)stageDrag=null;
+    if((partDrag||clayStroke||stroke)?.id!==e.pointerId)return;
+    partDrag=null;clayStroke=null;stroke=null;
+    cancelAnimationFrame(clayFrame);clayFrame=0;
+    viewport.holdFrame(false);rebuild();
+  }
   window.MoldGestures.bind($('stage'),{orbit(x,y){viewport.camera.yaw-=x*.007;viewport.camera.pitch=mesh.clamp(viewport.camera.pitch+y*.007,.025,1.53);viewport.draw();},pan(x,y){viewport.camera.dx-=x;viewport.camera.dy-=y;viewport.draw();},zoom:f=>viewport.zoom(f)});
   $('fit').onclick=$('scale').onclick=()=>{viewport.fit();if(editing())selectTool('orbit');};
   $('plus').onclick=()=>viewport.zoom(1.18);$('minus').onclick=()=>viewport.zoom(1/1.18);

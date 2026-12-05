@@ -52,20 +52,18 @@ for(const [mode,name,unit] of [['translate','Move','mm'],['rotate','Rotate','°'
  svg.onpointerdown=e=>{const handle=e.target.closest('[data-axis]');if(!Ie||!handle||drag||e.button!==0)return;
   e.preventDefault();activateAxisMode(mode);const axis=handle.dataset.axis,i=transformAxes.indexOf(axis),p=point(e);
   drag={id:e.pointerId,axis,i,p,angle:ringAngle(p,i),degrees:0,start:getAxis(mode,axis),doc:Ie,before:Ca(Ie.root)};
-  svg.setPointerCapture(e.pointerId);handle.classList.add('is-dragging');};
+  MoldGestures.capture(svg,e,event=>finish(event));handle.classList.add('is-dragging');};
  svg.onpointermove=e=>{if(!drag||e.pointerId!==drag.id||Ie!==drag.doc)return;
   const p=point(e),[dx,dy]=axisVectors[drag.i],distance=(p.x-drag.p.x)*dx+(p.y-drag.p.y)*dy;
   let value;
   if(mode==='rotate'){const a=ringAngle(p,drag.i),d=a-drag.angle;drag.degrees+=Math.atan2(Math.sin(d),Math.cos(d))*180/Math.PI;drag.angle=a;value=drag.start+drag.degrees;}
   else value=mode==='scale'?Math.max(.0001,Math.min(10000,drag.start*Math.exp(distance/65))):drag.start+distance*.4;
   setAxis(mode,drag.axis,value);z3();};
- function finish(e,cancel){
+ function finish(e){
   if(!drag||e.pointerId!==drag.id)return;const last=drag;drag=null;svg.querySelector('.is-dragging')?.classList.remove('is-dragging');
   if(Ie!==last.doc)return;
-  if(cancel){setAxis(mode,last.axis,last.start);z3();}
-  else if(last.start!==getAxis(mode,last.axis))ir({type:'transform',before:last.before,after:Ca(Ie.root)});
+  if(last.start!==getAxis(mode,last.axis))ir({type:'transform',before:last.before,after:Ca(Ie.root)});
  }
- svg.onpointerup=e=>finish(e,false);svg.onpointercancel=svg.onlostpointercapture=e=>finish(e,true);
  if(mode==='translate')section.append(plateButton);
  if(mode==='translate'){
   const updateUnit=()=>{section.querySelector('header small').textContent=window.FervorUnits?.unit||'mm';};

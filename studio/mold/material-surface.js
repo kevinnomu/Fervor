@@ -14,7 +14,7 @@ window.MoldSurface = (() => {
     asa: sample(.20,.017,.29,.003), abs: sample(.20,.018,.30,.0025),
     tpu: sample(.20,.021,.32,.004), nylon: sample(.20,.016,.31,.003),
     pc: sample(.20,.017,.29,.002), pp: sample(.20,.016,.30,.002),
-    cf: sample(.20,.013,.27,.011,1.9,.07), wood: sample(.20,.016,.47,.017,1.3,.14),
+    cf: sample(.20,.013,.22,.005,1.9,-.045), wood: sample(.20,.010,.24,.004,1.4,-.075),
     metalFilled: sample(.20,.015,.29,.009,1,.08), sinterSteel: sample(.16,.011,.22,.011),
     resin: sample(.05,.0016,.32,.0012), tough: sample(.05,.0016,.31,.0012),
     flexResin: sample(.05,.0018,.31,.002), castResin: sample(.05,.0012,.30,.001),
@@ -53,10 +53,13 @@ window.MoldSurface = (() => {
       if (key.includes('polished') || key === 'polishedTitanium') base = polished;
       else if (key.endsWith('_matte')) base = blasted;
       else if (key.endsWith('_satin') || key === 'titanium') base = brushed;
-      else if (!process[id]) base = sample(0,0,.46,key.startsWith('fp_')?.019:.005,1.4);
+      else if (id === 'aluminum') base = sample(0,0,.12,.0028,9);
+      else if (id === 'bronze' && key !== 'brass') base = sample(0,0,.22,.0045,2.8);
+      else if (!process[id]) base = sample(0,0,.19,.0018,1.2);
     }
-    if (base === brushed) character = grain.brushed;
-    if (base === polished || base === blasted) character = grain.smooth;
+    if (base === brushed || (id === 'aluminum' && base[4] === 9)) character = grain.brushed;
+    if (base === polished) character = grain.smooth;
+    if (base === blasted) character = grain.powder;
     if (guide.ceramicIds.has(id)) {
       const unglazed = /_none$|_unglazed$/.test(key) || ['clay','bisque','stonewareCharcoal'].includes(key)
         || (key === 'fp_'+id && id !== 'porcelain');
@@ -103,7 +106,8 @@ float fvHash(vec3 v) {
   return fract((p.x+p.y)*p.z);
 }
 float fvNoise(vec3 p) {
-  vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  vec3 i=floor(p), f=fract(p);
+  f=f*f*f*(f*(f*6.-15.)+10.);
   vec2 x=vec2(1.,0.);
   return mix(mix(mix(fvHash(i),fvHash(i+x.xyy),f.x),mix(fvHash(i+x.yxy),fvHash(i+x.xxy),f.x),f.y),
              mix(mix(fvHash(i+x.yyx),fvHash(i+x.xyx),f.x),mix(fvHash(i+x.yxx),fvHash(i+1.),f.x),f.y),f.z)-.5;
@@ -111,7 +115,10 @@ float fvNoise(vec3 p) {
 float fvGrain(vec3 p,float size,float stretch,vec3 footprint) {
   vec3 frequency=vec3(1./stretch,1.,1./stretch)/size;
   vec3 w=footprint*frequency;
-  return fvNoise(p*frequency)*(1.-smoothstep(.45,1.3,max(w.x,max(w.y,w.z))));
+  // Rotate after directional stretching so individual grains have no visible
+  // grid alignment while brushing and deposited layers keep their direction.
+  const mat3 frame=mat3(0.,.8,.6, .8,-.36,.48, .6,.48,-.64);
+  return fvNoise(frame*(p*frequency))*(1.-smoothstep(.34,.95,length(w)));
 }
 // All fields are fixed to the object. Filtering before the nonlinear profiles
 // removes subpixel pits, inclusions and scratches as the camera pulls back.
@@ -119,11 +126,16 @@ float fvStructure(vec3 p,float size,float stretch,vec3 footprint,float kind) {
   float n=fvGrain(p,size,stretch,footprint);
   if(kind<.5)return n;
   float other=fvGrain(p.zxy+vec3(7.1,3.7,9.2),size*1.7,1.,footprint.zxy);
-  if(kind<1.5)return n*.38-.65*smoothstep(.13,.34,-n); // pores in fired clay
-  if(kind<2.5)return .85*smoothstep(.03,.34,n)+.26*other; // fused powder grains
+  if(kind<2.5){
+    // Resolve the finer tooth up close. Larger pores and grain clusters remain
+    // in the field when the finer structure falls below the pixel footprint.
+    float tooth=fvGrain(p+vec3(3.1,9.7,1.8),size*.37,1.,footprint);
+    if(kind<1.5)return .32*n-.60*smoothstep(.09,.36,-n)+.29*other+.095*tooth;
+    return .69*smoothstep(-.04,.37,n)+.34*other+.13*tooth;
+  }
   if(kind<3.5)return min(abs(n),abs(other)) * 2.4; // irregular frit boundaries
   if(kind<4.5)return -smoothstep(.06,.31,n)*smoothstep(-.22,.19,other); // short brushing scratches
-  if(kind<5.5)return smoothstep(.12,.32,fvGrain(p,size,5.,footprint))*smoothstep(-.18,.1,other);
+  if(kind<5.5)return smoothstep(.06,.37,fvGrain(p,size,2.4,footprint))*smoothstep(-.21,.16,other);
   if(kind<6.5)return n*.35+smoothstep(.12,.30,other)*.7; // mineral inclusions
   if(kind<7.5)return -smoothstep(.09,.32,-n)*(.5+other); // pores between modeled creases
   return .55*n+.45*fvGrain(p.yzx,size,stretch,footprint.yzx); // intertwining fibres
@@ -147,9 +159,30 @@ float fvLayerSlope(float y,float pixelHeight) {
   return -fvLayers.y*(6.2831853/pitch)*sin(6.2831853*y/pitch)
          *(1.-smoothstep(.22,.50,pixelHeight/pitch));
 }
-vec3 fvSurface(vec3 p,vec3 footprint) {
+vec2 fvRelief(vec3 p,vec3 footprint) {
   float grain=fvStructure(p,fvLayers.z,fvFinish.x,footprint,fvCharacter.x);
   float detail=fvDetail.y>0.?fvStructure(p+vec3(2.7),fvDetail.x,fvDetail.z,footprint,fvCharacter.y):0.;
+  return vec2(fvLayers.w*grain+fvDetail.y*detail,grain*fvFinish.y);
+}
+// Extended studio lights give reflective finishes a readable middle tone.
+// The upright key and opposite fill follow the light around the vessel.
+float fvStudioReflection(vec3 ray, vec3 key, float rough, float power){
+  vec2 horizontal=key.xz+vec2(.0001,0.);
+  horizontal=normalize(horizontal);
+  vec3 front=vec3(horizontal.x,0.,horizontal.y);
+  vec3 side=vec3(front.z,0.,-front.x);
+  float blur=.08+.68*rough;
+  float across=dot(ray,side), toward=dot(ray,front);
+  float panel=(1.-smoothstep(.08,.30+blur,abs(across)))
+    *smoothstep(.15,.65,toward)*(1.-smoothstep(.45,.70+blur,abs(ray.y-key.y*.38)));
+  float bounce=smoothstep(-.22,.48,dot(ray,normalize(side-.55*front)))
+    *(.7+.3*ray.y);
+  float rim=pow(max(0.,dot(ray,normalize(-side-.52*front+vec3(0.,.22,0.)))),mix(14.,3.,rough));
+  float overhead=smoothstep(-.45,.84,ray.y);
+  return .07+.21*bounce+.18*overhead+.31*rim+power*panel*(1.02-.50*rough);
+}
+vec3 fvSurface(vec3 p,vec3 footprint) {
+  vec2 relief=fvRelief(p,footprint);
   float flecks=0.;
   if(fvOptics.x>.5){
     float inclusions=fvGrain(p,.31,1.,footprint);
@@ -157,7 +190,7 @@ vec3 fvSurface(vec3 p,vec3 footprint) {
   }
   float pooling=0.;
   if(fvOptics.y+fvOptics.z>.5)pooling=fvGrain(p,2.8,1.,footprint)+.45*fvGrain(p,.83,1.,footprint);
-  return vec3(fvLayers.w*grain+fvDetail.y*detail, grain*fvFinish.y-.57*flecks, pooling);
+  return vec3(relief.x, relief.y-.57*flecks, pooling);
 }
 vec3 fvColor(vec3 s){
   return vec3(1.+s.y)+s.z*(fvOptics.y*vec3(.27,.13,-.14)+fvOptics.z*vec3(.08,.15,.12));
@@ -204,10 +237,23 @@ vec3 fvColor(vec3 s){
           vec3 u=cross(dy,normal), v=cross(normal,dx);
           float det=dot(dx,u);
           float slope=fvLayerSlope(fvPoint.y,fwidth(fvPoint.y));
-          vec2 grad=vec2(dFdx(finishSample.x),dFdy(finishSample.x))+slope*vec2(dFdx(fvPoint.y),dFdy(fvPoint.y));
-          if(abs(det)>1.e-10)normal=normalize(normal-(u*grad.x+v*grad.y)/det);`);
+          vec3 px=dFdx(fvPoint), py=dFdy(fvPoint), footprint=abs(px)+abs(py);
+          vec2 grad=2.*(vec2(fvRelief(fvPoint+.5*px,footprint).x,
+                             fvRelief(fvPoint+.5*py,footprint).x)-finishSample.xx)
+                    +slope*vec2(px.y,py.y);
+          if(abs(det)>1.e-10)normal=normalize(normal-(u*grad.x+v*grad.y)/det);`)
+        .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+          #if NUM_DIR_LIGHTS > 0
+          if(metalnessFactor>0.){
+            vec3 reflected=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix);
+            vec3 key=inverseTransformDirection(directionalLights[0].direction,viewMatrix);
+            vec3 tint=mix(diffuseColor.rgb,vec3(1.),pow(1.-clamp(dot(normal,geometryViewDir),0.,1.),5.));
+            reflectedLight.indirectSpecular+=metalnessFactor*tint*fvStudioReflection(reflected,key,
+                roughnessFactor,dot(directionalLights[0].color,vec3(.2126,.7152,.0722))*.38);
+          }
+          #endif`);
     };
-    material.customProgramCacheKey=()=>cache.call(material)+'-mold-surface-v2';
+    material.customProgramCacheKey=()=>cache.call(material)+'-mold-surface-v4';
     bound.set(material,{compile,cache,uniforms,key:finishName,pitch:layerPitch,texture:surfaceTexture});
     material.needsUpdate=true;
   }

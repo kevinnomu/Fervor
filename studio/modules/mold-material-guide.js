@@ -28,10 +28,10 @@ window.MoldMaterialGuide=(()=>{'use strict';
  ['sls','PA12 · powder bed','Powder · SLS','SLS',1.5,0,.5,'#dedbd1','Confirm powder removal, escape holes, thermal distortion and service-specific minimum walls.','https://formlabs.com/white-papers/fuse-series-sls-design-guide/'],
  ['titanium','Titanium · investment cast','Metal · investment casting','',2,2,.6,'#a3adb5','Specialist titanium foundry. Confirm alloy, pattern route, shell, section limits, machining stock and shrink allowance. No generic titanium recipe.',refs.cast],
  ['silver','Silver · investment cast','Metal · investment casting','',1.2,2,.4,'#d3d6db','Ask the foundry to confirm minimum section, finishing stock, sprues and shrinkage.',refs.cast],
- ['bronze','Bronze / brass · investment cast','Metal · investment casting','',2.5,2,.7,'#b08a5c','Confirm alloy, wall limits, draft where applicable, gating, finishing stock and shrinkage with the foundry.',refs.cast],
+ ['bronze','Bronze / brass · investment cast','Metal · investment casting','',2.5,2,.7,'#d7a981','Confirm alloy, wall limits, draft where applicable, gating, finishing stock and shrinkage with the foundry.',refs.cast],
  ['steel','Stainless steel · investment cast','Metal · investment casting','',2.5,2,.7,'#a9aeb1','Foundry-specific contraction, feeding, section thickness, machining and tolerances.',refs.cast],
- ['aluminum','Aluminium · investment cast','Metal · investment casting','',2.5,2,.7,'#b6bdc0','Confirm alloy, foundry route, wall limits and machining allowances.',refs.cast],
- ['gold','Gold · investment cast','Metal · investment casting','',1.2,2,.4,'#e8b94d','Foundry must confirm alloy, minimum section, gating, finishing allowance and shrinkage.',refs.cast],
+ ['aluminum','Aluminium · investment cast','Metal · investment casting','',2.5,2,.7,'#e8eaea','Confirm alloy, foundry route, wall limits and machining allowances.',refs.cast],
+ ['gold','Gold · investment cast','Metal · investment casting','',1.2,2,.4,'#ffd891','Foundry must confirm alloy, minimum section, gating, finishing allowance and shrinkage.',refs.cast],
  ['copper','Copper · investment cast','Metal · investment casting','',2.5,2,.7,'#cf8053','Confirm alloy composition, foundry route, shrinkage, porosity and machining allowance.',refs.cast],
  ['lpbfTi','Titanium · laser powder bed fusion','Experimental · metal additive','',1.5,0,.5,'#a1a9b0','Specialist LPBF service; orientation, supports, powder removal, residual stress and heat treatment. Supplier controls compensation.',refs.cast],
  ['lpbfSteel','Stainless steel · laser powder bed fusion','Experimental · metal additive','',1.5,0,.5,'#aeb6ba','Specialist LPBF service; service-specific tolerances, orientation, supports and machining. Supplier controls compensation.',refs.cast],
@@ -77,7 +77,7 @@ window.MoldMaterialGuide=(()=>{'use strict';
    cf:.78,wood:.71,metalFilled:.50,resin:.32,tough:.42,flexResin:.58,castResin:.36,
    earthenware:.80,stoneware:.72,porcelain:.18,ceramicResin:.64,
    glassKiln:.13,glassLostWax:.19,glassBlown:.08,glassSlump:.11,glassPate:.59,glassPrint:.16,
-   titanium:.42,silver:.29,bronze:.40,steel:.37,aluminum:.44,gold:.27,copper:.32,
+   titanium:.42,silver:.29,bronze:.36,steel:.37,aluminum:.40,gold:.23,copper:.32,
    sinterSteel:.57,lpbfTi:.73,lpbfSteel:.67,sls:.81,paste:.84
  };
  const finishMap={clay:'earthenware',chalk:'porcelain',stonewareCream:'stoneware',stonewareSage:'stoneware',stonewareCharcoal:'stoneware',boneChina:'porcelain',ceramicWhite:'porcelain',ceramicBlue:'porcelain',earthenwareGlaze:'earthenware',bisque:'earthenware',titanium:'titanium',polishedTitanium:'titanium',steel:'steel',aluminum:'aluminum',bronze:'bronze',brass:'bronze',silver:'silver',gold:'gold',copper:'copper'};

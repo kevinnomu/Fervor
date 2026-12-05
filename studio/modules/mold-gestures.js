@@ -1,4 +1,23 @@
 window.MoldGestures={
+ capture(element,down,finish){
+  const id=down.pointerId,button=[1,4,2,8,16][down.button]||1;
+  element.setPointerCapture(id);
+  const listeners=new AbortController();
+  const options={capture:true,signal:listeners.signal};
+  function end(){
+   listeners.abort();
+   if(element.hasPointerCapture(id))element.releasePointerCapture(id);
+   finish(down);
+  }
+  function released(event){if(event.pointerId===id)end();}
+  for(const type of ['pointerup','pointercancel'])window.addEventListener(type,released,options);
+  element.addEventListener('lostpointercapture',released,options);
+  window.addEventListener('pointermove',event=>{
+   if(event.pointerId===id && !(event.buttons&button))end();
+  },options);
+  window.addEventListener('blur',end,{signal:listeners.signal});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)end();},options);
+ },
  bind(el,actions){
   let last=0,kind='',scale=0,ignorePinchUntil=0;
   const listen=(name,fn)=>el.addEventListener(name,e=>{if(el.id==='md-stage'&&e.target.closest?.('#md-sim-panel'))return;fn(e);},{capture:true,passive:false});

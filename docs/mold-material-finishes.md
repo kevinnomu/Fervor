@@ -16,3 +16,5 @@ The demo and Studio share the same finish renderer. It samples the surface in mo
 Surface grain, roughness and pigment variation affect appearance. The existing modeled ribs, embossing and other decorative geometry determine the shape of the manufacturing export. Exact color, gloss and texture require a physical sample made with the intended process.
 
 Each fabrication profile has a representative default roughness. Pigment selections inherit the polymer finish. Grain profiles distinguish clay pores, sintered powder, frit, broken brushing marks, short fibres and mineral inclusions. Glass opacity varies with viewing angle. These are visual approximations of finished surfaces.
+
+Gold and aluminium use published sRGB reflectance values. The bronze preview represents a warm, finished copper alloy. The panel lights broaden with roughness and follow the lighting control. [Filament metal reflectance reference, Table 5](https://google.github.io/filament/main/filament.html#materialsystem/standardmodel/basecolor)
