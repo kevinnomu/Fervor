@@ -1,5 +1,6 @@
 """Build the Studio and its optional companion landing page from local files."""
 import re
+import art_controls
 from shutil import copyfile
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -57,10 +58,10 @@ def build():
             raise ValueError('Expected a release ZIP containing only FERVOR_Studio.html.')
         offline_studio = group_mold_menu(add_mold_kitchen_use(package.read('FERVOR_Studio.html')))
         offline_studio = add_account_sync(offline_studio)
-        studio = offline_studio
+        studio = art_controls.studio(offline_studio)
     if b'id="fv-startup"' not in studio or b'id="fv-home-stage"' not in studio:
         raise ValueError('The release must contain the Studio loading screen and workspace.')
-    landing = (ROOT / 'landing.html').read_text(encoding='utf-8')
+    landing = art_controls.company((ROOT / 'landing.html').read_text(encoding='utf-8'))
     guide = devlog_html().replace('<h2>Studio devlog and guide</h2>',
                                   '<h1>FERVOR Studio devlog and guide</h1>')
     guide_page = (ROOT / 'devlog-template.html').read_text().replace('{{DEVLOG}}', guide)
