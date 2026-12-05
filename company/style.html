@@ -624,7 +624,7 @@
     #wallpaper .held-art {z-index:1;opacity:1}
     :root {--entry-width:360px;--entry-height:58px}
     @media(max-width:760px){:root{--entry-width:285px;--entry-height:48px}}
-    .company-intro .launch {box-sizing:border-box;width:min(284px,var(--entry-width),100%);height:min(50px,var(--entry-height));min-height:44px;position:relative;font-weight:700}
+    .company-intro .launch {box-sizing:border-box;width:min(var(--entry-width),100%);height:var(--entry-height);min-height:var(--entry-height);position:relative;font-weight:700}
     .entering-studio :is(.masthead,main>.section,footer,.hero-base,.customer-entry-links,.scroll-cue,.fv-home-ambient) {
       opacity:0!important;pointer-events:none;transition:opacity .38s ease!important
     }
