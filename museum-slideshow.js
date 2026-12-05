@@ -678,6 +678,45 @@ window.FervorArtworkRepository=Object.freeze({
       (!seedIds.has(work.id)?4:0) + (work.provider!==lastProvider?2:0) + Math.random()}));
     return ranked.sort((a,b)=>b.rank-a.rank).map(item=>item.work);
   }
+  // Let a displayed painting advance the existing tagline fade. A paused painting holds its phrase.
+  const endings = document.querySelector('.signature-endings');
+  let phraseStep = -1, phraseTimer = 0, phraseAnimations = [];
+  function releaseTagline() {
+    clearTimeout(phraseTimer);
+    for (const animation of phraseAnimations) animation.play();
+    phraseAnimations = [];
+    phraseStep = -1;
+    if (endings) delete endings.dataset.artPhrase;
+  }
+  function cueTagline() {
+    if (!endings) return;
+    clearTimeout(phraseTimer);
+    const steps = endings.querySelectorAll('.signature-opening,.signature-objects em').length;
+    phraseStep++;
+    endings.dataset.artPhrase = String(phraseStep % steps);
+    if (motion.matches) return;
+    phraseAnimations = endings.getAnimations({subtree:true}).filter(animation =>
+      ['signature-ending','signature-verb','signature-width'].includes(animation.animationName));
+    if (!phraseAnimations.length) return;
+    const cycle = phraseAnimations[0].effect.getComputedTiming().duration;
+    const span = cycle / steps;
+    const target = phraseStep * span;
+    // Leave the sketch-to-vessel accent time to settle after the text becomes visible.
+    const holdAt = target + 2000;
+    function hold() {
+      for (const animation of phraseAnimations) {
+        animation.pause();
+        animation.currentTime = holdAt;
+      }
+    }
+    if (!phraseStep) {hold();return;}
+    const fadeStart = target - cycle * .06;
+    for (const animation of phraseAnimations) {
+      animation.currentTime = fadeStart;
+      animation.play();
+    }
+    phraseTimer = setTimeout(hold, holdAt - fadeStart);
+  }
   const fades = new Set();
   function displayPainting(image) {
     const previous = wall.lastElementChild;
@@ -718,6 +757,7 @@ window.FervorArtworkRepository=Object.freeze({
           }
           imageRatio=image.naturalWidth/image.naturalHeight;
           displayPainting(image);wall.dataset.artId=work.id;
+          cueTagline();
           credit.href=work.source;credit.title=[work.title,work.artist,work.license].filter(Boolean).join(' · ');
           credit.querySelector('b').textContent=work.title;
           credit.querySelector('span').textContent=[work.artist,work.date,work.collection].filter(Boolean).join(' · ');
@@ -741,6 +781,8 @@ window.FervorArtworkRepository=Object.freeze({
   caption.querySelector('[data-art-next]').addEventListener('click',next);
   play.addEventListener('click',()=>{paused=!paused;save('paused',paused);if(paused&&busy){serial++;busy=false;}schedule();});
   function sync() {
+    if (!active()) releaseTagline();
+    else if (current && phraseStep < 0) cueTagline();
     if(!active()||document.hidden){serial++;busy=false;clearTimeout(timer);return;}
     if(!current && !busy) show();
     else {schedule();queueAdapt();}
