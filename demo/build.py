@@ -43,8 +43,21 @@ shell = insert_once(shell, "<!-- FERVOR_WORDMARK -->", wordmark[0])
 copyfile(HERE / "editor.css", OUT / "editor.css")
 
 mold = editor("mold-demo.html", "mold")
+# Reuse the same mask generation and wrapped vessel geometry as production Studio.
+studio = (ROOT / "FERVOR_9_1_12_MVP.html").read_text(encoding="utf-8")
+shared_geometry = []
+for definition in ("window.MoldEmboss=", "window.MoldWrapped="):
+    start = studio.index(definition)
+    shared_geometry.append(studio[start:studio.index("</script>", start)])
+mold = insert_once(mold, "</main>", (HERE / "shape-panels.html").read_text() + "</main>")
 marker = "syncTheme();fit();rebuild();choose(sampleCup?'orbit':'shape');"
-mold = insert_once(mold, marker, (HERE / "vessel-controls.js").read_text() + "\nsyncTheme();")
+controls = "\n".join((HERE / script).read_text() for script in
+                     ("vessel-controls.js", "shape-layout.js", "shape-surface.js"))
+mold = insert_once(mold, marker, "\n".join(shared_geometry + [controls, "startForm();syncTheme();"]))
+mold = insert_once(mold, "if(b.dataset.tool)choose(b.dataset.tool);else{stop();fit();}",
+                   "if(b.dataset.tool)openTool(b);else if(b.id==='fit'){stop();fit();}")
+mold = insert_once(mold, "'Handle: '+state.handleStyle,'Finish: '+finish",
+                   "'Handle: '+state.handleStyle,'Finish: '+finish,...describeMarks()")
 mold = insert_once(mold, "by('handle').value=state.handleStyle;", "by('handle').value=state.handleStyle;updateVesselSpecs();")
 marker = "ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);"
 mold = insert_once(mold, marker, marker + """

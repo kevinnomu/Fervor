@@ -1,0 +1,32 @@
+<div id="view-actions" class="builder-bar" aria-label="View controls">
+  <button id="light-button" type="button" aria-expanded="false">☼ Lighting</button>
+  <button id="toggle-inspector" type="button" aria-expanded="true">Hide inspector</button>
+</div>
+<fieldset id="light-options" class="builder-flyout" hidden><legend>Lighting</legend>
+  <label>Direction <output id="light-azimuth-value"></output><input id="light-azimuth" type="range" min="-180" max="180"></label>
+  <label>Elevation <output id="light-elevation-value"></output><input id="light-elevation" type="range" min="-20" max="90"></label>
+  <label>Brightness <output id="light-brightness-value"></output><input id="light-brightness" type="range" min="0" max="3" step=".05"></label>
+  <button type="button" id="reset-light">Reset lighting</button>
+</fieldset>
+<section id="tool-popup" class="builder-flyout" aria-label="Tool settings" hidden>
+  <header><strong id="popup-name"></strong><button type="button" id="close-popup" aria-label="Close tool settings">×</button></header>
+</section>
+<section id="toolbar-menu" class="builder-flyout" aria-label="Toolbar options" hidden>
+  <strong id="menu-name"></strong>
+  <button id="detach-toolbar" type="button"></button><button id="swap-sides" type="button">Swap docked sides</button>
+  <div id="tools-options"><label><input id="popup-mode" type="checkbox"> Pop-up tool settings</label>
+    <label>Tool order<select id="order-item"></select></label><div class="builder-bar"><button id="move-earlier" type="button">Move earlier</button><button id="move-later" type="button">Move later</button></div>
+  </div>
+  <button id="reset-layout" type="button">Reset layout</button>
+</section>
+<fieldset id="emboss-controls"><legend>Emboss</legend>
+  <label>Mark<select id="mark-kind"><option value="logo">Logo</option><option value="text">Text</option></select></label>
+  <label id="logo-label">Logo<select id="mark-logo"><option value="nomu-emblem">NOMU emblem</option><option value="nomu">NOMU lettering</option><option value="nomu-ring">NOMU ring</option><option value="upload">Upload a logo…</option></select></label>
+  <label id="upload-label" hidden>Logo image (PNG or JPEG)<input id="mark-file" type="file" accept="image/png,image/jpeg"></label>
+  <label id="word-label" hidden>Text<input id="mark-word" type="text" maxlength="32" placeholder="Your lettering"></label>
+  <label>Width (mm)<input id="mark-size" type="number" min="6" max="52" step=".5" value="24"></label>
+  <label>Raised height (mm)<input id="mark-rise" type="number" min=".2" max="3" step=".1" value="1"></label>
+  <label>Height on vessel <output id="mark-level-value">50%</output><input id="mark-level" type="range" min="15" max="85" value="50"></label>
+  <button id="apply-mark" type="button">Emboss facing side</button><p id="mark-feedback" role="status"></p>
+  <ul id="marks-list" aria-label="Applied marks"></ul>
+</fieldset>

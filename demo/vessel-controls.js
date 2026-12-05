@@ -31,8 +31,7 @@ function startForm() {
   by('pitch').disabled = by('relief').disabled = pattern === 'none';
   fit();
   rebuild();
-  choose('shape');
+  openTool(document.querySelector('[data-tool=shape]'), false);
 }
 selectForm.onchange = startForm;
 state.material = 'clay';
-startForm();
