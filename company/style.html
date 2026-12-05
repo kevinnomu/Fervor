@@ -686,7 +686,13 @@
     .masthead #fv-radio .radio-notice:empty{display:none}
     @media(max-width:600px){.masthead #fv-radio .radio-listings{position:fixed;left:50%;width:min(340px,calc(100vw - 20px))}}
     
-    .signature-endings,.signature-objects {display:inline-grid;vertical-align:baseline;text-align:left}
+    .signature .summary b {display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;column-gap:1ch}
+    .signature-endings,.signature-objects {display:inline-grid;vertical-align:baseline;text-align:left;white-space:nowrap}
+    /* The tagline uses the site's monospace font. Size the visible suffix in character cells. */
+    .signature-endings {width:22ch;grid-template-columns:max-content}
+    @media(max-width:355px) {
+      .signature .summary b {flex-direction:column;align-items:center}
+    }
     .signature-endings > span,.signature-objects em {grid-area:1 / 1}
     .signature-verb,.signature-objects em {opacity:0}
     .signature-objects em {font-style:italic}
@@ -702,11 +708,26 @@
     }
     @media(prefers-reduced-motion:no-preference) {
       :root[data-theme="art"] :is(#home,.studio-entry) .signature .summary {transition:color 2.4s ease,text-shadow 2.4s ease}
+      .signature-endings {animation:signature-width 48s ease-in-out infinite}
       .signature-opening,.signature-objects em {animation:signature-ending 48s ease-in-out infinite}
       .signature-objects em:nth-child(1) {animation-delay:-36s}
       .signature-objects em:nth-child(2) {animation-delay:-24s}
       .signature-objects em:nth-child(3) {animation-delay:-12s}
       .signature-verb {animation:signature-verb 48s ease-in-out infinite}
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .signature-endings:is([data-art-phrase="1"],[data-art-phrase="3"]) {width:30ch}
+      .signature-endings[data-art-phrase="2"] {width:31ch}
+      .signature-endings[data-art-phrase]:not([data-art-phrase="0"]) .signature-opening {opacity:0}
+      .signature-endings[data-art-phrase]:not([data-art-phrase="0"]) .signature-verb,
+      [data-art-phrase="1"] .signature-objects em:nth-child(1),
+      [data-art-phrase="2"] .signature-objects em:nth-child(2),
+      [data-art-phrase="3"] .signature-objects em:nth-child(3) {opacity:1}
+    }
+    @keyframes signature-width {
+      0%,19%,100% {width:22ch}
+      25%,44%,75%,94% {width:30ch}
+      50%,69% {width:31ch}
     }
     @keyframes signature-ending {
       0%,19%,100% {opacity:1}
