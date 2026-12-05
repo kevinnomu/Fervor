@@ -53,11 +53,9 @@ html.workbench-cup main {display:grid;grid-template-columns:100%;grid-template-r
 #cup-sample-controls {display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:5px;padding:6px;background:#211f1f;color:#fff3e7}
 #cup-sample-controls button {color:inherit;background:transparent;border:1px solid #897d74;border-radius:24px;padding:5px 10px;font:600 13px/1.25 var(--mono);min-height:32px}
 #cup-sample-controls button[aria-pressed=true] {color:#211f1f;background:#f5ebdd}
-#open-full-studio{position:absolute;right:10px;top:9px;z-index:4;width:auto;max-width:calc(100% - 20px);padding:8px 13px;border:1px solid #383027;border-radius:999px;background:#fff5e8;color:#241f1a;font:700 13px/1.25 ui-monospace,monospace;cursor:pointer}
+#open-full-studio{display:block;width:fit-content;margin:6px auto 0;padding:6px 4px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+body:has(> #open-full-studio:not([hidden])){display:grid;grid-template-rows:minmax(0,1fr) auto}
 #open-full-studio[hidden]{display:none}
-#open-full-studio:focus-visible{outline:3px solid #e1a35d;outline-offset:2px}
-html.mold #open-full-studio{top:auto;bottom:28px}
-@media(max-width:600px){#open-full-studio{top:auto;bottom:8px;right:auto;left:50%;transform:translateX(-50%);white-space:nowrap}}
 </style></head><body class="fv-theme-dark"><main>
 <nav aria-label="Featured Mold tools"><strong>Tools</strong>
 <button data-tool="orbit" data-icon="rotate" aria-pressed="true">Orbit</button>
@@ -68,7 +66,7 @@ html.mold #open-full-studio{top:auto;bottom:28px}
 <button data-tool="materials" data-icon="palette" aria-pressed="false">Materials</button>
 <button data-tool="brief" data-icon="brief" aria-pressed="false">Brief</button>
 <button class="fit" id="fit" data-icon="full">Fit</button></nav>
-<div id="stage" tabindex="0" aria-label="3D vessel. Drag horizontally or use the arrow keys to orbit."><button id="open-full-studio" type="button" hidden>Open in full studio</button><canvas id="md-grid"></canvas><canvas id="md-surface"></canvas><svg id="shape-nodes" hidden aria-hidden="true"><polyline fill="none" stroke="#ffdf9c" stroke-width="1.2" stroke-dasharray="3 4"/></svg><span id="md-plate"></span><span id="md-scale"></span></div>
+<div id="stage" tabindex="0" aria-label="3D vessel. Drag horizontally or use the arrow keys to orbit."><canvas id="md-grid"></canvas><canvas id="md-surface"></canvas><svg id="shape-nodes" hidden aria-hidden="true"><polyline fill="none" stroke="#ffdf9c" stroke-width="1.2" stroke-dasharray="3 4"/></svg><span id="md-plate"></span><span id="md-scale"></span></div>
 <aside aria-label="Tool demonstration"><header><h1 id="tool-name">Orbit</h1><p id="guide" aria-live="polite">Turn the vessel to inspect the curve of the handle. Drag the model or move the rotation slider.</p><button class="replay" id="replay" type="button">↻ Replay</button></header>
 <div id="controls">
 <fieldset data-settings="orbit"><legend>View</legend><label>Rotation <output for="angle" id="degrees"></output><input type="range" id="angle" min="-180" max="180" value="24"></label></fieldset>
@@ -85,6 +83,7 @@ html.mold #open-full-studio{top:auto;bottom:28px}
 <button class="choice" data-finish="chalk" aria-pressed="false"><span class="swatch" style="--sample:#f4f0e7"></span>Porcelain</button>
 <button class="choice" data-finish="copper" aria-pressed="false"><span class="swatch" style="--sample:linear-gradient(120deg,#864730,#e4ac87 48%,#ac694e)"></span>Copper</button>
 <label id="pla-options" hidden>Filament color <output id="pla-value">#527BAC</output><input type="color" id="pla-color" value="#527bac" style="display:block;width:100%;height:32px;padding:2px;cursor:pointer"></label></fieldset><fieldset data-settings="brief" hidden><legend>Vessel specifications</legend><pre id="brief-text" style="white-space:pre-wrap;font:inherit;margin:0 0 8px"></pre><button id="save-brief" class="choice">Download brief ↓</button></fieldset></div></aside><div id="cup-sample-controls" hidden aria-label="Cup preview controls"><button type="button" data-cup-finish="clay" aria-pressed="true">Clay</button><button type="button" data-cup-finish="chalk" aria-pressed="false">Porcelain</button><button type="button" id="cup-turn">Turn cup</button></div></main>
+<button id="open-full-studio" type="button" hidden>Open in full studio</button>
 <script>var FervorDemoThree=(()=>{var Aa=Object.defineProperty;var Jc=Object.getOwnPropertyDescriptor;var $c=Object.getOwnPropertyNames;var Kc=Object.prototype.hasOwnProperty;var Qc=(i,t)=>{for(var e in t)Aa(i,e,{get:t[e],enumerable:!0})},jc=(i,t,e,n)=>{if(t&&typeof t=="object"||typeof t=="function")for(let s of $c(t))!Kc.call(i,s)&&s!==e&&Aa(i,s,{get:()=>t[s],enumerable:!(n=Jc(t,s))||n.enumerable});return i};var th=i=>jc(Aa({},"__esModule",{value:!0}),i);var wm={};Qc(wm,{BufferAttribute:()=>Oe,BufferGeometry:()=>hn,DirectionalLight:()=>ds,HemisphereLight:()=>ls,Mesh:()=>ae,MeshStandardMaterial:()=>kn,OrthographicCamera:()=>ei,SRGBColorSpace:()=>Se,Scene:()=>ti,Vector3:()=>z,WebGLRenderer:()=>va,setupEnvironment:()=>Em});/**
  * @license
  * Copyright 2010-2026 Three.js Authors
@@ -5909,9 +5908,9 @@ window.MoldViewport = function(stage) {
   }
   if(host)new MutationObserver(syncTheme).observe(host,{attributes:true,attributeFilter:['data-theme','data-art-light']});
   systemDark.addEventListener('change',syncTheme);
-  const continueButton=by('open-full-studio');
+  const adjacentControl=window.frameElement?.nextElementSibling;
+  const continueButton=adjacentControl?.matches('[data-vessel-studio]') ? adjacentControl : by('open-full-studio');
   continueButton.hidden=sampleCup;
-  continueButton.onpointerdown=event=>event.stopPropagation();
   continueButton.onclick=async event=>{
     event.stopPropagation();
     stop();
