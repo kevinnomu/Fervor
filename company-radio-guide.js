@@ -16,6 +16,14 @@
     setRadioExpanded(radioDetails.hidden);
     updateGuide();
   });
+  panel.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!radioDetails.hidden){
+      setRadioExpanded(false);
+      updateGuide();
+      disclosure.focus();
+      event.preventDefault();
+    }
+  });
   function updateGuide(){
     const visible=mode==='live'&&!radioDetails.hidden;
     guide.hidden=!visible;
