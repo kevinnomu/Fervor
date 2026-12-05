@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'demo/**'
+      - 'landing.html'
       - 'mold-demo.html'
       - 'gallop-demo.html'
       - 'gallop-sample.webp'
