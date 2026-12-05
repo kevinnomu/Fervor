@@ -7,26 +7,28 @@
   }
   #hero-vessels {
     position:absolute;left:50%;bottom:100%;top:var(--vessel-top,auto);transform:translateX(-50%);
-    width:var(--vessel-size,calc(5 * var(--step,25px)));opacity:.57;height:auto;overflow:visible;pointer-events:none;
-    --vessel-tone:color-mix(in srgb,var(--ink) 73%,var(--paper));
-    color:color-mix(in srgb,var(--vessel-tone),#ae9684 var(--vessel-warmth));
+    width:var(--vessel-size,calc(5 * var(--step,25px)));opacity:.65;height:auto;overflow:visible;pointer-events:none;
+    --vessel-tone:color-mix(in srgb,var(--ink) 84%,var(--paper));
+    color:var(--ink,currentColor);
+    color:color-mix(in srgb,var(--vessel-tone),#ae9684 var(--vessel-warmth,7%));
     filter:drop-shadow(0 0 .45px currentColor);
   }
   :root[data-theme="art"] #hero-vessels {
-    --vessel-tone:color-mix(in srgb,var(--vessel-local-ink,var(--art-ink,var(--ink))) 68%,var(--vessel-sample,var(--paper)));
+    --vessel-tone:color-mix(in srgb,var(--vessel-local-ink,var(--art-ink,var(--ink))) 80%,var(--vessel-sample,var(--paper)));
   }
+  .studio-entry.is-opening #hero-vessels {opacity:.65!important}
   @media (prefers-reduced-motion:no-preference) {
     #hero-vessels {transition:--vessel-tone 4s ease-in-out;animation:vessel-tint 23s ease-in-out infinite alternate}
   }
   :root:is([data-theme="art"],[data-theme="dark"]) #hero-vessels {
     filter:drop-shadow(0 0 .55px currentColor) drop-shadow(0 0 1.25px color-mix(in srgb,currentColor 25%,transparent));
   }
-  .studio-entry.is-opening #hero-vessels {visibility:hidden}
 </style>
 <svg id="hero-vessels" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true" focusable="false"></svg>
 <script>
 (() => {
   const drawing = document.querySelector('#hero-vessels');
+  const onLoadingScreen = !!drawing.closest('#fv-startup');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const sides = 12;
   const levels = [0, .08, .22, .43, .62, .8, .95, 1];
@@ -38,7 +40,7 @@
     {height: 66, radius: [17, 18, 25, 26, 22, 13, 16, 18]}, // carafe
     {height: 21, radius: [17, 18, 23, 31, 39, 42, 43, 43]}  // shallow dish
   ];
-  const layers = [.15, .32, .59, .89].map(opacity => {
+  const layers = [.15, .34, .66, .94].map(opacity => {
     return ['edges', 'dots'].map(kind => {
       const path = document.createElementNS(drawing.namespaceURI, 'path');
       path.setAttribute('opacity', opacity);
@@ -46,7 +48,7 @@
         path.setAttribute('fill', 'currentColor');
         path.setAttribute('stroke', 'none');
       } else {
-        path.setAttribute('stroke-width', '.64');
+        path.setAttribute('stroke-width', '.78');
       }
       drawing.append(path);
       return path;
@@ -109,7 +111,7 @@
     const progress = age - hold;
     const blend = ease(progress / (fadeOut + hidden + fadeIn));
     const visibility = 1 - ease(progress / fadeOut) + ease((progress - fadeOut - hidden) / fadeIn);
-    drawing.style.opacity = (.57 * visibility).toFixed(3);
+    drawing.style.opacity = (.65 * (onLoadingScreen ? 1 : visibility)).toFixed(3);
     const mix = (a,b) => a + (b-a)*blend;
     const height = mix(form.height, next.height);
     const yaw = seconds * Math.PI / 30 + .35;
@@ -256,8 +258,10 @@
     new MutationObserver(positionOnGrid).observe(document.documentElement, {attributes:true, attributeFilter:['style']});
     window.addEventListener('resize', positionOnGrid);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', align, {once:true});
-  else align();
+  if (!onLoadingScreen) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', align, {once:true});
+    else align();
+  }
 
   let visible = true;
   let previous = null, frame = 0;
@@ -284,13 +288,22 @@
   observer.observe(drawing);
   render(0);
   document.addEventListener('visibilitychange', resume);
-  reduced.addEventListener('change', () => {
+  function updateMotion() {
     if (reduced.matches) {
       start = elapsed;
       render(elapsed);
     }
     resume();
-  });
+  }
+  reduced.addEventListener('change', updateMotion);
+  if (onLoadingScreen) {
+    window.addEventListener('fervor:ready', () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', resume);
+      reduced.removeEventListener('change', updateMotion);
+    }, {once:true});
+  }
   resume();
 })();
 </script>
