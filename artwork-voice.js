@@ -33,7 +33,7 @@ async function readWithArtworkVoice(task,text){
  if(!chunks.length){readLocally(task,text);return;}
  const url=URL.createObjectURL(new Blob(['(',artworkVoiceWorker.toString(),')()'],{type:'text/javascript'}));
  let worker;
- try{worker=new Worker(url,{type:'module'});}catch{URL.revokeObjectURL(url);readLocally(task,text);return;}
+ try{worker=new Worker(url);}catch{URL.revokeObjectURL(url);readLocally(task,text);return;}
  let index=0,played=0,tail=context.currentTime,closed=false,requestTimer;
  function release(){
   if(closed)return;
