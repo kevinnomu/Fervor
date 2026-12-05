@@ -53,6 +53,11 @@ html.workbench-cup main {display:grid;grid-template-columns:100%;grid-template-r
 #cup-sample-controls {display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:5px;padding:6px;background:#211f1f;color:#fff3e7}
 #cup-sample-controls button {color:inherit;background:transparent;border:1px solid #897d74;border-radius:24px;padding:5px 10px;font:600 13px/1.25 var(--mono);min-height:32px}
 #cup-sample-controls button[aria-pressed=true] {color:#211f1f;background:#f5ebdd}
+#open-full-studio{position:absolute;right:10px;top:9px;z-index:4;width:auto;max-width:calc(100% - 20px);padding:8px 13px;border:1px solid #383027;border-radius:999px;background:#fff5e8;color:#241f1a;font:700 13px/1.25 ui-monospace,monospace;cursor:pointer}
+#open-full-studio[hidden]{display:none}
+#open-full-studio:focus-visible{outline:3px solid #e1a35d;outline-offset:2px}
+html.mold #open-full-studio{top:auto;bottom:28px}
+@media(max-width:600px){#open-full-studio{top:auto;bottom:8px;right:auto;left:50%;transform:translateX(-50%);white-space:nowrap}}
 </style></head><body class="fv-theme-dark"><main>
 <nav aria-label="Featured Mold tools"><strong>Tools</strong>
 <button data-tool="orbit" data-icon="rotate" aria-pressed="true">Orbit</button>
@@ -63,7 +68,7 @@ html.workbench-cup main {display:grid;grid-template-columns:100%;grid-template-r
 <button data-tool="materials" data-icon="palette" aria-pressed="false">Materials</button>
 <button data-tool="brief" data-icon="brief" aria-pressed="false">Brief</button>
 <button class="fit" id="fit" data-icon="full">Fit</button></nav>
-<div id="stage" tabindex="0" aria-label="3D vessel. Drag horizontally or use the arrow keys to orbit."><canvas id="md-grid"></canvas><canvas id="md-surface"></canvas><svg id="shape-nodes" hidden aria-hidden="true"><polyline fill="none" stroke="#ffdf9c" stroke-width="1.2" stroke-dasharray="3 4"/></svg><span id="md-plate"></span><span id="md-scale"></span></div>
+<div id="stage" tabindex="0" aria-label="3D vessel. Drag horizontally or use the arrow keys to orbit."><button id="open-full-studio" type="button" hidden>Open in full studio</button><canvas id="md-grid"></canvas><canvas id="md-surface"></canvas><svg id="shape-nodes" hidden aria-hidden="true"><polyline fill="none" stroke="#ffdf9c" stroke-width="1.2" stroke-dasharray="3 4"/></svg><span id="md-plate"></span><span id="md-scale"></span></div>
 <aside aria-label="Tool demonstration"><header><h1 id="tool-name">Orbit</h1><p id="guide" aria-live="polite">Turn the vessel to inspect the curve of the handle. Drag the model or move the rotation slider.</p><button class="replay" id="replay" type="button">↻ Replay</button></header>
 <div id="controls">
 <fieldset data-settings="orbit"><legend>View</legend><label>Rotation <output for="angle" id="degrees"></output><input type="range" id="angle" min="-180" max="180" value="24"></label></fieldset>
@@ -5904,6 +5909,28 @@ window.MoldViewport = function(stage) {
   }
   if(host)new MutationObserver(syncTheme).observe(host,{attributes:true,attributeFilter:['data-theme','data-art-light']});
   systemDark.addEventListener('change',syncTheme);
+  const continueButton=by('open-full-studio');
+  continueButton.hidden=sampleCup;
+  continueButton.onpointerdown=event=>event.stopPropagation();
+  continueButton.onclick=async event=>{
+    event.stopPropagation();
+    stop();
+    continueButton.disabled=true;
+    try {
+      const json=JSON.stringify({version:1,state,tint:by('pla-color').value});
+      const destination=new URL('https://app.usefervor.com/?entry=signin');
+      if(typeof CompressionStream==='function' && typeof DecompressionStream==='function'){
+        const stream=new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'));
+        const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+        let binary='';
+        for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
+        destination.hash='vessel-gz='+encodeURIComponent(btoa(binary));
+      }else destination.hash='vessel='+encodeURIComponent(json);
+      if(destination.href.length>1800000)throw Error('This design has too much emboss detail to send in a link. Remove a mark and try again.');
+      window.top.location.href=destination.href;
+    }catch(error){alert('Could not open this vessel in Studio. '+error.message);}
+    finally{continueButton.disabled=false;}
+  };
   syncTheme();fit();rebuild();choose(sampleCup?'orbit':'shape');
   if(sampleCup){
     const controls=by('cup-sample-controls');

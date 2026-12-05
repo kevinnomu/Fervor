@@ -43,6 +43,7 @@
     const links = document.querySelectorAll('nav a');
     function openWorkspace() {
       const current = panes.has(location.hash) ? location.hash : '#shape-builder';
+      document.querySelector('.studio').hidden = current === '#shape-builder';
       for (const [hash, frame] of panes) {
         frame.hidden = hash !== current;
         if (!frame.hidden && !frame.hasAttribute('src')) frame.src = frame.dataset.source;
