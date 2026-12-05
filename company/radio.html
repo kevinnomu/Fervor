@@ -6,6 +6,10 @@
   const fallback = panel.querySelector('.radio-fallback');
   const timer = panel.querySelector('select');
   const remaining = panel.querySelector('output');
+  const album = panel.querySelector('#radio-album');
+  const albumToggle = panel.querySelector('[data-album-toggle]');
+  const albumPlayer = album.querySelector('[data-album-player]');
+  const timerControl = timer.closest('label');
   const api = 'https://fervor-design-chat.onrender.com/api/radio';
   const streams = {
     bulletin: [api + '/bulletin/play'],
@@ -82,7 +86,32 @@
     }
     display('paused', message);
   }
+  function setAlbum(open) {
+    if (open === !album.hidden) return;
+    if (open) {
+      release();
+      deadline = 0;
+      timer.value = '0';
+      updateTimer();
+    }
+    album.hidden = !open;
+    albumToggle.setAttribute('aria-expanded', String(open));
+    timerControl.hidden = transport.hidden = programmeToggle.hidden = open;
+    programme.hidden = open || programmeToggle.getAttribute('aria-expanded') === 'false';
+    if (open) {
+      const frame = document.createElement('iframe');
+      frame.title = 'Junior Mesa — eye/spy/skinwalker on SoundCloud';
+      frame.allow = 'autoplay; encrypted-media';
+      frame.src = 'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/soundcloud%253Aplaylists%253A2318455908&color=%2388847c&auto_play=false&show_comments=false&show_reposts=false&visual=false';
+      albumPlayer.append(frame);
+    } else {
+      albumPlayer.replaceChildren();
+    }
+    display('idle', '');
+  }
+  albumToggle.addEventListener('click', () => setAlbum(album.hidden));
   function select(next) {
+    setAlbum(false);
     setRadioExpanded(true);
     if (mode === next && (state === 'playing' || state === 'loading')) return pause();
     if (mode !== next) release();
@@ -110,6 +139,7 @@
   document.addEventListener('visibilitychange', updateTimer);
 
   window.addEventListener('pagehide', () => {
+    setAlbum(false);
     release();
     deadline = 0;
     timer.value = '0';
