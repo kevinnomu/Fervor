@@ -5,7 +5,14 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const [output, jefScript, machineScript] = process.argv.slice(2);
 const window = {};
-const context = vm.createContext({ window, TextEncoder });
+// JEF stores local calendar time down to the second. Pin that clock for byte comparisons.
+class SampleDate extends Date {
+  constructor(...args) {
+    if (args.length) super(...args);
+    else super(2026, 0, 2, 3, 4, 5);
+  }
+}
+const context = vm.createContext({ window, TextEncoder, Date: SampleDate });
 for (const script of [jefScript, machineScript]) {
   vm.runInContext(fs.readFileSync(script, 'utf8'), context, { filename: script });
 }

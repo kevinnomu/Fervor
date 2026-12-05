@@ -89,71 +89,12 @@ body.fv-theme-art #fervor-home .fv-launch .fv-launch-tile{color:#fff!important;-
 
 /* Artwork navigation becomes a Recent Files-inspired drawer, not a floating capsule. */
 body.fv-theme-art #fervor-home.fv-home{padding-bottom:185px!important}
-body.fv-theme-art.fervor-home-open #fv-art-bar{display:flex!important}
-#fv-art-bar{
- display:none;position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));
- transform:translateX(-50%);z-index:900;width:min(91vw,1230px);
- padding:0!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;
- background:rgba(8,8,8,.85)!important;box-shadow:none!important;color:#f5f5f5!important;
- border:3px dotted rgba(255,255,255,.83)!important;
- border-radius:0!important;backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);
- font-family:var(--fx-mono,monospace)!important;
-}
-#fv-art-bar .fv-art-panel-heading{display:flex;align-items:center;justify-content:space-between;
- padding:12px 22px 10px!important;background:rgba(255,255,255,.065)!important;
- border-bottom:1px solid rgba(255,255,255,.66)!important;}
-#fv-art-bar .fv-art-heading-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
-#fv-art-bar .fv-art-heading-copy small{font:800 10px/1.3 var(--fx-mono,monospace)!important;letter-spacing:.06em;opacity:.76}
-#fv-art-bar #fv-art-title{font:900 clamp(16px,1.55vw,22px)/1.28 var(--fx-mono,monospace)!important;color:#fff!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#fv-art-bar .fv-art-panel-footer{padding:11px 22px!important;display:flex;align-items:center;justify-content:space-between;gap:15px;min-width:0;}
-#fv-art-bar #fv-art-credit{font:400 12px/1.5 var(--fx-mono,monospace)!important;opacity:.92;overflow-wrap:anywhere}
-#fv-art-bar .fv-art-controls{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;flex:none}
-#fv-art-bar .fv-art-controls button,#fv-art-viewer .fv-art-controls button{
- min-height:35px!important;padding:8px 14px!important;white-space:nowrap;
- border:1px solid rgba(255,255,255,.72)!important;border-radius:999px!important;
- font:800 12px/1.2 var(--fx-mono,monospace)!important;background:rgba(0,0,0,.23)!important;color:#fafafa!important;
- box-shadow:none!important;
-}
-#fv-art-bar .fv-art-controls button:hover,#fv-art-viewer .fv-art-controls button:hover{background:rgba(255,255,255,.22)!important;}
-#fv-art-bar .fv-art-controls button[aria-expanded="true"]{background:#fff!important;color:#111!important;}
-#fv-art-context,#fv-art-viewer-context{border:3px dotted rgba(255,255,255,.83)!important;border-radius:0!important;background:rgba(9,9,9,.94)!important;box-shadow:none!important}
-#fv-art-context .fv-art-context-top,#fv-art-viewer-context .fv-art-context-top{
- padding-bottom:12px;margin-bottom:13px;border-bottom:1px solid rgba(255,255,255,.7);
-}
-#fv-art-context .fv-art-context-top span,#fv-art-viewer-context .fv-art-context-top span{
- font:800 11px var(--fx-mono,monospace)!important;opacity:.9;
-}
-#fv-art-context .fv-art-close,#fv-art-viewer-context .fv-art-close{border:2px solid #eee!important;background:transparent!important;border-radius:0!important;
- width:39px!important;height:39px!important;font:900 24px/1 var(--fx-mono,monospace)!important;}
-#fv-art-viewer .fv-art-gallery-bottom{border:2px dotted rgba(255,255,255,.82)!important;border-radius:0!important;
- background:rgba(8,8,8,.8)!important;box-shadow:none!important}
-#fv-art-viewer .fv-art-gallery-bottom .fv-art-gallery-meta strong{font:800 14px var(--fx-mono,monospace)!important}
 @media(max-width:760px){
  body.fv-theme-art #fervor-home.fv-home{padding-bottom:230px!important}
- #fv-art-bar{width:min(94vw,620px)!important;bottom:max(8px,env(safe-area-inset-bottom))!important}
- #fv-art-bar .fv-art-panel-heading{padding:10px 13px 7px!important}
- #fv-art-bar .fv-art-panel-footer{padding:9px 12px!important;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
- #fv-art-bar .fv-art-controls{justify-content:center!important;gap:6px!important}
- #fv-art-bar .fv-art-controls button{padding:7px 9px!important;min-height:32px!important;font-size:11px!important}
- #fv-art-bar #fv-art-credit{font-size:11px!important}
- #fv-art-context{bottom:190px!important;right:3vw!important;max-height:56vh;overflow-y:auto}
 }
 
 /* Art drawer belongs below the home's icons, never on top of them. */
 body.fv-theme-art #fervor-home.fv-home{padding-bottom:24px!important}
-#fervor-home #fv-art-bar{
- position:relative!important;left:auto!important;bottom:auto!important;transform:none!important;
- margin:28px auto 20px!important;width:min(91vw,1230px)!important;z-index:3!important;
-}
-#fervor-home #fv-art-context{
- position:relative!important;right:auto!important;bottom:auto!important;
- width:min(91vw,1230px)!important;max-width:1230px!important;
- margin:0 auto 20px!important;z-index:3!important;max-height:none!important;
-}
-#fervor-home #fv-art-context .fv-art-description{max-width:720px}
-#fervor-home.fv-arcade-active #fv-art-bar,#fervor-home.fv-arcade-active #fv-art-context{display:none!important}
 @media(max-width:760px){
  body.fv-theme-art #fervor-home.fv-home{padding-bottom:24px!important}
- #fervor-home #fv-art-bar{width:min(94vw,620px)!important;margin:18px auto!important;}
- #fervor-home #fv-art-context{width:min(94vw,620px)!important;max-height:none!important;}
 }

@@ -17,7 +17,7 @@
 body.fv-theme-dark #fervor-home .fv240-chess-captures{color:#d6d6d6}
 body.fv-theme-dark #fervor-home .fv240-captured-list svg{fill:#141414;stroke:#eee}
 body.fv-theme-dark #fervor-home .fv240-chess-captures[data-side="right"] svg{fill:#f4f4f4;stroke:#141414}
-body.fv-theme-dark #fervor-home .fv-arcade-board{border:1px solid #e9e9e9!important;outline:1.5px dotted #bfbfbf!important;outline-offset:8px!important;box-shadow:none!important}
+body.fv-theme-dark #fervor-home .fv-arcade-board{border:1px solid #e9e9e9!important;outline:1.5px dotted #bfbfbf!important;box-shadow:none!important}
 body.fv-theme-dark #fervor-home .fv-arcade-hud{border-color:rgba(255,255,255,.4)}
 body.fv-theme-dark #fervor-home .fv-arcade-tabs button[aria-current="true"]{color:#fff!important;border-bottom-color:#fff!important}
 @media(max-height:800px) and (min-width:641px){

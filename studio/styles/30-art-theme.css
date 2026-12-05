@@ -70,4 +70,4 @@ html body.fv-theme-art .fv-app-studio>.fv83-top .fv83-save{border-color:var(--fx
 .fv91-art-default:disabled{opacity:.6;cursor:default}
 html body.fv-theme-art #fervor-home .fv-home-header .fv91-art-default{color:#fff!important;-webkit-text-fill-color:#fff!important;background:#0003!important;}
 html body.fv-theme-art #fervor-home .fv-home-header .fv9-art-tint{color:#fff;flex:none;margin:0!important}
-@media(max-width:900px){body.fervor-home-open.fv-theme-art #fervor-home .fv-home-header:has(#fv-radio){margin-bottom:24px}body.fv-theme-art #fervor-home #fv-radio{top:calc(100% + 1px);translate:-50% 0}}
+@media(max-width:900px){body.fervor-home-open.fv-theme-art #fervor-home .fv-home-header:has(#fv-radio){margin-bottom:24px}}

@@ -94,10 +94,6 @@ body.fv-theme-art #fervor-home .fv-home-ctas .fv-home-pill.primary{
   background:#f5f5f5!important;color:#080808!important;
   -webkit-text-fill-color:#080808!important;
 }
-body.fv-theme-art #fervor-home #fv-art-bar{
-  margin:12px auto 12px!important;
-  width:min(94vw,1120px)!important;
-}
 /* Responsive art header. */
 @media(max-width:650px){
   body.fv-theme-art #fervor-home .fv-home-header{min-height:43px!important;grid-template-columns:1fr auto 1fr!important;}

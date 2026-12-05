@@ -1,4 +1,3 @@
-
 #fervor-home .fv-home-ctas{display:flex!important;justify-content:center!important;width:100%!important;gap:0!important}
 #fervor-home .fv-home-ctas>div{width:min(100%,360px)!important;flex:0 1 360px!important}
 #fervor-home .fv-home-ctas>div:has(#fv-home-open-artwork){display:none!important}
@@ -13,25 +12,4 @@
 #fv-workspace-choice .fv-home-pill{width:100%;font-size:17px!important}
 #fv-workspace-choice .fv-choice-back{font:inherit;color:inherit;background:transparent;border:0;margin-top:28px;cursor:pointer}
 #fv-home-stage.fv-choosing-workspace>:not(#fv-workspace-choice){display:none!important}
-#fv-home-stage.fv-choosing-workspace~#fv-art-bar{display:none!important}
-#fv-art-info-toggle{display:none!important}
-body.fv-theme-art #fv-art-info-toggle{display:flex!important;flex-direction:column;align-items:center;gap:5px;margin:12px auto 0;padding:4px 10px;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important;font:400 15px/1.2 var(--fx-mono,monospace);cursor:pointer}
-#fv-art-info-toggle .fv-info-circle{display:grid;place-items:center;width:17px;height:17px;border:1px solid currentColor;border-radius:50%;text-shadow:0 0 9px #fff;box-shadow:0 0 9px #ffffff50}
-#fv-art-info-toggle:hover .fv-info-circle{box-shadow:0 0 16px #ffffffb0}
 body.fv-theme-art #fervor-home:not(.fv-art-info-expanded) #fv-art-context{display:none!important}
-#fv-art-puzzle{background:#000!important}
-#fv-art-viewer.fv-art-puzzle-active #fv-art-viewer-img{filter:none!important;opacity:0!important}
-#fv-art-puzzle .fv-art-puzzle-stage{position:absolute;inset:0;overflow:hidden}
-#fv-art-puzzle .fv-art-puzzle-header{position:absolute;right:16px;top:16px;left:auto;padding:8px!important;border:1px dotted #ffffff66;border-radius:5px;background:#1119!important;opacity:0;transition:opacity .25s;z-index:30;max-width:calc(100% - 32px)}
-#fv-art-puzzle:hover .fv-art-puzzle-header,#fv-art-puzzle:focus-within .fv-art-puzzle-header{opacity:1}
-#fv-art-puzzle .fv-art-puzzle-heading{display:none}
-#fv-art-puzzle .fv-art-puzzle-footer{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);border:0;background:#0007;min-height:0;border-radius:4px;pointer-events:none;opacity:0;transition:opacity .25s}
-#fv-art-puzzle:hover .fv-art-puzzle-footer{opacity:1}
-#fv-art-puzzle .fv-art-puzzle-footer span:last-child{display:none}
-#fv-art-puzzle .fv-art-puzzle-guide{border:0;outline:0;box-shadow:none;background:transparent}
-#fv-art-puzzle .fv-art-puzzle-guide-picture{opacity:0;filter:none}
-#fv-art-puzzle .fv-art-puzzle-complete{inset:auto 50% 24px auto;transform:translateX(50%);width:max-content;max-width:90%;padding:12px 18px;border:1px dotted #fff8;border-radius:4px;backdrop-filter:none;background:#0009}
-#fv-art-puzzle .fv-art-puzzle-complete strong{font-size:16px}
-#fv-art-puzzle .fv-art-puzzle-complete>span{display:none}
-@media(hover:none){#fv-art-puzzle .fv-art-puzzle-header{opacity:1}}
-@media(prefers-reduced-motion:reduce){#fv-art-bar{animation:none!important}}

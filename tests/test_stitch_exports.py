@@ -1,4 +1,5 @@
 """Read the shipping machine files with an independent embroidery implementation."""
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -70,6 +71,12 @@ class StitchExports(unittest.TestCase):
                 self.assertEqual(sum(p[2] == COLOR_CHANGE for p in actual.stitches), 1)
                 self.assertEqual([t.hex_color() for t in actual.threadlist],
                                  [t.hex_color() for t in reference.threadlist])
+
+    def test_exact_release_bytes(self):
+        expected = json.loads((FIXTURES / 'release-fc6b3b8-sha256.json').read_text())
+        for name, digest in expected.items():
+            with self.subTest(name=name):
+                self.assertEqual(hashlib.sha256((self.output / name).read_bytes()).hexdigest(), digest)
 
     def test_long_travel_and_cut(self):
         for extension in FORMATS:

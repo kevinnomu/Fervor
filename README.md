@@ -2,7 +2,7 @@
 
 FERVOR is a local-first creative fabrication studio by Kevin Nomu. It brings two maker workflows into one browser workspace. An embroidery designer can turn a drawing into a needle path and a machine file. An object designer can shape a vessel, explore a finish, and prepare geometry and specifications for a manufacturer.
 
-[Open FERVOR Studio](https://app.usefervor.com) · [Download the offline edition](https://app.usefervor.com/offline.html) · [Studio guide](https://app.usefervor.com/guide.html)
+[Open FERVOR Studio](https://app.usefervor.com) · [Request the offline app](https://app.usefervor.com/offline.html) · [Studio guide](https://app.usefervor.com/guide.html)
 
 Open the app and choose **Enter workspace**. For offline use, unzip the download and open FERVOR_Studio.html in desktop Chrome. The download contains the same editor served at the app address.
 

@@ -72,7 +72,6 @@ body.fervor-home-open #fervor-home.fv-arcade-active .fv-home-body {
   body.fervor-home-open #fervor-home .fv-home-ctas { margin-top:16px!important; }
   body.fervor-home-open #fervor-home .fv-home-bottom { margin-top:12px!important; }
   body.fervor-home-open #fervor-home .fv-home-text-workspaces { margin-top:4px!important; }
-  body.fervor-home-open #fervor-home #fv-art-info-toggle { margin-top:4px!important; }
 }
 
 /* Radar reads through one translucent surface. Floating overlays retain their own background. */
@@ -144,64 +143,8 @@ body.fv-home-extension #fervor-radar .fvr-detail {
 @media(max-width:320px) {
   #stitch-lab { --sl-top:122px; }
 }
-@media(hover:none) {
-  #fv-art-puzzle .fv-art-puzzle-footer { opacity:1; }
-}
-
-/* Fullscreen art controls sit in small, labeled clusters. */
-#fv-art-viewer .fv-art-gallery-bottom {
-  width:max-content!important;
-  max-width:calc(100% - 24px)!important;
-  max-height:45dvh!important;
-  justify-content:safe center!important;
-}
-#fv-art-viewer .fv-art-gallery-bottom .fv-art-controls {
-  gap:8px 12px!important;
-}
-#fv-art-viewer .fv-view-group {
-  display:inline-flex;
-  flex:none;
-  gap:3px;
-  align-items:center;
-  padding:3px;
-  border:1px solid #ffffff52;
-  border-radius:999px;
-  background:#0c0c0c6b;
-}
-#fv-art-viewer .fv-art-gallery-bottom .fv-view-group button {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-  padding:0 8px!important;
-  min-width:34px;
-  min-height:34px!important;
-  border:0!important;
-  border-radius:999px!important;
-  background:transparent!important;
-}
 #fv-art-viewer .fv-view-group button:is(:hover,:focus-visible) {
   background:#ffffff29!important;
-}
-#fv-art-viewer .fv-view-group button[aria-pressed="true"] {
-  background:#fff!important;
-  color:#111!important;
-}
-#fv-art-viewer .fv-view-group button:focus-visible {
-  outline:2px solid #fff;
-  outline-offset:1px;
-}
-#fv-art-viewer .fv-view-group svg {
-  width:18px;
-  height:18px;
-  flex:none;
-}
-#fv-art-viewer .fv-view-group [data-view="favorite"][aria-pressed="true"] svg {
-  fill:currentColor;
-}
-#fv-art-viewer .fv-view-group output {
-  min-width:4ch;
-  text-align:center;
 }
 .fv-viewer-sr {
   position:absolute;
@@ -210,24 +153,6 @@ body.fv-home-extension #fervor-radar .fvr-detail {
   overflow:hidden;
   clip-path:inset(50%);
   white-space:nowrap;
-}
-#fv-art-viewer .fv-view-artwork-tools {
-  max-width:100%;
-  flex-wrap:wrap;
-  justify-content:center;
-}
-#fv-art-viewer .fv-view-group button:disabled {
-  opacity:.48;
-  cursor:default;
-}
-#fv-art-bar [data-art="resume-puzzle"][hidden] {
-  display:none!important;
-}
-@media(pointer:coarse) {
-  #fv-art-viewer .fv-art-gallery-bottom .fv-view-group button {
-    min-width:40px;
-    min-height:40px!important;
-  }
 }
 
 /* Keep four preview modes and Appearance reachable on narrow canvases. */

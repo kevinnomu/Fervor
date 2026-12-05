@@ -49,11 +49,33 @@ class ReleaseTests(unittest.TestCase):
         document = (app / 'studio.html').read_text()
         self.assertEqual(document.count(HOSTED_GUARD), 1)
         self.assertIn('id="fv-startup"', document.replace(HOSTED_GUARD, '', 1))
-        self.assertIn('/api/account/offline-download', (app / 'offline.html').read_text())
+        request_page = (app / 'offline.html').read_text()
+        self.assertIn('href="mailto:kevin.nomu@gmail.com?subject=FERVOR%20offline%20app%20request">Request download app</a>', request_page)
+        self.assertNotIn('/api/account/offline-download', request_page)
+        self.assertNotIn('type="password"', request_page)
+        for path in (app / 'welcome.html', ROOT / 'dist/landing/index.html'):
+            self.assertRegex(path.read_text(), r'href="[^"]*offline\.html">Request download app</a>')
         for directory in (app, ROOT / 'dist/landing'):
             with ZipFile(directory / 'FERVOR_Studio_Offline.zip') as archive:
                 self.assertEqual(archive.namelist(), ['Download Studio.txt'])
                 self.assertIn(b'app.usefervor.com/offline.html', archive.read('Download Studio.txt'))
+
+    def test_optional_studio_assets_are_on_demand_and_available_offline(self):
+        app = ROOT / 'dist/app'
+        hosted = (app / 'studio.html').read_text()
+        offline = (ROOT / 'dist/offline/FERVOR_Studio.html').read_text()
+        self.assertNotIn(HOSTED_GUARD, offline)
+        self.assertNotIn('data-asset="features/', offline)
+        pattern = r'<(script|style)\b([^>]*data-optional="([^"]+)"[^>]*) data-asset="(features/[^"]+)"></\1>'
+        blocks = re.findall(pattern, hosted)
+        self.assertEqual({feature for _, _, feature, _ in blocks}, {'art', 'art-catalog', 'radio'})
+        for tag, attrs, _, asset in blocks:
+            with self.subTest(asset=asset):
+                self.assertIn('type="text/plain"' if tag == 'script' else 'media="not all"', attrs)
+                payload = (app / asset).read_text()
+                self.assertTrue(payload.strip())
+                self.assertIn(payload, offline)
+                self.assertNotIn(payload, hosted)
 
     def test_site_assets_and_templates(self):
         for folder in ('app', 'landing', 'demo'):
@@ -68,7 +90,7 @@ class ReleaseTests(unittest.TestCase):
                 for asset in re.findall(r'(?:product-examples|about-art|gallop-samples)/[\w.-]+\.(?:jpg|webp)', text):
                     self.assertTrue((root / asset).is_file(), f'{path.name}: {asset}')
 
-    def test_public_pages_link_to_password_gated_download(self):
+    def test_public_pages_avoid_direct_app_downloads(self):
         for directory in ('app', 'landing'):
             for page in (ROOT / 'dist' / directory).glob('*.html'):
                 if page.name == 'studio.html':

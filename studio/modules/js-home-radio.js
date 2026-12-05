@@ -12,11 +12,10 @@ const bbcPages = {
 const fromLauncher = !window.FervorMVP?.enabled && (window.FervorProfiles ? !!window.FervorProfiles.identity.native || !!document.querySelector('meta[name="fervor-project-sharing"]') : ['http:', 'https:'].includes(location.protocol) && (['127.0.0.1', 'localhost'].includes(location.hostname) || !!document.querySelector('meta[name="fervor-project-sharing"]')));
 const root = document.getElementById('fv-radio');
 root.querySelector('.fv-radio-actions').insertAdjacentHTML('beforeend','<button type="button" data-radio-disclosure aria-label="Radio details" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.6"/></svg></button>');
-const views=[root];
-const switches=[];
-const radioIcon='<svg class="fv-radio-glyph" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9h16v10H4zM5 9l13-5M13 13h4m-4 3h4"/><circle cx="8" cy="14" r="2"/></svg>';
-const homeStation=root.querySelector('.fv-radio-station');
-homeStation.insertAdjacentHTML('afterbegin',radioIcon);
+const panel = root.cloneNode(true);
+panel.id = 'fv-radio-popup';
+panel.className = 'fv-radio-panel';
+const views = [panel];
 let openPanel=null;
 function fitPanel(){
  if(!openPanel)return;
@@ -24,7 +23,7 @@ function fitPanel(){
  panel.style.removeProperty('--fv-radio-shift');
  const {left,right}=panel.getBoundingClientRect();
  const edge=12,limit=document.documentElement.clientWidth-edge;
- const shift=openPanel.wrap.classList.contains('fv-home-mobile-radio')?(document.documentElement.clientWidth-left-right)/2:Math.max(edge-left,Math.min(0,limit-right));
+ const shift=openPanel.wrap.classList.contains('fv-radio-home-launch')?(document.documentElement.clientWidth-left-right)/2:Math.max(edge-left,Math.min(0,limit-right));
  if(shift)panel.style.setProperty('--fv-radio-shift',shift+'px');
 }
 function closePanel(focus=false){
@@ -33,30 +32,18 @@ function closePanel(focus=false){
  openPanel=null;panel.hidden=true;button.setAttribute('aria-expanded','false');
  if(focus&&button.getClientRects().length)button.focus({preventScroll:true});
 }
-const fabricationHost=document.createElement('div');fabricationHost.id='fv84-fabrication-radio-host';fabricationHost.hidden=true;document.body.append(fabricationHost);
-for(const [index,header] of [...document.querySelectorAll(
- '#fervor-home .fv-home-header, #fv84-fabrication-radio-host, #fervor-bay .bay-header-actions, #stitch-lab .sl-top-right, #fervor-vector .fvv-header-actions, #fervor-compose .fvc-header-actions, #fervor-radar .fvr-head-actions, #fv-arcade .fv-arcade-head, #fv-mold .md-actions, #fv-art-viewer .fv-view-artwork-tools, #fv-art-puzzle .fv-art-puzzle-tools'
-)].entries()){
- const wrap=document.createElement('div');wrap.className='fv-radio-switch';
- const button=document.createElement('button');button.type='button';button.className='fv-radio-icon';
- button.innerHTML=radioIcon;button.title='BBC radio';button.setAttribute('aria-label','BBC radio');
- if(header===root.parentElement){
-  wrap.classList.add('fv-home-mobile-radio');
-  button.append(document.createTextNode('BBC Radio'));
-  button.setAttribute('aria-label','BBC World Service radio');
- }
- button.setAttribute('aria-expanded','false');
- const panel=root.cloneNode(true);panel.id='fv-radio-panel-'+index;panel.className='fv-radio-panel';panel.hidden=true;
+function toggle(button) {
+ const wasOpen = openPanel?.button === button;
+ closePanel();
+ if (wasOpen) return;
+ const wrap = button.parentElement;
+ wrap.append(panel);
+ openPanel = {button, panel, wrap};
+ panel.hidden = false;
  button.setAttribute('aria-controls',panel.id);
- wrap.append(button,panel);header.append(wrap);views.push(panel);switches.push(button);
- button.addEventListener('click',()=>{
-  const wasOpen=openPanel?.button===button;
-  closePanel();
-  if(wasOpen)return;
-  openPanel={button,panel,wrap};panel.hidden=false;button.setAttribute('aria-expanded','true');
-  fitPanel();
-  (panel.querySelector('[data-radio-mode][aria-pressed="true"]')??panel.querySelector('[data-radio-mode]')).focus({preventScroll:true});
- });
+ button.setAttribute('aria-expanded','true');
+ fitPanel();
+ panel.querySelector('[data-radio-mode]').focus({preventScroll:true});
 }
 window.addEventListener('resize',()=>{if(openPanel&&!openPanel.button.getClientRects().length)closePanel();else fitPanel();});
 document.addEventListener('pointerdown',event=>{if(openPanel&&!openPanel.wrap.contains(event.target))closePanel();},true);
@@ -220,7 +207,7 @@ function updateControls() {
   button.setAttribute('aria-label',(playing?'Pause ':selected?'Resume ':'Play ')+name);
   button.dataset.playing=playing?'true':'false';
  }
- for (const button of switches) {
+ for (const button of document.querySelectorAll('.fv-radio-icon')) {
   button.dataset.active=active?.mode||'';
   button.setAttribute('aria-label',active?'BBC radio · '+(active.mode==='live'?'Live':'Hourly News')+(active.paused?' · paused':''):'BBC radio');
  }
@@ -403,5 +390,5 @@ function setNarrating(on) {
 
 for (const button of modeButtons) button.addEventListener('click', () => select(button.dataset.radioMode));
 updateControls();
-window.FervorRadio = {setNarrating};
+window.FervorRadio = {setNarrating, toggle};
 })();

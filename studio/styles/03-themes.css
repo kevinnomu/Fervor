@@ -51,7 +51,7 @@ body.fv-theme-dark{color-scheme:dark;
     linear-gradient(0deg,rgba(255,255,255,.27) 1px,transparent 1px)!important;
   background-size:25px 25px,25px 25px,125px 125px,125px 125px!important;}
 body.fv-theme-dark #fervor-home.fv-home{color:#f7f7f7!important;
-  background-color:#060606!important;
+  
   background-image:
     linear-gradient(90deg,rgba(255,255,255,.17) 1px,transparent 1px),
     linear-gradient(0deg,rgba(255,255,255,.17) 1px,transparent 1px),
@@ -82,7 +82,7 @@ body.fv-theme-dark #fervor-home .fv-home-link svg{color:#fff!important;stroke:#f
 body.fv-theme-dark #fervor-home .fv-home-drawer{background:#070707!important;border-color:#dedede!important;
   color:#fafafa!important;box-shadow:3px 3px 0 rgba(255,255,255,.13)!important;}
 body.fv-theme-dark #fervor-home .fv-home-drawer p,body.fv-theme-dark #fervor-home .fv-home-drawer span,body.fv-theme-dark #fervor-home .fv-home-drawer small,body.fv-theme-dark #fervor-home .fv-home-drawer strong,body.fv-theme-dark #fervor-home .fv-home-drawer summary{color:#ededed!important;}
-body.fv-theme-dark #fervor-home .fv-home-drawer button{background:#111!important;color:#fff!important;border-color:#aaa!important;}
+body.fv-theme-dark #fervor-home .fv-home-drawer button{background:#111!important;border-color:#aaa!important;}
 body.fv-theme-dark #fervor-home .fv-recent-row{background:#111!important;border-color:#999!important;color:#fff!important;}
 body.fv-theme-dark #fervor-home .fv217-home-footer{border-top:1px dotted #d8d8d8!important;
   color:#ededed!important;}

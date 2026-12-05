@@ -5,6 +5,7 @@ A clean checkout and Python 3.10 or newer can build the frontend without network
 ```sh
 python3 build_fervor.py
 python3 demo/build.py
+python3 -m pip install -r tests/requirements.txt
 python3 -m unittest discover -s tests -v
 ```
 
@@ -22,10 +23,34 @@ Open the named source file for the feature. The Studio document sets the executi
 
 The company pages use one header, stylesheet, radio script and controls. The public demo and company showcases share their page templates. Named demo sections in those templates select the appropriate controls for each edition. Workspace-specific sources live under `studio/account`, `studio/bay`, `studio/home`, `studio/mold`, `studio/stitch`, and `studio/suite`. The Stitch engine entry declares the initialization order of its feature files. New Project renders its form directly from its template.
 
+## Shared module boundaries
+
+`studio/document.html` controls when each public browser API becomes available. Both the hosted editor and the offline preview assemble standalone modules through `{{FV:module:path}}`. A module exports its implementation through `module.exports`. The build wraps it in a private scope inside the HTML.
+
+- `studio/core/display-units.js` handles measurement conversion. `unit-controls.js` owns the display preference and translates fields between the displayed value and the millimetres read by fabrication tools.
+- `studio/mold/finish-settings.js` maps a finish, layer spacing and texture to shader parameters. The renderer in `material-surface.js` owns the WebGL binding and per-material cache.
+- `studio/suite/workspace-adapters.js` supplies editor services to `register-workspaces.js`. Services that can appear after startup are read when a command runs. The adapters preserve each workspace’s save, undo and export behavior.
+- `studio/stitch/formats/` contains the independent machine-file writers. Byte regression fixtures use a fixed date for the JEF header and cover color changes, long movements and cuts.
+
+For these modules, use two-space indentation and descriptive names for physical quantities. Keep measurement units and coordinate conventions beside conversions. For optional browser storage, document the fallback where access can fail.
+
+## Comparing two releases
+
+Build both frontend directories. With Node.js, Playwright and Chromium available in the test environment, run the comparison from the edited checkout:
+
+```sh
+node tests/compare_releases.cjs /path/to/original/frontend
+```
+
+Set `CHROME_BIN` to use an installed Chrome executable. The comparison opens the two local builds, checks the browser’s cascade for the edited stylesheets and compares screenshots, material settings and wrap placement. It also opens each standalone editor with network access disabled.
+
 ## Hosting and offline use
 
 Render runs `python3 build_fervor.py` for the company site and Studio. Serve a local preview with `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/app`. Production account and Drive features also require the configured account service.
 
-Studio still ships as a single HTML file so a downloaded copy can run on its own. The hosted document has the entrance guard expected by the account service. The offline page sends the password to that service, which packages the current hosted document for download after access is granted. The ZIP in each public build contains only download directions.
+The private handoff build is a single file at `dist/offline/FERVOR_Studio.html`. Send that file when an offline request is approved. Only `dist/app` is published to the Studio host.
+
+Studio fetches optional radio and art scripts and styles from content-addressed files under `features/` when opened. The offline build embeds the same sources. Studio's feature launchers are in `studio/home/optional-features.js`. The company pages load their optional modules through `company/optional-controls.js`. Run `node tests/optional_features.cjs` with Playwright and Chromium to exercise both editors with optional requests blocked, and to check the online and offline controls.
+ The offline request page opens an email to Kevin for manual review. The legacy ZIP contains only a link to that page. The hosted editor is public browser code. Reviewing offline requests controls distribution of the official package.
 
 GitHub checks all three builds and the release tests on pushes and pull requests. A frontend source backup contains the code and public assets. Restoring the cloud service, its configuration, account records, or a user's projects requires the appropriate separate backup or Drive account.

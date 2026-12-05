@@ -259,7 +259,7 @@ function renderNotes(){
   const link=button(note.source,async()=>{
    if(note.kind==='stitch'){const item=map.get(note.sourceId);if(item){await activate(item);if(!dialog.open)window.FervorWorkspace.openNote(note.id);}}
    else{
-    try{await window.FervorArt.openNote(note.art,note.id);trigger=null;dialog.close();}
+    try{await window.FervorOptional.load('art');await window.FervorArt.openNote(note.art,note.id);trigger=null;dialog.close();}
     catch(error){status(error.message);}
    }
   });
@@ -327,7 +327,7 @@ async function transferLibrary(work){
 libraryExport.onclick=()=>transferLibrary(async()=>{
  status('Preparing library backup…');
  await Promise.all([window.FervorWorkspace?.flushSave(),window.FervorVector?.flushSave()]);
- const projects=await files.exportProjects(),favorites=window.FervorArt.favorites();
+ const projects=await files.exportProjects(),favorites=await window.FervorOptional.favoriteRecords();
  const data=new Blob([JSON.stringify({format:libraryFormat,version:1,projects,favorites})],{type:'application/json'});
  const url=URL.createObjectURL(data),link=document.createElement('a');
  link.href=url;link.download='FERVOR_library.json';link.click();
@@ -347,7 +347,7 @@ libraryInput.onchange=()=>{
    throw Error('Choose a FERVOR library backup exported from Transfer library.');
   }
   const projects=await files.importProjects(backup.projects);
-  const favorites=window.FervorArt.importFavorites(backup.favorites);
+  const favorites=await window.FervorOptional.restoreFavorites(backup.favorites);
   await refresh();
   status('Imported '+projects+' '+(projects===1?'project':'projects')+' and '+favorites+' artwork '+(favorites===1?'favorite.':'favorites.'));
  });

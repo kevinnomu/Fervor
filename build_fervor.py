@@ -2,7 +2,7 @@
 import hashlib
 import re
 from showcase_build import showcase
-from source_build import Sources, once, studio_document
+from source_build import HOSTED_GUARD, Sources, once, studio_document
 from shutil import copyfile
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -34,10 +34,31 @@ def company_page(source, filename=None):
         template = once(template, '{{FV:file:company/signature.html}}',
                         sources.render('company/signature.html'), source)
         sources.require_once(['company/wordmark.svg'], 'company/signature.html')
-    sources.require_once(['company-radio-guide.js'], 'company/radio.html')
     if '{{FV:' in template:
         raise ValueError(f'{source}: unresolved company include')
     return template
+
+
+def write_editors(document, app_dir):
+    offline_dir = ROOT / 'dist/offline'
+    offline_dir.mkdir(exist_ok=True)
+    (offline_dir / 'FERVOR_Studio.html').write_text(
+        once(document, HOSTED_GUARD, '', 'offline Studio'), encoding='utf-8')
+
+    assets = app_dir / 'features'
+    assets.mkdir(exist_ok=True)
+
+    def external_asset(match):
+        tag, attributes, feature, rest, source = match.groups()
+        extension = 'js' if tag == 'script' else 'css'
+        digest = hashlib.sha256(source.encode()).hexdigest()[:16]
+        name = f'{feature}-{digest}.{extension}'
+        (assets / name).write_text(source, encoding='utf-8')
+        return f'<{tag}{attributes}data-optional="{feature}"{rest} data-asset="features/{name}"></{tag}>'
+
+    pattern = r'<(script|style)([^>]*?)data-optional="(art|art-catalog|radio)"([^>]*)>(.*?)</\1>'
+    hosted = re.sub(pattern, external_asset, document, flags=re.S)
+    (app_dir / 'studio.html').write_text(hosted, encoding='utf-8')
 
 
 def build():
@@ -58,9 +79,17 @@ def build():
         path.mkdir(parents=True, exist_ok=True)
         for widget in ('mold-demo.html', 'gallop-demo.html'):
             (path / widget).write_text(showcase(widget), encoding='utf-8')
-        for name in ('gallop-sample.webp', 'museum-slideshow.js', 'seurat-grande-jatte.jpg', 'wheat-field-cypresses.jpg',
+        for name in ('gallop-sample.webp', 'seurat-grande-jatte.jpg', 'wheat-field-cypresses.jpg',
                      'journal-art-viewer.webp', 'journal-about-artwork.webp', 'journal-puzzle.webp', 'kevin-nomu-portrait.jpg'):
             copyfile(ROOT / name, path / name)
+        for source, target in (
+            ('company/optional-controls.js', 'company-optional-controls.js'),
+            ('company/radio.js', 'company-radio.js'),
+            ('company/radio.css', 'company-radio.css'),
+            ('company/slideshow.css', 'company-slideshow.css'),
+            ('museum-slideshow.js', 'museum-slideshow.js'),
+        ):
+            (path / target).write_text(Sources().render(source), encoding='utf-8')
         gallery = path / 'about-art'
         gallery.mkdir(exist_ok=True)
         for photograph in (ROOT / 'about-art').glob('*.jpg'):
@@ -98,7 +127,7 @@ def build():
     redirect = '<meta charset="utf-8"><title>FERVOR</title><script>const url=new URL("./",location.href);url.search=location.search;url.searchParams.set("entry","signin");url.hash=location.hash;location.replace(url.href)</script><a href="./">Open FERVOR</a>'
     for alias in ('signin.html', 'account-studio.html'):
         (app_dir / alias).write_text(redirect, encoding='utf-8')
-    (app_dir / 'studio.html').write_bytes(studio.encode('utf-8'))
+    write_editors(studio, app_dir)
     welcome = landing.replace('https://app.usefervor.com/offline.html', './offline.html').replace(
         'https://app.usefervor.com', './index.html')
     (app_dir / 'welcome.html').write_text(welcome, encoding='utf-8')
@@ -111,7 +140,7 @@ def build():
         # artifact so even clients with its original filename receive only directions.
         with ZipFile(directory / STUDIO_PACKAGE, 'w', ZIP_DEFLATED) as legacy:
             legacy.writestr(ZipInfo('Download Studio.txt'),
-                'Download FERVOR Studio with your Studio password at https://app.usefervor.com/offline.html\\n', compress_type=ZIP_DEFLATED)
+                'Request a copy of the offline FERVOR Studio app at https://app.usefervor.com/offline.html\\n', compress_type=ZIP_DEFLATED)
         for name in ('privacy.html', 'terms.html'):
             copyfile(ROOT / name, directory / name)
         install_favicons(directory)

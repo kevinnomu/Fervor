@@ -1,4 +1,3 @@
-
 /* 5.14: one centered composition, with the original mark, grid and dotted edges. */
 body.fervor-home-open #fervor-home.fv-home {
   box-sizing:border-box;
@@ -54,7 +53,6 @@ body.fv-theme-art #fervor-home .fv-home-bottom .fv-home-link {
   text-shadow:0 1px 4px #000,0 1px 9px #000b;
 }
 #fervor-home .fv-home-bottom .fv-home-link svg{width:32px!important;height:32px!important}
-body.fervor-home-open #fervor-home #fv-art-info-toggle{margin-top:14px!important}
 body.fervor-home-open #fervor-home .fv217-home-footer {
   width:100%!important;
   max-width:none!important;
@@ -109,11 +107,6 @@ html:has(> body.fv-theme-dark) {
   background-size:25px 25px;
 }
 body.fv-home-extension:not(.fv-theme-art) > #fv-extension-backdrop { display:block!important; }
-body.fv-home-extension.fv-theme-art > #fv-art-wall {
-  display:block!important;
-  opacity:1!important;
-  visibility:visible!important;
-}
 body.fv-home-extension :is(#fervor-compose,#fervor-radar) {
   position:fixed!important;
   inset:max(var(--fv-extension-gutter),env(safe-area-inset-top))

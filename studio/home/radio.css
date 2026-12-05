@@ -1,3 +1,6 @@
+/* 30-art-theme */
+@media(max-width:900px){body.fv-theme-art #fervor-home #fv-radio{top:calc(100% + 1px);translate:-50% 0}}
+
 body {
  --fv-radio-ink:#262626;
  --fv-radio-paper:#fbfbfa;
@@ -192,14 +195,3 @@ html body :is(#fv-radio,.fv-radio-panel) .fv-radio-schedule>summary{
  }
 }
 
-html body #fervor-home .fv-home-header #fv-home-connection {
- position:absolute;inset-inline-start:max(8px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);
- display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0!important;
- border:0!important;background:transparent!important;box-shadow:none!important;z-index:4;cursor:help;
-}
-html body #fervor-home .fv-home-header #fv-theme-toggle {
- display:grid!important;place-items:center;box-sizing:border-box;flex:none;
- width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;
- padding:0!important;border:2px dotted currentColor!important;border-radius:50%!important;
-}
-html body #fervor-home .fv-home-header #fv-theme-toggle svg {display:block}

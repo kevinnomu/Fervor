@@ -8,7 +8,7 @@
 <footer><div class="wrap"><b>FERVOR™ by NOMU</b><a href="index.html#about">About Kevin</a>
 <a href="index.html">Return home</a><div class="art-caption" role="group" aria-label="Wallpaper slideshow">
   <div class="art-playback">
-    <button type="button" data-art-play aria-label="Pause artwork slideshow" title="Pause artwork slideshow"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10"/></svg></button>
+    <button type="button" data-art-play aria-label="Play artwork slideshow" title="Play artwork slideshow"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 7 5-7 5z"/></svg></button>
     <button type="button" data-art-next aria-label="Next artwork" title="Next artwork"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
   </div>
   <a class="art-credit"><b></b><span></span></a>
@@ -19,20 +19,6 @@
   </svg>
 </button>
 {{FV:file:company/controls.html}}
-<script>
-  (() => {
-    let loaded = false;
-    function loadArtwork() {
-      if (loaded || document.documentElement.dataset.theme !== 'art') return;
-      loaded = true;
-      const script = document.createElement('script');
-      script.src = 'museum-slideshow.js?v=random-start';
-      script.onerror = () => { loaded = false; };
-      document.head.append(script);
-    }
-    new MutationObserver(loadArtwork).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-    loadArtwork();
-  })();
-</script>
+
 {{FV:file:company/radio.html}}
 </body></html>
