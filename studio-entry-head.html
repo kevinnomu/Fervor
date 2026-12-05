@@ -71,7 +71,13 @@
     @keyframes entry-loader-in {from{filter:opacity(0)}to{filter:opacity(1)}}
   }
   .entry-progress i {display:block;overflow:hidden;height:2px;width:50%;border-radius:2px;background:color-mix(in srgb,currentColor 20%,transparent)}
-  .entry-progress i::after {content:"";display:block;width:40%;height:100%;background:currentColor;animation:entry-loading 1.2s ease-in-out infinite alternate}
-  @keyframes entry-loading {to{transform:translateX(150%)}}
-  @media(prefers-reduced-motion:reduce){.entry-progress i::after{animation:none}}
+  @property --entry-ink-edge {syntax:"<percentage>";inherits:true;initial-value:0%}
+  .studio-entry.is-opening .company-intro {--entry-ink-edge:30%}
+  .studio-entry.is-opening #wordmark-slot {mask-image:linear-gradient(90deg,#000 calc(var(--entry-ink-edge) - 4%),rgb(0 0 0 / .14) var(--entry-ink-edge))}
+  .entry-progress i::after {content:"";display:block;width:var(--entry-ink-edge);height:100%;background:currentColor}
+  @media(prefers-reduced-motion:no-preference){
+    .studio-entry.is-opening .company-intro {animation:entry-ink-fill 1.3s ease-out both}
+    @keyframes entry-ink-fill {from{--entry-ink-edge:0%}to{--entry-ink-edge:30%}}
+  }
+  @media(prefers-reduced-motion:reduce){.studio-entry.is-opening #wordmark-slot {mask-image:none}}
 </style>

@@ -152,6 +152,7 @@
       }
       if (markStyle.backgroundImage !== 'none') markVars['--handoff-image'] = markStyle.backgroundImage;
       window.fervorOpeningFrame = {
+        logoProgress:(parseFloat(getComputedStyle(el('wordmark-slot')).getPropertyValue('--entry-ink-edge')) || 0) / 100,
         markVars, viewportWidth:innerWidth, viewportHeight:innerHeight,
         left:logo.left, top:logo.top, width:logo.width, height:logo.height,
         vesselX:figure.left - logo.left, vesselY:figure.top - logo.top, vesselSize:figure.width,
