@@ -1,0 +1,51 @@
+#fervor-home #fv-art-credit-disclosure {display:none}
+@media (max-width:760px) {
+  /* An inset frame keeps all four edges inside the blurred hero surface on iOS. */
+  html body.fervor-home-open #fervor-home #fv-home-stage .fv-home-main {
+    position:relative;box-sizing:border-box;width:100%!important;
+    padding-inline:12px!important;border-color:transparent!important;
+  }
+  #fervor-home #fv-home-stage .fv-home-main::after {
+    content:"";position:absolute;inset:1px;pointer-events:none;
+    border:1px dotted var(--fx-text,currentColor);
+  }
+  body.fv-theme-art #fervor-home #fv-home-stage .fv-home-main::after {border-color:#ffffffe6}
+  html body.fervor-home-open #fervor-home #fv-home-stage .fv-home-main .fv-home-wordmark {
+    left:auto!important;transform:none!important;width:min(100%,var(--handoff-w))!important;
+    height:auto!important;aspect-ratio:672 / 140;margin-inline:auto!important;
+  }
+  #fv-home-stage .fv-home-wordmark .handoff-vector, #fv-startup-title .handoff-vector {
+    box-sizing:border-box;border:1.5px solid var(--mark-frame);border-radius:3px;
+  }
+  :is(#fv-home-stage .fv-home-wordmark,#fv-startup-title) .handoff-vector > rect {stroke:none}
+  html body.fv-theme-art #fervor-home #fv-art-credit-disclosure {
+    display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;
+    border:0;border-radius:50%;background:transparent;color:white;cursor:pointer;
+  }
+  #fv-art-credit-disclosure svg {width:19px;height:19px;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 3px #000c)}
+  html body.fv-theme-art #fervor-home #fv-art-credit-disclosure[aria-expanded=false] + #fv-art-info-toggle {display:none!important}
+  html body.fv-app.fv-theme-art #fervor-home #fv-home-stage #fv-art-credit-disclosure[aria-expanded=true] + #fv-art-info-toggle {
+    position:absolute;bottom:100%;left:50%;transform:translateX(-50%);
+    width:max-content;max-width:calc(100% - 12px);box-sizing:border-box;margin:0 0 4px!important;
+    padding:8px 12px;border-radius:6px;background:#211b17f5!important;z-index:2;
+  }
+}
+@media (max-width:760px), (pointer:coarse) and (max-height:620px) {
+  /* The picker clones the hero. Use its one vector in place of the desktop text and stripe layers. */
+  html body.fervor-home-open #fervor-home #fv-workspace-choice .fv-choice-wordmark {
+    position:relative;display:block!important;width:min(228px,100%)!important;height:auto!important;
+    aspect-ratio:672 / 140;min-height:0!important;padding:0!important;border:0!important;
+    background:none!important;box-shadow:none!important;filter:none!important;
+  }
+  #fervor-home #fv-workspace-choice .fv-choice-wordmark strong {display:none!important}
+  #fervor-home #fv-workspace-choice .fv-choice-wordmark::before,
+  #fervor-home #fv-workspace-choice .fv-choice-wordmark::after {content:none!important}
+  #fv-workspace-choice .fv-choice-wordmark .handoff-vector {
+    box-sizing:border-box;border:1.5px solid var(--mark-frame);border-radius:3px;
+  }
+  #fv-workspace-choice .fv-choice-wordmark .handoff-vector > rect {stroke:none}
+  /* All home wallpaper layers share a centered crop, including cached first images. */
+  #fervor-home #fv-art-wall img,body.fervor-home-open #fv-art-wall > img {
+    object-fit:cover;object-position:center;transform:none;
+  }
+}

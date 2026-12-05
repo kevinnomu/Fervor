@@ -104,6 +104,31 @@ html body :is(#fv-radio,.fv-radio-panel) .fv-radio-schedule>summary{
  background:transparent!important;box-shadow:none!important;cursor:pointer}
 .fv-radio-schedule>summary::-webkit-details-marker{display:none}
 """)
+    marker = 'mini.innerHTML=`<button type="button" id="fv-art-info-toggle"'
+    patch(marker, '''mini.innerHTML=`<button type="button" id="fv-art-credit-disclosure"
+      aria-label="Artwork information" aria-expanded="false" aria-controls="fv-art-info-toggle">
+      ${viewerIcon('info')}</button><button type="button" id="fv-art-info-toggle"''')
+    marker = 'artSlot.append(mini,bar);'
+    patch(marker, marker + """
+const creditToggle=mini.querySelector('#fv-art-credit-disclosure');
+const creditCaption=mini.querySelector('#fv-art-info-toggle');
+function collapseCredit(){creditToggle.setAttribute('aria-expanded','false');}
+creditToggle.onclick=()=>creditToggle.setAttribute('aria-expanded',String(creditToggle.getAttribute('aria-expanded')!=='true'));
+document.addEventListener('pointerdown',event=>{
+ if(!creditToggle.contains(event.target)&&!creditCaption.contains(event.target))collapseCredit();
+});
+mini.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&creditToggle.getAttribute('aria-expanded')==='true'){
+   event.preventDefault();event.stopPropagation();collapseCredit();creditToggle.focus();
+ }
+});
+matchMedia('(max-width:760px)').addEventListener('change',collapseCredit);
+""")
+    marker = '.fv-art-chrome :is(button,select,input):focus-visible'
+    patch(marker, (ROOT / 'mobile-art-home.css').read_text() + '\n' + marker)
+    patch('const shift=Math.max(edge-left,Math.min(0,limit-right));',
+          "const shift=openPanel.wrap.classList.contains('fv-home-mobile-radio')"
+          "?(document.documentElement.clientWidth-left-right)/2:Math.max(edge-left,Math.min(0,limit-right));")
     return data
 
 
