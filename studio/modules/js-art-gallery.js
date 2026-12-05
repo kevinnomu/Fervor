@@ -46,6 +46,11 @@ const openingWorks=openingFeed.filter(art=>!dislikes.has(art.id)&&fitsWallpaper(
 const otherWorks=openingWorks.filter(art=>art.id!==lastSelected);
 const openingPool=otherWorks.length?otherWorks:openingWorks;
 let selected=openingPool[Math.floor(Math.random()*openingPool.length)]?.id||openingFeed.find(art=>!dislikes.has(art.id))?.id||SEEDS[0].id;
+const openingArtwork = window.FervorOptional?.openingArtwork();
+if (openingArtwork && !dislikes.has(openingArtwork.id)) {
+ collection.set(openingArtwork.id, openingArtwork);
+ selected = openingArtwork.id;
+}
 let viewerHadFullscreen=false;
 let history=[selected],historyCursor=0,viewerOpen=false,infoOpen=false,viewerInfoOpen=false,zoom=1,panX=0,panY=0,scanActive=false,scanDone=false;
 const find=(selector,scope=document)=>scope.querySelector(selector);

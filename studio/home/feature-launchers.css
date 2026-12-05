@@ -1,7 +1,16 @@
 .fv-radio-switch {position:relative;flex:none}
 .fv-radio-switch > .fv-radio-icon {display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:34px;min-height:34px;color:inherit;background:transparent;border:1px dotted currentColor;border-radius:999px;cursor:pointer}
 #fervor-home .fv-radio-home-launch {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
-#fervor-home .fv-radio-home-launch > button {padding-inline:9px}
+#fervor-home .fv-home-header .fv-radio-home-launch > button.fv-radio-icon {
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ width:auto;height:34px;white-space:nowrap;font:600 12px/1 var(--fx-mono,monospace);
+ padding:4px 10px!important;border-radius:999px!important;
+}
+.fv-opening-wallpaper {display:none}
+body.fv-theme-art.fervor-home-open:not(:has(#fv-art-wall .fv-art-wall-current)) .fv-opening-wallpaper {
+ display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+}
+.fv-opening-wallpaper img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.79) saturate(.92)}
 #fervor-home #fv-radio[hidden] {display:none!important}
 html body #fervor-home .fv-home-header #fv-home-connection {
  position:absolute;inset-inline-start:max(8px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);

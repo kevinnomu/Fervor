@@ -1,6 +1,7 @@
 // The hosted editor fetches these assets on the first gesture. The standalone
 // editor carries the same sources in inert blocks for use without a connection.
 (() => {
+  {{FV:file:studio/home/opening-wallpaper.js}}
   const pending = new Map();
   function load(feature) {
     if (pending.has(feature)) return pending.get(feature);
@@ -36,9 +37,14 @@
   const foot = document.querySelector('#fv-home-guide');
   const art = document.createElement('button');
   art.type = 'button';
+  art.id = 'fv-home-art';
   art.textContent = 'Art';
   art.title = 'Open artwork';
   foot.before(art);
+  const openingArtwork = mountOpeningWallpaper(async () => {
+    await load('art-catalog');
+    return window.FervorArtworkRepository;
+  }, art);
   function report(button, error) {
     button.title = error.message;
     button.setAttribute('aria-label', error.message);
@@ -120,5 +126,5 @@
     }
     return added.size;
   }
-  window.FervorOptional = Object.freeze({load, openArt, favoriteRecords, restoreFavorites});
+  window.FervorOptional = Object.freeze({load, openingArtwork, openArt, favoriteRecords, restoreFavorites});
 })();

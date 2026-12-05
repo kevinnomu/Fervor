@@ -1,4 +1,5 @@
 """Build the Studio and its optional companion landing page from local files."""
+import base64
 import hashlib
 import re
 from showcase_build import showcase
@@ -42,8 +43,11 @@ def company_page(source, filename=None):
 def write_editors(document, app_dir):
     offline_dir = ROOT / 'dist/offline'
     offline_dir.mkdir(exist_ok=True)
-    (offline_dir / 'FERVOR_Studio.html').write_text(
-        once(document, HOSTED_GUARD, '', 'offline Studio'), encoding='utf-8')
+    offline = once(document, HOSTED_GUARD, '', 'offline Studio')
+    poster = base64.b64encode((ROOT / 'wheat-field-cypresses.jpg').read_bytes()).decode('ascii')
+    offline = once(offline, "poster.src = 'wheat-field-cypresses.jpg'",
+                   "poster.src = 'data:image/jpeg;base64," + poster + "'", 'offline wallpaper')
+    (offline_dir / 'FERVOR_Studio.html').write_text(offline, encoding='utf-8')
 
     assets = app_dir / 'features'
     assets.mkdir(exist_ok=True)
@@ -88,6 +92,7 @@ def build():
             ('company/radio.css', 'company-radio.css'),
             ('company/slideshow.css', 'company-slideshow.css'),
             ('museum-slideshow.js', 'museum-slideshow.js'),
+            ('company/wallpaper.js', 'company-wallpaper.js'),
         ):
             (path / target).write_text(Sources().render(source), encoding='utf-8')
         gallery = path / 'about-art'
