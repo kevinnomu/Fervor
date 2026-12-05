@@ -164,7 +164,8 @@ def build():
         studio = studio.replace(marker, marker + vector, 1)
     studio = studio.replace(b'function alignOpening(curtain) {',
                             b'function alignOpening(curtain) { window.alignStudioHero?.();', 1)
-    studio = studio.replace(b'</head>', studio_styles + (logo_vars + handoff).encode() + b'</head>', 1)
+    demo_import = b'<script>' + (ROOT / 'demo-vessel.js').read_bytes() + b'</script>'
+    studio = studio.replace(b'</head>', demo_import + studio_styles + (logo_vars + handoff).encode() + b'</head>', 1)
     # The Studio footer and its embedded template both contain the Contact link.
     studio = studio.replace(b'https://www.instagram.com/kevin.nomu/', b'mailto:kevin.nomu@gmail.com')
     (app_dir / 'studio.html').write_bytes(studio.replace(b'<head>', b'<head>' + guard, 1))
