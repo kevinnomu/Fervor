@@ -89,14 +89,17 @@ def build():
                 content = content.replace('href="index.html', 'href="welcome.html')
             (path / filename).write_text(content, encoding='utf-8')
     (home_dir / 'fervor-share.png').write_bytes((ROOT / 'fervor-share.png').read_bytes())
-    entrance = ROOT / 'studio-entrance.html'
     # Render the real Studio gate with the same hero artwork and responsive wordmark.
     styles = re.search(r'<style>.*?</style>', landing, re.S).group()
     signature = re.search(r'<div class="signature">.*?</h1>\s*<p class="summary">.*?</p></div>', landing, re.S).group()
     handoff = (ROOT / 'studio-hero.html').read_text(encoding='utf-8')
-    gate_page = entrance.read_text(encoding='utf-8').replace('<!-- HOMEPAGE_STYLES -->', styles)
-    gate_page = gate_page.replace('</head>', handoff + '</head>', 1)
-    (app_dir / 'index.html').write_text(gate_page.replace('<!-- HOMEPAGE_SIGNATURE -->', signature), encoding='utf-8')
+    entry_head = (ROOT / 'studio-entry-head.html').read_text(encoding='utf-8').replace('<!-- HOMEPAGE_STYLES -->', styles)
+    entry_wall = (ROOT / 'studio-entry-wall.html').read_text(encoding='utf-8')
+    for source, output in (('studio-entrance.html', 'index.html'), ('offline.html', 'offline.html')):
+        page = (ROOT / source).read_text(encoding='utf-8')
+        page = page.replace('<!-- ENTRY_HEAD -->', entry_head).replace('<!-- ENTRY_WALL -->', entry_wall)
+        page = page.replace('<!-- HOMEPAGE_SIGNATURE -->', signature).replace('</head>', handoff + '</head>', 1)
+        (app_dir / output).write_text(page, encoding='utf-8')
     # Old sign-in bookmarks use the same entrance as the company site.
     redirect = '<meta charset="utf-8"><title>FERVOR</title><script>const url=new URL("./",location.href);url.search=location.search;url.searchParams.set("entry","signin");url.hash=location.hash;location.replace(url.href)</script><a href="./">Open FERVOR</a>'
     for alias in ('signin.html', 'account-studio.html'):
@@ -144,14 +147,13 @@ def build():
     # The Studio footer and its embedded template both contain the Contact link.
     studio = studio.replace(b'https://www.instagram.com/kevin.nomu/', b'mailto:kevin.nomu@gmail.com')
     (app_dir / 'studio.html').write_bytes(studio.replace(b'<head>', b'<head>' + guard, 1))
-    welcome = landing.replace('https://app.usefervor.com', './index.html').replace(
+    welcome = landing.replace('https://app.usefervor.com/offline.html', './offline.html').replace('https://app.usefervor.com', './index.html').replace(
         f'href="/{RELEASE}" download', 'href="./index.html" download="FERVOR_Studio.html"')
     (app_dir / 'welcome.html').write_text(welcome, encoding='utf-8')
     # Keep the public homepage verified for FERVOR's Google OAuth brand.
     landing = landing.replace('</head>', '<meta name="google-site-verification" content="uFmerK9e9kKx9kn0UwcuT17QfPAu49WS88f6GFX0kfI"></head>', 1)
     (home_dir / 'index.html').write_text(landing.replace(f'/{RELEASE}', './' + RELEASE), encoding='utf-8')
     (home_dir / RELEASE).unlink(missing_ok=True)
-    copyfile(ROOT / 'offline.html', app_dir / 'offline.html')
     for directory in (app_dir, home_dir):
         # Render can retain a removed static asset across deploys. Overwrite the old
         # artifact so even clients with its original filename receive only directions.

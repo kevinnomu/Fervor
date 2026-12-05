@@ -1,0 +1,39 @@
+<div id="wallpaper" aria-hidden="true"></div><script>
+(() => {
+  if (document.documentElement.dataset.theme !== 'art') return;
+  const wall = document.getElementById('wallpaper');
+  const params = new URLSearchParams(location.hash.slice(1));
+  const art = params.get('art') || (document.body.classList.contains('offline-entry') ? 'bundled' : '');
+  if (!art) return;
+  let source;
+  const image = new Image();
+  if (art === 'bundled') {
+    // This marker is sent only when this exact image was on the homepage.
+    source = getComputedStyle(wall).getPropertyValue('--bundled-landscape').trim().slice(1,-1);
+    if (!source.startsWith('data:image/')) return;
+  } else {
+    let url;
+    try {url = new URL(art);} catch {return;}
+    if (url.protocol !== 'https:' || url.username || url.password) return;
+    const trustedOrigins = ['https://usefervor.com','https://www.usefervor.com','https://app.usefervor.com','https://usefervor-landing.onrender.com','https://usefervor-studio.onrender.com'];
+    const referredBySite = document.referrer && trustedOrigins.includes(new URL(document.referrer).origin);
+    const museum = /(^|\.)(artic\.edu|clevelandart\.org|metmuseum\.org|artsmia\.org|wikimedia\.org)$/.test(url.hostname);
+    if (!referredBySite && !trustedOrigins.includes(url.origin) && !museum) {
+      image.crossOrigin = 'anonymous';
+      image.referrerPolicy = 'no-referrer';
+    } else if (params.get('cors') === '1') {
+      image.crossOrigin = 'anonymous';
+      image.onerror = () => {
+        image.onerror = null;
+        image.removeAttribute('crossorigin');
+        image.src = url.href;
+      };
+    }
+    source = url.href;
+  }
+  image.alt = '';
+  image.fetchPriority = 'high';
+  image.src = source;
+  wall.append(image);
+})();
+</script>
