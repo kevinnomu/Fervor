@@ -1,0 +1,36 @@
+#stitch-lab .sl-guided-bar{flex-wrap:nowrap;position:relative;min-width:0;white-space:nowrap}
+#stitch-lab .sl-guided-bar :is(.sl-preview-tools,.sl-plan-summary,.sl-stats,.view-switch,.sl-guided-steps){flex:0 0 auto;flex-wrap:nowrap}
+#stitch-lab .sl-guided-bar .sl-plan-summary{margin-inline-start:auto}
+#stitch-lab .sl-guided-bar .view-switch{overflow:visible}
+#stitch-lab .sl-guided-bar .compact-view{display:none;font:inherit;font-weight:650;max-width:11em}
+#stitch-lab .sl-guided-bar:is([data-width-mode="2"],[data-width-mode="3"]) .compact-view{display:inline-block}
+#stitch-lab .sl-guided-bar:is([data-width-mode="2"],[data-width-mode="3"]) .view-switch{display:none}
+.stitch-bar-more{position:relative;flex:none}
+.stitch-bar-more summary{list-style:none;cursor:pointer}
+.stitch-bar-more summary::-webkit-details-marker{display:none}
+.stitch-bar-menu{position:absolute;right:0;top:calc(100% + 5px);z-index:100;min-width:15rem;max-width:calc(100vw - 18px);max-height:72vh;overflow:auto;padding:10px;display:grid;gap:8px;background:var(--sl-bg);color:var(--sl-text);border:1px solid var(--sl-line-2);border-radius:12px;box-shadow:0 5px 16px #0003;white-space:normal}
+#stitch-lab .stitch-bar-menu .sl-stats{display:grid;justify-items:start;gap:.45em;height:auto;position:static;color:inherit}
+#stitch-lab .stitch-bar-menu .sl-pop{position:static;max-width:100%;margin-top:.5rem}
+#stitch-lab .stitch-bar-menu .sl-pop-wrap{position:static}
+#stitch-lab .stitch-bar-menu button{font:inherit;color:inherit}
+#stitch-lab .sl-guided-bar [hidden]{display:none!important}
+@media(max-width:550px){#stitch-lab .sl-guided-bar{gap:3px;padding-inline:4px}#stitch-lab .sl-guided-bar :is(.compact-view,#hoop-fit-status,summary){font-size:11px;padding-inline:5px}}
+
+/* Let the platform reserve its own arrow column in the native view picker. */
+html body #stitch-lab .sl-guided-bar select.compact-view {
+ appearance:auto!important;background-image:none!important;width:auto!important;
+ padding-inline:7px!important;text-indent:0!important;
+}
+html body #stitch-lab .sl-guided-bar .stitch-bar-more > summary.sl-chip {
+ display:inline-flex!important;align-items:center;justify-content:center;
+ box-sizing:border-box;gap:6px;line-height:1!important;padding-inline:8px!important;
+ list-style:none!important;
+}
+html body #stitch-lab .stitch-bar-more > summary::after {
+ content:"";width:6px;height:6px;box-sizing:border-box;
+ border:solid currentColor;border-width:0 1.5px 1.5px 0;
+ transform:translateY(-1.5px) rotate(45deg);flex:none;
+}
+html body #stitch-lab .stitch-bar-more[open] > summary::after {
+ transform:translateY(1.5px) rotate(225deg);
+}

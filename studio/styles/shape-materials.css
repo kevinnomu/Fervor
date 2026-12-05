@@ -1,0 +1,59 @@
+{{FV:file:mold-kitchen-use.css}}
+/* A single material workflow in the existing Fervor inspector. */
+#fv-mold.md-material-picker-ready :is(#md-material-picker,#ms-material-picker){color:var(--fx-text);font-size:12px;min-width:0}
+#fv-mold.md-material-picker-ready :is(#md-quick-material-row,:is(#md-material-policy,#ms-material-policy)){display:none!important}
+#fv-mold.md-material-picker-ready :is(#md-material-picker,#ms-material-picker) [hidden]{display:none!important}
+#fv-mold.md-material-picker-ready :is(#md-material-guide-output,#ms-material-guide-output)>.md-material-guide{display:none!important}
+#fv-mold.md-material-picker-ready :is(#md-mat-output-link,#ms-mat-output-link){width:100%;margin:8px 0 16px}
+#fv-mold .md-mat-current{display:flex;align-items:center;gap:12px;padding:4px 0 12px;border-bottom:1px dotted var(--fx-line-2)}
+#fv-mold .md-mat-current>.md-mat-sample{width:48px;height:48px;flex:none}
+#fv-mold .md-mat-current>div{display:grid;gap:6px;min-width:0}
+#fv-mold .md-mat-current-name{font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+#fv-mold .md-mat-mode{font:600 10px var(--fx-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--fx-muted)}
+#fv-mold .md-mat-mode[data-mode=making]{color:var(--fx-text)}
+#fv-mold .md-mat-note{font-size:11px;line-height:1.5;color:var(--fx-muted);margin:10px 0}
+#fv-mold .md-mat-families{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:15px 0}
+html body.fv-app #fv-mold .md-mat-family{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;min-height:71px;padding:8px 4px!important;font:500 10px var(--fx-mono)!important;border:1px solid var(--fx-line-2)!important;border-radius:9px!important;background:transparent!important;color:var(--fx-text)!important;-webkit-text-fill-color:currentColor!important;line-height:1.25!important}
+html body.fv-app #fv-mold .md-mat-family[aria-pressed=true]{border-color:var(--fx-text)!important;background:var(--fx-hover)!important;color:var(--fx-text)!important}
+#fv-mold .md-mat-sample{display:block;width:31px;height:31px;flex:none;border-radius:50%;background:radial-gradient(circle at 29% 23%,#ffffffa0 0%,#ffffff20 21%,transparent 40%,#00000066 100%),var(--material-color);box-shadow:inset -4px -5px 7px #0002,0 2px 3px #0002;pointer-events:none}
+#fv-mold .md-mat-sample[data-kind=metal]{background:linear-gradient(125deg,#0004 0%,#fff7 27%,#0001 40%,#0008 60%,#fffa 75%,#0003 100%),var(--material-color)}
+#fv-mold .md-mat-sample[data-kind=glass]{background:radial-gradient(circle at 28% 22%,#ffffffe0 0%,#ffffff40 12%,transparent 32%,#ffffff75 64%,#00000055 98%),var(--material-color);box-shadow:inset 1px 1px 3px #fffa,inset -4px -5px 7px #0004,0 2px 3px #0002}
+#fv-mold .md-mat-search-row{display:flex;gap:7px;align-items:center;margin:10px 0}
+#fv-mold :is(#md-mat-search,#ms-mat-search){width:100%;min-width:0;padding:8px 9px;border:1px solid var(--fx-line-2);border-radius:7px;background:transparent;color:inherit;font:inherit}
+#fv-mold .md-mat-result-count{font-size:10px;white-space:nowrap;color:var(--fx-muted)}
+#fv-mold .md-mat-profiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:248px;overflow:auto;padding:2px 2px 4px;overscroll-behavior:contain;scrollbar-width:thin}
+html body.fv-app #fv-mold .md-mat-choice{display:flex;align-items:center;gap:7px;min-width:0;min-height:68px;padding:8px 7px!important;text-align:left!important;border:1px solid var(--fx-line-2)!important;border-radius:8px!important;background:transparent!important;color:var(--fx-text)!important;-webkit-text-fill-color:currentColor!important;white-space:normal!important}
+html body.fv-app #fv-mold .md-mat-choice[aria-pressed=true]{border-color:var(--fx-text)!important;box-shadow:inset 0 0 0 1px var(--fx-text);background:var(--fx-hover)!important;color:var(--fx-text)!important}
+#fv-mold .md-mat-choice>.md-mat-sample{width:24px;height:24px}
+#fv-mold .md-mat-choice-text{display:grid;gap:4px;min-width:0}
+#fv-mold .md-mat-choice strong{font:600 11px var(--fx-mono);line-height:1.3;overflow-wrap:anywhere}
+#fv-mold .md-mat-choice small{font:400 10px var(--fx-mono);line-height:1.3;color:var(--fx-muted);overflow-wrap:anywhere}
+#fv-mold .md-mat-context{border-top:1px dotted var(--fx-line-2);margin:18px 0 0;padding-top:15px}
+#fv-mold .md-mat-context-heading h3{font:700 13px var(--fx-mono);margin:0 0 4px}
+#fv-mold .md-mat-context-heading p{margin:0}
+#fv-mold .md-mat-field{display:flex;flex-direction:column;align-items:stretch;gap:7px;margin:14px 0;font-size:11px}
+#fv-mold .md-mat-field>span,#fv-mold .md-mat-palette h4{font:600 11px var(--fx-mono);margin:0}
+#fv-mold .md-mat-field select{max-width:100%;min-width:0;width:100%;padding:7px;border:1px solid var(--fx-line-2);border-radius:6px;background:var(--fx-bg);color:var(--fx-text);font:inherit}
+#fv-mold .md-mat-palette{margin:15px 0}
+#fv-mold .md-mat-swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0 0}
+html body.fv-app #fv-mold .md-mat-swatch{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;padding:6px 2px!important;border:1px solid transparent!important;border-radius:7px!important;background:transparent!important;color:var(--fx-text)!important;-webkit-text-fill-color:currentColor!important;white-space:normal!important}
+html body.fv-app #fv-mold .md-mat-swatch[aria-pressed=true]{border-color:var(--fx-text)!important;background:var(--fx-hover)!important;color:var(--fx-text)!important}
+#fv-mold .md-mat-dot{width:23px;height:23px;flex:none;border:1px solid #0002;border-radius:50%;background:var(--material-color);box-shadow:inset 1px 1px 3px #fff3,inset -2px -2px 3px #0002}
+#fv-mold .md-mat-swatch>span:last-child{font:400 9px var(--fx-mono);line-height:1.3;overflow-wrap:anywhere}
+#fv-mold .md-mat-color-field{flex-direction:row;align-items:center;justify-content:space-between}
+#fv-mold :is(#md-mat-color-row,#ms-mat-color-row) :is(#md-color,#ms-color){width:51px;height:31px;padding:3px;border:1px solid var(--fx-line-2);border-radius:6px;background:transparent}
+#fv-mold .md-mat-making{border-top:1px dotted var(--fx-line-2);margin:17px 0 13px;padding-top:12px}
+#fv-mold .md-mat-change-note{font-size:11px;line-height:1.55;margin:0 0 12px}
+#fv-mold :is(#md-mat-use,#ms-mat-use){width:100%;white-space:normal}
+#fv-mold :is(#md-mat-remove,#ms-mat-remove){font-size:10px;width:100%;margin-top:8px;background:transparent}
+#fv-mold .md-mat-production{border-top:1px solid var(--fx-line-2);padding:12px 0 0;margin-top:14px}
+#fv-mold .md-mat-production>summary{cursor:pointer;font:600 11px var(--fx-mono);line-height:1.4}
+#fv-mold .md-mat-production>.md-material-guide{border:0;border-radius:0;padding:0;margin:10px 0 0}
+#fv-mold .md-mat-production>.md-material-guide>summary,#fv-mold .md-mat-production>.md-material-guide>label:has([data-profile]),#fv-mold .md-mat-production .fv915-material-library,#fv-mold .md-mat-production .md-surface-options{display:none!important}
+#fv-mold .md-mat-production .md-material-guide p{font-size:11px}
+#fv-mold .md-mat-production [data-msg]{font-size:10px!important;max-height:180px;overflow:auto}
+#fv-mold .md-mat-status{font-size:11px;line-height:1.5;margin:12px 0;min-height:0}
+#fv-mold .md-mat-status:empty{display:none}
+@media(max-width:900px){#fv-mold .md-mat-profiles{max-height:230px}#fv-mold .md-mat-choice strong{font-size:10px}#fv-mold .md-mat-family{min-height:64px}}
+
+#fv-mold .md-mat-advanced{margin:12px 0;font-size:11px}#fv-mold .md-mat-advanced>summary{cursor:pointer;font-weight:600;margin-bottom:8px}#fv-mold .md-mat-advanced>label{display:flex;justify-content:space-between;margin-top:10px}#fv-mold .md-mat-advanced>input[type=range]{width:100%;margin:8px 0}

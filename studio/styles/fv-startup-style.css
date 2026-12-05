@@ -1,0 +1,130 @@
+/* This small shell is parsed before fonts, application markup and inline code.
+   Keep the application in layout while its existing styles and controls mount;
+   do not reorder the later stylesheets or change their final cascade. */
+html[data-fv-boot]:not([data-fv-boot="ready"]),
+html[data-fv-boot]:not([data-fv-boot="ready"]) body {
+  background: var(--fv-startup-bg, #211b17) !important;
+  color-scheme: var(--fv-startup-scheme, dark) !important;
+}
+html[data-fv-boot]:not([data-fv-boot="ready"]) body {
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+html[data-fv-boot]:not([data-fv-boot="ready"]) body > :not(#fv-startup) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+html[data-fv-boot]:not([data-fv-boot="ready"]) body > :not(#fv-startup) * {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+#fv-startup {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  display: grid !important;
+  place-items: center !important;
+  margin: 0 !important;
+  padding: 28px !important;
+  overflow: auto !important;
+  isolation: isolate;
+  background: transparent !important;
+  color: var(--fv-startup-ink, #fff8f1) !important;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif !important;
+  text-align: center;
+}
+#fv-startup p { margin: 0; color: inherit; font: inherit; }
+#fv-startup-status { opacity: .78; }
+#fv-startup button {
+  display: inline-block;
+  margin: 22px 0 0;
+  padding: 9px 17px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#fv-startup button:focus-visible, #fv-startup summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+#fv-startup details { margin-top: 18px; text-align: left; }
+#fv-startup summary { cursor: pointer; }
+#fv-startup pre {
+  max-height: 30vh;
+  margin: 10px 0 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: inherit;
+  font: 12px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+#fv-startup [hidden] { display: none !important; }
+#fv-startup::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fv-startup-bg, #211b17);
+  opacity: var(--fv-veil, 1);
+}
+#fv-startup .fv-opening {
+  position: fixed;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  width: min(84vw, 760px);
+}
+#fv-startup-title {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 7px 5px;
+  border: 3px solid currentColor;
+  border-radius: 1px;
+  background: repeating-linear-gradient(90deg, transparent 0 5px, color-mix(in srgb, currentColor 33%, transparent) 5px 6px);
+  mask-image: linear-gradient(90deg, #000 var(--fv-ink-solid, -4%), rgb(0 0 0 / .14) var(--fv-ink-edge, 0%));
+}
+#fv-startup-title strong {
+  font: 900 clamp(33px, 8.6vw, 112px)/1.06 "Arial Black", Arial, sans-serif;
+  letter-spacing: .025em;
+  color: white;
+  -webkit-text-stroke: 3px #191715;
+  paint-order: stroke fill;
+}
+#fv-startup-progress {
+  position: absolute;
+  inset: calc(100% + 14px) 25% auto;
+  height: 2px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+#fv-startup-progress i {
+  display: block;
+  height: 100%;
+  width: var(--fv-ink-edge, 0%);
+  background: currentColor;
+}
+html[data-fv-boot=loading] #fv-startup-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html:is([data-fv-boot=error],[data-fv-boot=waiting]) #fv-startup .fv-startup-content {
+  position: absolute;
+  top: 65%;
+  width: min(90vw, 420px);
+}
+html[data-fv-boot=ready] #fv-startup { pointer-events: none !important; }
+html[data-fv-boot=ready] #fv-startup-status { display: none; }
+html[data-fv-hero-entry] #fv-home-stage .fv-home-main .fv-home-wordmark { opacity: 0 !important; }
+
+html[data-fv-boot=loading] #fv-startup:not([data-aligned]) .fv-opening { visibility:hidden; }

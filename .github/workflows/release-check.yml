@@ -1,0 +1,17 @@
+name: Check FERVOR releases
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build Studio and the company site
+        run: python3 build_fervor.py
+      - name: Build the public demo
+        run: python3 demo/build.py
+      - name: Test assembly and release files
+        run: python3 -m unittest discover -s tests -v
+      - name: Check inline JavaScript in the built pages
+        run: python3 tests/check_scripts.py

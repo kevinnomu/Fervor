@@ -1,0 +1,11 @@
+.fv-record-panel{box-sizing:border-box;width:min(44rem,94vw);max-height:86dvh;overflow:auto;background:var(--fx-bg);color:var(--fx-text);border:1px solid currentColor;border-radius:14px;padding:1.25rem;font:inherit}
+.fv-record-panel::backdrop{background:#0006}
+.fv-record-panel form[method=dialog]{display:flex;justify-content:space-between;align-items:center}
+.fv-record-panel h2{font-family:var(--fx-display),sans-serif;margin:.2rem 0}
+.fv-record-panel :is(button,input,select,textarea){font:inherit;background:var(--fx-bg);color:var(--fx-text);border:1px solid currentColor;border-radius:6px;padding:.38rem .55rem;max-width:100%}
+.fv-record-panel button{border-radius:2rem;cursor:pointer}.fv-record-panel button:disabled{opacity:.5}
+.fv-record-panel label{display:grid;gap:.25rem;margin:.65rem 0}
+.fv-version-split{display:grid;grid-template-columns:minmax(12rem,1.25fr) minmax(9rem,1fr);gap:1rem}
+.fv-version-split select{width:100%;min-height:9rem}.fv-version-split img{width:100%;max-height:11rem;object-fit:contain}
+.fv-version-split p,.fv-record-panel [data-results]{white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:540px){.fv-version-split{grid-template-columns:1fr}.fv-version-split select{min-height:5rem}}

@@ -1,0 +1,12 @@
+.fv-rail-grip {
+  position: sticky; top: 0; z-index: 2; display: grid; place-items: center;
+  align-self: stretch; flex: 0 0 20px; min-height: 20px; width: 100%;
+  color: inherit; background: inherit; cursor: grab; touch-action: none; user-select: none;
+}
+.fv-rail-grip svg { display: block; width: min(34px,78%); height: 9px; border: 1px solid currentColor; opacity: .8; pointer-events: none }
+.fv-rail-grip:focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+.fv-rail-floating { border: 1px dotted currentColor !important; border-radius: 10px; box-shadow: 0 5px 20px #0004; overscroll-behavior: contain }
+.fv-rail-grip:active { cursor: grabbing }
+.fv-rail-slot[data-near] { outline: 2px dotted currentColor; outline-offset: -3px; border-radius: 8px }
+
+.fv-rail-grip svg{border:0!important;width:30px!important;height:12px!important}.fv-rail-resizer[hidden]{display:none!important}.fv-rail-resizer{position:sticky;bottom:0;align-self:flex-end;flex:none;width:25px;min-height:22px;background:var(--fx-panel,#eee);color:var(--fx-text,#222);border:1px solid currentColor;border-radius:5px;cursor:nwse-resize;touch-action:none;z-index:4}.fv-rail-floating{overflow:auto!important}

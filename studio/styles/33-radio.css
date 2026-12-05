@@ -1,0 +1,205 @@
+body {
+ --fv-radio-ink:#262626;
+ --fv-radio-paper:#fbfbfa;
+}
+body.fv-theme-dark {
+ --fv-radio-ink:#ededed;
+ --fv-radio-paper:#171717;
+}
+body.fv-theme-art {
+ --fv-radio-ink:var(--fv-art-radio-ink);
+ --fv-radio-paper:var(--fv-art-radio-paper);
+}
+
+.fv-radio-glyph {
+ display:block;flex:none;color:inherit;stroke:currentColor;fill:none;
+ filter:var(--fv-radio-glyph-filter,none)!important;
+}
+.fv-radio-station {
+ display:inline-flex;align-items:center;gap:6px;font-weight:700;
+ color:inherit;text-decoration:none;
+}
+.fv-radio-station:hover,.fv-radio-fallback:hover {text-decoration:underline;text-underline-offset:3px}
+
+#fervor-home .fv-home-header {position:relative}
+#fervor-home #fv-radio {
+ position:absolute;inset-inline-start:50%;top:50%;translate:-50% -50%;
+ width:max-content;max-width:calc(100vw - 24px);z-index:3;
+ color:var(--fv-radio-ink);text-align:center;font:500 11px/1.45 var(--fx-mono,monospace);
+}
+#fervor-home #fv-radio :is(.fv-radio-line,.fv-radio-actions) {
+ display:flex;align-items:center;justify-content:center;gap:clamp(3px,.7vw,9px);
+}
+#fervor-home #fv-radio .fv-radio-line {flex-wrap:wrap}
+#fervor-home #fv-radio :is(a,button) {
+ appearance:none;color:inherit!important;-webkit-text-fill-color:currentColor!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ font:inherit!important;letter-spacing:normal!important;white-space:nowrap;
+ text-decoration:none;cursor:pointer;min-height:26px;padding:3px 2px!important;
+}
+#fervor-home #fv-radio .fv-radio-station {font-weight:700!important}
+#fervor-home #fv-radio .fv-radio-station svg {width:15px;height:15px}
+#fervor-home #fv-radio :is(a,button):is(:hover,:focus-visible,[aria-pressed="true"]) {
+ text-decoration:underline;text-underline-offset:4px;
+}
+body.fv-theme-art #fervor-home #fv-radio {
+ text-shadow:0 1px 5px #000,0 0 9px #000c;
+ --fv-radio-glyph-filter:drop-shadow(0 1px 2px #000);
+}
+#fervor-home #fv-radio .fv-radio-meta {
+ position:absolute;top:100%;left:50%;translate:-50% 0;
+ width:max-content;max-width:calc(100vw - 24px);
+}
+#fervor-home #fv-radio .fv-radio-status {margin:2px 0 0;opacity:.85;font-size:10px}
+#fervor-home #fv-radio .fv-radio-fallback {display:inline-block;text-decoration:underline;min-height:21px}
+@media(max-width:700px) {
+ body.fervor-home-open #fervor-home .fv-home-header:has(#fv-radio) {margin-bottom:24px}
+ #fervor-home #fv-radio {top:calc(100% + 1px);translate:-50% 0;font-size:10px}
+}
+@media(max-width:320px) {
+ body.fervor-home-open #fervor-home .fv-home-header:has(#fv-radio) {margin-bottom:48px}
+}
+
+.fv-radio-switch {position:relative;flex:none;color:var(--fv-radio-ink)}
+.fv-radio-switch button.fv-radio-icon {
+ display:grid;place-items:center;box-sizing:border-box;min-width:34px;min-height:34px;padding:4px!important;
+ color:var(--fv-radio-ink)!important;background:var(--fv-radio-paper)!important;
+ border:1px dotted currentColor!important;border-radius:50%!important;box-shadow:none!important;cursor:pointer;
+}
+.fv-radio-switch button.fv-radio-icon:is(:hover,[aria-expanded="true"],[data-active="live"],[data-active="bulletin"]) {
+ background:color-mix(in srgb,var(--fv-radio-paper),var(--fv-radio-ink) 14%)!important;
+ border-style:solid!important;
+}
+.fv-radio-switch button.fv-radio-icon[data-active]:not([data-active=""])::after {
+ content:"";position:absolute;inset-block-start:3px;inset-inline-end:3px;
+ width:5px;height:5px;border-radius:50%;background:currentColor;pointer-events:none;
+}
+.fv-radio-panel {
+ position:absolute;z-index:30;inset-block-start:calc(100% + 8px);inset-inline-end:0;
+ translate:var(--fv-radio-shift,0px) 0;
+ box-sizing:border-box;width:min(292px,calc(100vw - 24px));max-height:64dvh;
+ overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+ padding:12px;background:var(--fv-radio-paper);color:var(--fv-radio-ink);
+ border:1px dotted color-mix(in srgb,currentColor 52%,transparent);border-radius:10px;
+ box-shadow:0 8px 25px #0004;font:600 12px/1.4 var(--fx-mono,monospace);
+ text-align:start;cursor:default;
+}
+.fv-radio[hidden],.fv-radio [hidden],.fv-radio-panel[hidden],.fv-radio-panel [hidden],
+#stitch-lab :is(#raster-width-controls,#vector-width-controls,#garment-preset-scope)[hidden] {display:none!important}
+.fv-radio-panel .fv-radio-line {display:grid;gap:9px}
+.fv-radio-panel .fv-radio-actions {
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:stretch;
+}
+.fv-radio-panel .fv-radio-actions:has(.fv-radio-pause[hidden]) {grid-template-columns:repeat(2,minmax(0,1fr))}
+:is(#fervor-home,#stitch-lab,#fervor-vector,#fervor-compose,#fervor-radar,#fv-art-viewer) .fv-radio-panel .fv-radio-actions button {
+ appearance:none;display:grid;place-items:center;min-width:0;min-height:32px!important;
+ height:auto!important;padding:5px 6px!important;white-space:normal;
+ background:transparent!important;color:var(--fv-radio-ink)!important;-webkit-text-fill-color:currentColor!important;
+ border:1px solid color-mix(in srgb,currentColor 32%,transparent)!important;border-radius:6px!important;
+ font:inherit!important;letter-spacing:normal!important;box-shadow:none!important;cursor:pointer;
+}
+:is(#fervor-home,#stitch-lab,#fervor-vector,#fervor-compose,#fervor-radar,#fv-art-viewer) .fv-radio-panel .fv-radio-actions button:hover {
+ background:color-mix(in srgb,var(--fv-radio-paper),var(--fv-radio-ink) 12%)!important;
+}
+:is(#fervor-home,#stitch-lab,#fervor-vector,#fervor-compose,#fervor-radar,#fv-art-viewer) .fv-radio-panel .fv-radio-actions button[aria-pressed="true"] {
+ background:var(--fv-radio-ink)!important;color:var(--fv-radio-paper)!important;
+}
+:is(#fv-radio,.fv-radio-panel,.fv-radio-switch) :is(a,button,summary):focus-visible {
+ outline:2px solid currentColor;outline-offset:2px;
+}
+:is(#fv-radio,.fv-radio-panel) .fv-radio-pause {display:grid;place-items:center;aspect-ratio:1}
+.fv-radio-panel :is(.fv-radio-status,.fv-radio-fallback) {font-size:11px}
+.fv-radio-panel p {margin:7px 0 0}
+.fv-radio-panel .fv-radio-guide {margin-top:8px;padding-top:2px;border-top:1px dotted color-mix(in srgb,currentColor 34%,transparent)}
+.fv-radio-panel .fv-radio-fallback {display:inline-block;margin-top:7px;color:inherit}
+#fv-art-viewer .fv-radio-panel {inset-block-start:auto;inset-block-end:calc(100% + 8px)}
+#fv-art-viewer #fv-art-puzzle .fv-radio-panel {inset-block-start:calc(100% + 8px);inset-block-end:auto}
+#fv-arcade .fv-arcade-head .fv-radio-switch {margin-inline-start:auto;order:1}
+#fv-arcade .fv-arcade-head .fv-arcade-exit {order:2}
+
+.fv-radio-status:empty,.fv-radio-schedule-status:empty {display:none}
+.fv-radio-now {margin:4px 0;font-weight:700;overflow-wrap:anywhere}
+#fv-radio .fv-radio-guide {width:min(340px,calc(100vw - 24px))}
+.fv-radio-schedule {text-align:start}
+#fv-radio .fv-radio-schedule {text-align:center}
+.fv-radio-schedule summary {
+ width:max-content;max-width:100%;padding-block:5px;cursor:pointer;list-style:disclosure-closed;
+}
+#fv-radio .fv-radio-schedule summary {margin-inline:auto}
+
+:is(#fv-radio,.fv-radio-panel) button[data-radio-disclosure]{
+ display:inline-grid;place-items:center;width:28px;min-width:28px;height:30px;padding:0!important;
+ border:0!important;background:transparent!important;box-shadow:none!important;color:inherit;cursor:pointer}
+:is(#fv-radio,.fv-radio-panel) button[data-radio-disclosure][aria-expanded=true] svg{transform:rotate(180deg)}
+:is(#fv-radio,.fv-radio-panel) [hidden]{display:none!important}
+
+html body :is(#fv-radio,.fv-radio-panel) .fv-radio-schedule>summary{
+ display:block!important;width:fit-content!important;min-height:0!important;margin-inline:auto;
+ padding:5px 0!important;list-style:none!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;cursor:pointer}
+.fv-radio-schedule>summary::-webkit-details-marker{display:none}
+
+.fv-radio-schedule-body {margin-top:3px;text-align:start}
+#fv-radio .fv-radio-schedule-body {
+ padding:9px 12px;border:1px dotted currentColor;border-radius:7px;
+ background:var(--fv-radio-paper);box-shadow:0 6px 24px #0002;
+}
+.fv-radio-schedule-body a {color:inherit}
+.fv-radio-schedule-body>small {font-size:10px;opacity:.75}
+.fv-radio-list {max-height:min(235px,33dvh);overflow:auto;overscroll-behavior:contain;list-style:none;margin:4px 0;padding:0}
+.fv-radio-list li {display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px;padding:4px 0;border-bottom:1px dotted color-mix(in srgb,currentColor 26%,transparent)}
+.fv-radio-list time {font-variant-numeric:tabular-nums;opacity:.8}
+.fv-radio-list span {overflow-wrap:anywhere}
+
+.fv-art-listen,#fv-art-viewer [data-view="listen"] {border-radius:999px!important}
+:is(#fervor-home,#fervor-vector,#fervor-compose,#fervor-radar,#fv-art-viewer,#fv-project-files) :is(button,input,select,summary) {
+ font-family:var(--fx-mono,monospace)!important;
+}
+
+.fv-radio-timer{position:relative;display:inline-flex;justify-content:center;align-items:center;gap:3px;min-width:26px;min-height:28px;cursor:pointer;color:inherit;border-radius:99px}
+.fv-radio-timer:focus-within,.fv-radio-timer:hover{outline:1px dotted currentColor;outline-offset:-1px}
+.fv-radio-timer select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.fv-radio-timer output{white-space:nowrap;font:inherit;font-size:10px;font-variant-numeric:tabular-nums}
+.fv-radio-timer output:empty{display:none}
+.fv-radio-panel .fv-radio-actions,.fv-radio-panel .fv-radio-actions:has(.fv-radio-pause[hidden]){display:flex;align-items:center;flex-wrap:wrap}
+.fv-radio-panel .fv-radio-actions [data-radio-mode]{flex:1}
+
+#fervor-home #fv-radio [data-radio-mode],.fv-radio-panel .fv-radio-actions [data-radio-mode] {
+ appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+ min-height:30px;border:1px solid color-mix(in srgb,currentColor 38%,transparent)!important;
+ border-radius:99px;padding:4px 9px!important;text-decoration:none!important;font:600 11px/1.25 var(--fx-mono,monospace)!important;
+}
+:is(#fv-radio,.fv-radio-panel) [data-radio-mode]::before {content:'';width:7px;height:8px;flex:none;background:currentColor;clip-path:polygon(8% 0,100% 50%,8% 100%)}
+:is(#fv-radio,.fv-radio-panel) [data-playing=true]::before {clip-path:polygon(0 0,35% 0,35% 100%,0 100%,0 0,65% 0,100% 0,100% 100%,65% 100%,65% 0)}
+#fervor-home #fv-radio [data-playing=true],.fv-radio-panel [data-playing=true] {border-color:currentColor!important}
+#fv-radio .fv-radio-quiet {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+#fervor-home .fv-home-mobile-radio {display:none}
+@media(max-width:900px) {
+ html body.fervor-home-open #fervor-home .fv-home-header:has(#fv-radio) {
+   margin-bottom:0!important;min-height:54px!important;
+ }
+ html body #fervor-home .fv-home-header > #fv-radio {display:none!important}
+ #fervor-home .fv-home-mobile-radio {
+   display:block;position:absolute;inset-inline-start:50%;top:50%;transform:translate(-50%,-50%);z-index:6;
+ }
+ #fervor-home .fv-home-mobile-radio > button {
+   display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 10px!important;
+   border-radius:999px!important;font:600 11px/1.2 var(--fx-mono,monospace)!important;
+ }
+ #fervor-home .fv-home-mobile-radio .fv-radio-panel {
+   inset-inline-start:0;inset-inline-end:auto;top:calc(100% + 3px);text-align:start;
+ }
+}
+
+html body #fervor-home .fv-home-header #fv-home-connection {
+ position:absolute;inset-inline-start:max(8px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);
+ display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0!important;
+ border:0!important;background:transparent!important;box-shadow:none!important;z-index:4;cursor:help;
+}
+html body #fervor-home .fv-home-header #fv-theme-toggle {
+ display:grid!important;place-items:center;box-sizing:border-box;flex:none;
+ width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;
+ padding:0!important;border:2px dotted currentColor!important;border-radius:50%!important;
+}
+html body #fervor-home .fv-home-header #fv-theme-toggle svg {display:block}

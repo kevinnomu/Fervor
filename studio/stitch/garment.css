@@ -1,0 +1,33 @@
+#garment-fields:not([hidden]){display:grid;gap:7px;border-bottom:1px dotted var(--sl-line-2);padding-bottom:10px;margin-bottom:8px}
+#garment-fields input[type="number"]{width:76px}
+#garment-fields input[type="color"]{width:48px;height:25px;padding:2px}
+#garment-measure,#garment-hoops-menu small{font:inherit;font-size:11px;color:var(--sl-muted)}
+#garment-surface{position:absolute;inset:0;z-index:2;cursor:grab;touch-action:none;outline-offset:-3px}
+#garment-surface[data-tool="place"]{cursor:move}
+#garment-surface:active{cursor:grabbing}
+#stitch-lab .garment-tool,#garment-hint{display:none}
+#stitch-lab.sl-garment #fv22-toolrail .garment-tool{
+  display:flex;flex-flow:column nowrap;align-items:center;justify-content:center;gap:3px;
+  width:100%;min-width:0;box-sizing:border-box;padding:5px 1px;line-height:1.15;white-space:nowrap
+}
+#stitch-lab #fv22-toolrail .garment-tool svg{display:block;flex:none;width:20px;height:20px;margin:0}
+#stitch-lab #fv22-toolrail .garment-tool span{display:block;max-width:100%;font:inherit;text-align:center}
+
+#stitch-lab.sl-garment .garment-tool[aria-pressed="true"]{background:var(--sl-accent);color:var(--sl-ink)}
+#stitch-lab.sl-garment .sl-tool[data-tool].chosen{background:transparent;color:var(--sl-muted)}
+#stitch-lab.sl-garment .sl-ruler,#stitch-lab.sl-garment #fv-note-layer,body #stitch-lab.sl-garment .sl-empty,#stitch-lab.sl-garment #edit-hint,#stitch-lab.sl-garment #sl-fit-hoop{display:none}
+#stitch-lab.sl-garment #garment-hint{display:block;position:absolute;top:12px;left:14px;z-index:3;pointer-events:none;font:inherit;font-size:11px;line-height:1.4;color:var(--sl-text);background:var(--sl-glass);border-radius:12px;padding:4px 9px}
+#stitch-lab #garment-hoops{display:inline-flex;align-items:center;gap:6px}
+#stitch-lab #garment-hoops-menu{left:0;top:calc(100% + 6px);right:auto;max-width:calc(100vw - 20px);width:250px}
+.garment-hoop-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:7px 0}
+#garment-hoops-menu input[type="text"]{width:135px}
+#stitch-lab #garment-hoops-menu[hidden],#stitch-lab #garment-fields[hidden],#stitch-lab #garment-surface[hidden]{display:none}
+@media(max-width:800px){#stitch-lab .garment-hoops-wrap{position:static}#stitch-lab #garment-hoops-menu{left:10px}#garment-hint{max-width:65%}}
+
+/* Product-only preview; the archived pose UI stays in source for legacy compatibility. */
+#stitch-lab :is(#fv83-pose-tool,#fv8-pose-toggle,.fv8-pose,#garment-tool-drape){display:none!important}
+#stitch-lab label:has(#garment-show-mannequin){display:none!important}
+#stitch-lab #garment-hoops-menu{position:fixed!important;z-index:9000!important;right:auto!important;bottom:auto!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;overflow:auto!important;box-sizing:border-box;width:270px}
+#stitch-lab #garment-hoops-menu .garment-hoop-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#stitch-lab #garment-hoops-menu .garment-hoop-actions button{white-space:normal;min-width:0}
+

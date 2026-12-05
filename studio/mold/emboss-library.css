@@ -1,0 +1,27 @@
+
+.fv-relief-grid,.fv-font-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 14px}.fv-relief-tile,.fv-font-tile{min-width:0!important;min-height:62px!important;padding:8px 5px!important;border:1px solid var(--fv-control-muted,#999)!important;border-radius:9px!important;background:var(--fv-control-paper,#fff)!important;color:var(--fv-control-ink,#111)!important;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px!important;line-height:1.25!important;white-space:normal!important;cursor:pointer}.fv-relief-tile img{height:38px;width:52px;object-fit:contain;filter:brightness(0)}.fv-relief-tile[aria-pressed=true],.fv-font-tile[aria-pressed=true]{outline:2px solid var(--fv-control-ink,#111);outline-offset:-2px}.fv-font-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fv-font-tile{font-size:15px!important;min-height:44px!important;justify-content:center}.fv-emboss-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fv-emboss-pair input{width:100%;min-width:0;box-sizing:border-box}.fv-aspect{display:flex!important;align-items:center;gap:8px}.fv-aspect input{width:auto!important}body[data-theme=dark] .fv-relief-tile img,body[data-theme=art] .fv-relief-tile img,html[data-theme=dark] .fv-relief-tile img,html[data-theme=art] .fv-relief-tile img{filter:none}
+body.fv-theme-dark .fv-relief-tile img,body.fv-theme-art .fv-relief-tile img{filter:none}.fv-relief-tile img{filter:none!important;background:#302c28;border-radius:5px;padding:3px}
+html body.fv-app #fv-mold button.fv-font-tile:not(#fv-font-legacy){font-family:var(--fv-font-family)!important}
+.fv-picker-drawer{border:1px solid var(--fx-line-2);border-radius:9px;padding:10px;margin:10px 0}.fv-picker-drawer summary{font-size:12px;cursor:pointer;font-weight:600}.fv-picker-drawer .fv-relief-grid,.fv-picker-drawer .fv-font-grid{margin-bottom:0}
+
+#fv-mold .fv-letter-layout{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#fv-mold .fv-letter-layout[hidden]{display:none!important}#fv-mold .fv-letter-layout canvas{grid-column:1/-1;width:100%;height:auto;max-height:110px;border-radius:6px;background:#302c28}#fv-mold .fv-letter-layout label{display:grid;gap:4px;font-size:11px;min-width:0}#fv-mold .fv-letter-layout label:first-of-type{grid-column:1/-1}#fv-mold .fv-letter-layout input,#fv-mold .fv-letter-layout select{min-width:0;width:100%;box-sizing:border-box}#fv-mold #md-mark-word,#fv-mold #ms-text{width:100%;min-height:64px;resize:vertical;box-sizing:border-box;background:var(--fv-control-paper,#222);color:var(--fv-control-ink,#eee);border:1px solid var(--fx-line-2,#888);padding:8px;border-radius:6px;font:inherit}
+
+/* 9.0.1 visual relief library: full mask preview and three-column thumbnail cards. */
+#fv-mold .fv-relief-preview{display:block;margin:10px 0 12px;min-width:0;}
+#fv-mold .fv-relief-preview-image,#fv-mold .fv-relief-thumb{box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#182224;border:1px solid #727779;border-radius:6px;}
+#fv-mold .fv-relief-preview-image{height:clamp(95px,15vh,155px);padding:10px;}
+#fv-mold .fv-relief-preview-image img{width:100%;height:100%;object-fit:contain;filter:none!important;}
+#fv-mold .fv-relief-preview figcaption{margin-top:7px;font-size:11px;line-height:1.45;color:var(--fx-muted);overflow-wrap:anywhere;}
+#fv-mold .fv-relief-pattern-label{font-weight:700;font-size:12px;margin:7px 0;}
+#fv-mold .fv-relief-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:320px;overflow-y:auto;padding:2px;margin:0 0 8px;box-sizing:border-box;}
+#fv-mold .fv-relief-grid[hidden]{display:none!important;}
+html body.fv-app #fv-mold .fv-relief-grid>.fv-relief-tile{display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:5px;min-width:0!important;min-height:79px!important;padding:4px!important;border:1px solid var(--fx-line-2)!important;border-radius:8px!important;background:var(--fx-raise)!important;color:var(--fx-text)!important;outline:none;}
+#fv-mold .fv-relief-thumb{height:45px;padding:3px;}
+#fv-mold .fv-relief-tile .fv-relief-thumb img{width:100%;height:100%;object-fit:contain;filter:none!important;background:transparent;padding:0;border-radius:0;}
+#fv-mold .fv-relief-tile span{text-align:center;white-space:normal;overflow-wrap:anywhere;min-height:2.3em;line-height:1.2;font-size:10px;}
+html body.fv-app #fv-mold .fv-relief-grid>.fv-relief-tile[aria-pressed=true]{border:2px solid var(--fx-accent)!important;padding:3px!important;box-shadow:inset 0 0 0 1px var(--fx-accent);font-weight:700;}
+#fv-mold .fv-picker-drawer:has(>.fv-relief-grid){min-width:0;box-sizing:border-box;padding:8px;}
+#fv-mold .fv-picker-drawer[hidden]{display:none!important;}
+
+/* Keep relief results in the inspector as well as the workspace footer. */
+#fv-mold .fv-relief-feedback{margin:7px 0 10px;padding:8px 10px;border:1px solid var(--fx-line-2);border-radius:7px;color:var(--fx-text);font-size:11px;line-height:1.45;overflow-wrap:anywhere;}

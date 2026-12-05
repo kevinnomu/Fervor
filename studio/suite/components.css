@@ -1,0 +1,62 @@
+/* Extend the established 7.2 component language; native studio controls own their paint. */
+body{--fv-control-paper:var(--fx-bg);--fv-control-ink:var(--fx-text);--fv-control-muted:var(--fx-muted);--fv-control-accent:var(--fx-accent);--fv-control-on-accent:var(--fx-ink);--fv-disabled-ink:#686868}
+body.fv-theme-dark{--fv-disabled-ink:#b7b7b7}
+#fv-art-viewer,#fv-art-puzzle,#fv-art-bar{--fv-control-paper:#211b17;--fv-control-ink:#fff7ef;--fv-control-muted:#ded2c7;--fv-control-accent:#fff2e6;--fv-control-on-accent:#211b17;--fv-disabled-ink:#b7a99d}
+/* New dialogs reuse the original Project Files frame, typography and frosted Art surface. */
+html body dialog.fv-app-dialog{max-width:var(--fv-dialog-width,min(620px,calc(100vw - 28px)));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;background:var(--fx-bg);color:var(--fx-text);border:1px dotted var(--fv-frame-line);border-radius:0;padding:22px;font:13px/1.5 var(--fx-mono);box-shadow:0 24px 90px #0007}
+html body.fv-theme-art dialog.fv-app-dialog{background:rgba(37,32,27,.94);border-color:#9d8572;color:#fff0e3;backdrop-filter:var(--fv-art-frost)}
+html body dialog.fv-app-dialog::backdrop{background:#0006;backdrop-filter:blur(3px)}
+.fv-app-dialog form{margin:0}.fv-app-dialog header,.fv-app-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:12px}.fv-app-dialog h2{font:500 24px/1.1 var(--fx-display);margin:0}.fv-app-dialog label{display:grid;gap:8px;margin:20px 0}
+html body .fv-app-dialog :is(input,select,textarea){width:100%;box-sizing:border-box;min-height:36px;padding:8px 10px;border:1px solid var(--fx-line-2);border-radius:8px;color:var(--fx-text)!important;-webkit-text-fill-color:currentColor!important;background:var(--fx-bg)!important;font:13px/1.45 var(--fx-mono);color-scheme:light}
+html body:is(.fv-theme-dark,.fv-theme-art) .fv-app-dialog :is(input,select,textarea){color-scheme:dark}
+html body .fv-app-dialog button{color:var(--fx-text)!important;-webkit-text-fill-color:currentColor!important;background:var(--fx-bg)!important;border:1px solid var(--fx-line-2);border-radius:999px;padding:7px 12px;font:600 13px/1.45 var(--fx-mono);min-height:34px;cursor:pointer}
+html body .fv-app-dialog button:is([data-primary],[aria-pressed=true],[aria-selected=true]){background:var(--fx-accent)!important;color:var(--fx-ink)!important;border-color:var(--fx-accent)}
+html body .fv-app-dialog button:disabled{color:var(--fv-disabled-ink)!important;cursor:default}
+.fv-app-dialog [role=status]{color:var(--fx-poor-c);max-width:420px}.fv-app-dialog footer{justify-content:flex-end;margin-top:22px}
+/* Icon visibility is a repair, independent of type, border, radius and surface styling. */
+html body.fv-app :is(button,summary,a,[role=button],label.fv-radio-timer) svg:not(#fv-legacy-icon),html body.fv-app :is(button,summary,a,[role=button],label.fv-radio-timer) svg *:not(#fv-legacy-icon){color:inherit!important;stroke:currentColor!important;-webkit-text-fill-color:currentColor!important}
+html body.fv-app :is(button,summary,[role=button],input,select,textarea,a):focus-visible:not(.fv-art-puzzle-piece){outline:2px solid var(--fv-focus)!important;outline-offset:2px}
+html body.fv-app .fv-radio-timer{color:inherit!important;-webkit-text-fill-color:currentColor!important;display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;position:relative;border:1px dotted currentColor!important;border-radius:50%;background:transparent}
+html body.fv-app .fv-radio-timer svg{width:17px;height:17px;opacity:1!important;visibility:visible!important}html body.fv-app .fv-radio-timer select{position:absolute;inset:0;width:100%;height:100%;opacity:0!important;cursor:pointer}html body.fv-app .fv-radio-timer output:empty{display:none}
+html body.fv-app input:is([type=checkbox],[type=radio]){appearance:auto!important;-webkit-appearance:auto!important;accent-color:var(--fx-accent);width:16px!important;height:16px!important;min-width:16px;flex:none;padding:0!important;box-shadow:none!important}
+html body.fv-app .fv8-pose label:has(>input[type=checkbox]){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;min-height:32px!important;text-align:left!important;grid-column:1/-1}
+.fv-canvas-note .fv-note-pin{background:var(--note-color)!important;color:var(--note-ink,#211b17)!important}.fv-canvas-note textarea{background:var(--note-color)!important;color:var(--note-ink,#211b17)!important}
+html body.fv-app .fv83-top :is(.fv85-brand,.fv85-workspace-slot,.fv85-app-actions) :is(button,summary){color:var(--fx-text)!important;-webkit-text-fill-color:currentColor!important;background:var(--fx-bg)!important}
+html body.fv-app .fv83-top .fv83-export,html body.fv-app .fv83-top [data-workspace-target][aria-current=page]{background:var(--fx-accent)!important;color:var(--fx-ink)!important;border-color:var(--fx-accent)!important}
+html body.fv-app .fv83-top :is(.fv85-brand,.fv85-workspace-slot,.fv85-app-actions) :is(button,summary):disabled{color:var(--fv-disabled-ink)!important;cursor:default}
+html body.fv-app .fv83-top .fv83-home{background:transparent!important}
+/* Reuse the original contact shadow, with no blanket shape or font override. */
+html body.fv-app :is(.fv83-save,.fv83-export,.fv-app-dialog button[data-primary],.fv85-create-project){box-shadow:inset 0 1px var(--fv-control-top),0 1px var(--fv-control-edge),0 2px 2px var(--fv-control-floor)}
+html body.fv-app :is(.fv83-save,.fv83-export,.fv-app-dialog button[data-primary],.fv85-create-project)[data-fv-contact]{box-shadow:inset 0 2px 4px var(--fv-control-contact),inset 0 1px var(--fv-control-edge)}
+@media(prefers-reduced-motion:reduce){html body.fv-app *{scroll-behavior:auto!important}}
+
+/* Legacy selectors predate the shared shell. Resolve ink and paper together at each studio,
+   without overriding its original type, dimensions, radius, borders or contact feedback. */
+html body.fv-app :is(#fervor-vector,#fervor-bay,#fv8-fabrication,#fv-mold) .fv83-top :is(.fv85-brand,.fv85-workspace-slot,.fv85-app-actions) :is(button,summary){color:var(--fx-text)!important;-webkit-text-fill-color:currentColor!important;background-color:var(--fx-bg)!important;opacity:1!important}
+html body.fv-app :is(#fervor-vector,#fervor-bay,#fv8-fabrication,#fv-mold) .fv83-top :is(.fv83-export,[data-workspace-target][aria-current=page]){background-color:var(--fx-accent)!important;color:var(--fx-ink)!important;border-color:var(--fx-accent)!important}
+html body.fv-app :is(#fervor-vector,#fervor-bay,#fv8-fabrication,#fv-mold) .fv83-top :is(.fv85-brand,.fv85-workspace-slot,.fv85-app-actions) :is(button,summary):disabled{color:var(--fv-disabled-ink)!important}
+html body.fv-app :is(#fervor-vector,#fervor-bay,#fv8-fabrication,#fv-mold) .fv83-top .fv83-home{background:transparent!important}
+html body.fv-app #fervor-vector.fv-app-studio{--vv-ink:var(--fx-text);--vv-muted:var(--fx-muted);--vv-paper:var(--fx-bg);--vv-panel:var(--fx-bg);--vv-surface:var(--fx-hover);--vv-line:var(--fx-line-2)}
+html body.fv-app #fervor-vector :is(.fvv-tools button,.fvv-stage,.fvv-stage-actions button,.fvv-project-bar button){color:var(--fx-muted)!important;-webkit-text-fill-color:currentColor!important}
+html body.fv-app #fervor-vector :is(.fvv-tools button.active,.fvv-stage.active,.fvv-project-bar button){color:var(--fx-text)!important}
+html body.fv-app #fv-mold :is(button,summary){background-color:var(--fx-bg)!important;color:var(--fx-text)!important;-webkit-text-fill-color:currentColor!important}
+html body.fv-app #fv-mold :is(.ms-tools button,.ms-inspector-tabs button,.ms-subnav button,#ms-tabs button,#ms-add){background-color:transparent!important}
+html body.fv-app #fv-mold :is(button,summary):is([aria-pressed=true],[aria-selected=true],.chosen,.primary,[data-primary]){background-color:var(--fx-accent)!important;color:var(--fx-ink)!important}
+html body.fv-app #fv-mold .ms-inspector-tabs button[aria-pressed=true]{background:transparent!important;color:var(--fx-text)!important}
+html body.fv-app #fv8-fabrication :is(button,summary){background-color:var(--fx-bg)!important;color:var(--fx-text)!important;-webkit-text-fill-color:currentColor!important}
+html body.fv-app #fv8-fabrication :is(.fv8-fab-tools button,.fv8-fab-views button,.fv8-fab-history button,.fv8-fab-inspector-tabs button){background-color:transparent!important}
+html body.fv-app #fv8-fabrication :is(.fv8-fab-tools button,.fv8-fab-views button)[aria-pressed=true]{background-color:var(--fx-accent)!important;color:var(--fx-ink)!important}
+html body.fv-app :is(#fv-mold,#fv8-fabrication) button:disabled{color:var(--fv-disabled-ink)!important;opacity:1!important}
+html body.fv-app :is(#fervor-vector,#fervor-bay,#fv8-fabrication,#fv-mold) .fv83-menu button:is(.active,[aria-pressed=true],[aria-selected=true]){background:var(--fx-accent)!important;color:var(--fx-ink)!important}
+html body.fv-app :is(#fervor-vector,#fervor-bay,#fv8-fabrication,#fv-mold) .fv-radio-panel :is(button,summary){background:var(--fx-bg)!important;color:var(--fx-text)!important}
+html body.fv-app :is(#fervor-vector,#fervor-bay,#fv8-fabrication,#fv-mold) .fv-radio-panel [aria-pressed=true]{background:var(--fx-accent)!important;color:var(--fx-ink)!important}
+html body.fv-app #fv-mold :is(.fv83-top .fv83-export,.fv83-top [data-workspace-target][aria-current=page]),html body.fv-app #fv8-fabrication :is(.fv83-top .fv83-export,.fv83-top [data-workspace-target][aria-current=page]){background:var(--fx-accent)!important;color:var(--fx-ink)!important}
+
+html body.fv-app #fervor-vector .fvv-tools button.active{background:var(--fx-accent)!important;color:var(--fx-ink)!important}
+html body.fv-app #fv-mold .fv83-docbar #ms-tabs>button{color:var(--fx-muted)!important;background:transparent!important}
+html body.fv-app #fv-mold .fv83-docbar #ms-tabs>button:is([aria-selected=true],.chosen){background:var(--fx-raise)!important;color:var(--fx-text)!important}
+html body.fv-app #fv-mold .ms-inspector-tabs button:is([aria-pressed=true],[aria-selected=true]){background:transparent!important;color:var(--fx-text)!important}
+
+html body.fv-app #fv-mold .fv83-docbar #ms-tabs button{background:transparent!important;color:var(--fx-muted)!important}
+html body.fv-app #fv-mold .fv83-docbar #ms-tabs button[aria-selected=true]{color:var(--fx-text)!important}
+html body.fv-app #fv-mold #ms-subnav button[aria-pressed=true]{background:transparent!important;color:var(--fx-text)!important}

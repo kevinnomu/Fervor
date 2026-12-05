@@ -1,0 +1,40 @@
+/* Art tools stay grouped; every original command keeps its own handler. */
+html body #fv-art-viewer .fv-art-gallery-bottom{width:min(1080px,calc(100vw - 32px))!important;max-width:calc(100vw - 24px)!important;max-height:80dvh!important;overflow:visible!important;padding:14px 16px!important;gap:10px!important;align-items:stretch!important}
+html body #fv-art-viewer .fv-art-gallery-bottom>.fv-art-gallery-meta{box-sizing:border-box;padding:0 40px!important;gap:2px!important}
+html body #fv-art-viewer #fv-art-full-feed[hidden]{display:none!important}
+html body #fv-art-viewer .fv-art-controls{display:flex!important;flex-direction:column;gap:10px!important;width:100%!important;align-items:stretch!important;flex-wrap:nowrap!important}
+html body #fv-art-viewer :is(.fv84-view-primary,.fv84-view-secondary){display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;flex-wrap:wrap}
+html body #fv-art-viewer .fv84-view-secondary{border-top:1px dotted var(--art-line);padding-top:10px}
+html body #fv-art-viewer .fv84-view-secondary .fv-view-group{flex:none}
+html body #fv-art-viewer .fv84-view-secondary .fv-view-group[hidden]{display:none!important}
+html body #fv-art-viewer .fv-art-controls button{min-height:34px!important;font-size:11px!important;padding:6px 10px!important}
+html body #fv-art-viewer .fv-art-controls [data-view=listen]{max-width:none!important}
+html body #fv-art-viewer .fv84-more-button{border:0;border-radius:999px;color:var(--art-text);background:transparent;font:600 12px var(--fx-mono);cursor:pointer}
+html body #fv-art-viewer .fv84-more-button[aria-expanded=true]{background:var(--art-hover)}
+html body #fv-art-viewer>.fv84-more-panel{position:absolute;z-index:35;box-sizing:border-box;border:1px solid var(--art-line);border-radius:12px;padding:8px;background:rgba(26,20,19,.97);color:var(--art-text);box-shadow:0 12px 35px #0006;overflow:auto;overscroll-behavior:contain;backdrop-filter:blur(18px)}
+html body #fv-art-viewer>.fv84-more-panel[hidden]{display:none!important}
+html body #fv-art-viewer .fv84-menu-actions{display:grid;gap:2px}
+html body #fv-art-viewer .fv84-menu-actions+.fv84-menu-actions:not(:empty){margin-top:7px;padding-top:7px;border-top:1px dotted var(--art-line)}
+html body #fv-art-viewer .fv84-menu-actions>button{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;text-align:left;white-space:normal;border:0;border-radius:6px;background:transparent;padding:8px 10px;color:var(--art-text);font:500 12px/1.4 var(--fx-mono)}
+html body #fv-art-viewer .fv84-menu-actions>button:hover{background:var(--art-hover)}
+html body #fv-art-viewer .fv84-menu-actions svg{width:18px;height:18px;flex:none;stroke:currentColor}
+html body #fv-art-viewer .fv84-radio-label{font:inherit}
+html body #fv-art-viewer .fv-art-gallery-bottom>.fv84-art-close,html body #fervor-home #fv-art-bar>.fv84-art-close{position:absolute!important;top:10px!important;right:10px!important;left:auto!important;bottom:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;margin:0!important;padding:0!important;border:1px solid var(--art-line)!important;border-radius:999px!important;color:var(--art-text)!important;background:var(--art-group)!important;z-index:5;cursor:pointer}
+html body #fv-art-viewer .fv84-art-close svg,html body #fervor-home #fv-art-bar>.fv84-art-close svg{width:17px;height:17px;stroke:currentColor}
+html body #fervor-home #fv-art-bar>.fv-art-gallery-meta{box-sizing:border-box;max-width:100%;padding:0 42px}
+html body #fv-art-viewer :is(#fv-art-viewer-context,#fv-art-view-options){max-height:48dvh!important;overflow:auto!important;overscroll-behavior:contain}
+/* The halo belongs to an unmatched silhouette, never over the picture itself. */
+html body #fv-art-puzzle .fv-puzzle-group{filter:drop-shadow(0 0 1px #fff9) drop-shadow(0 0 7px #fff5) drop-shadow(0 2px 2px #0009)}
+@media(hover:hover){html body #fv-art-puzzle .fv-puzzle-group:has(.fv-art-puzzle-piece:hover){filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px #fffc) drop-shadow(0 0 24px #fff5)}}
+html body #fv-art-puzzle .fv-puzzle-group:is(.fv-puzzle-selected,.fv-puzzle-dragging,.fv-puzzle-magnetic,:focus-within){filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px #fffc) drop-shadow(0 0 24px #fff5)}
+html body #fv-art-puzzle .fv-puzzle-group:is(.fv-puzzle-joined,.fv-puzzle-locked){filter:none!important}
+@media(max-width:760px){html body #fv-art-viewer .fv-art-gallery-bottom{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;padding:12px 8px!important;gap:8px!important}html body #fv-art-viewer :is(.fv84-view-primary,.fv84-view-secondary){gap:6px}html body #fv-art-viewer .fv-art-controls button{min-height:34px!important;padding:5px 8px!important;font-size:10px!important}html body #fv-art-viewer .fv84-view-secondary{padding-top:8px}html body #fv-art-viewer .fv-art-gallery-bottom>.fv-art-gallery-meta{padding-inline:30px!important}}
+
+html body #fv-art-viewer .fv84-menu-actions>button.fv-art-help{width:100%!important;height:auto!important;min-height:38px!important;border:0!important;border-radius:6px!important;display:flex!important;justify-content:flex-start!important;padding:8px 10px!important;box-shadow:none!important;font:500 12px/1.4 var(--fx-mono)!important}
+
+#fv-art-viewer .fv-art-gallery-bottom{background:rgba(20,18,16,.36)!important;backdrop-filter:blur(12px)!important;transition:opacity .55s ease,background .25s ease!important;}
+#fv-art-viewer .fv-art-gallery-bottom:hover,#fv-art-viewer .fv-art-gallery-bottom:focus-within{background:rgba(20,18,16,.56)!important;}
+#fv-art-viewer.fv-art-idle .fv-art-gallery-bottom{opacity:0!important;pointer-events:none!important;}
+
+
+html body #fervor-home .fv-art-mini [data-art]:not([data-art="fullscreen"]){display:none!important;}html body #fv-art-viewer .fv-art-gallery-bottom{background:rgba(20,18,16,.30)!important;backdrop-filter:blur(10px)!important;transition:opacity .55s ease,background .25s ease!important;}html body #fv-art-viewer .fv-art-gallery-bottom:hover,html body #fv-art-viewer .fv-art-gallery-bottom:focus-within{background:rgba(20,18,16,.47)!important;}html body #fv-art-viewer.fv-art-idle .fv-art-gallery-bottom{opacity:0!important;pointer-events:none!important;}html body #fv-art-viewer .fv-art-controls{flex-direction:row!important;justify-content:center!important;flex-wrap:wrap!important;align-items:center!important;}html body #fv-art-viewer .fv84-view-secondary{border-top:0;padding-top:0;gap:6px!important;}

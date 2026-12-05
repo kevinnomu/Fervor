@@ -1,0 +1,67 @@
+<script id="page-controls">
+  (() => {
+    const header=document.querySelector('.masthead'),back=header.querySelector('.header-backdrop');
+    const wallpaper=document.querySelector('#wallpaper'),copies=new Map();
+    function syncBackdrop(){
+      for(const picture of wallpaper.querySelectorAll('img')){
+        if(copies.has(picture))continue;
+        const copy=picture.cloneNode(false);copy.removeAttribute('id');copy.alt='';
+        back.append(copy);copies.set(picture,copy);
+        for(const animation of picture.getAnimations()){
+          if(!animation.effect)continue;
+          const fade=copy.animate(animation.effect.getKeyframes(),animation.effect.getTiming());
+          fade.currentTime=animation.currentTime;
+        }
+      }
+      for(const [picture,copy] of copies)if(!wallpaper.contains(picture)){copy.remove();copies.delete(picture);}
+    }
+    if(wallpaper){new MutationObserver(syncBackdrop).observe(wallpaper,{childList:true});syncBackdrop();}
+    const pin=()=>header.toggleAttribute('data-pinned',scrollY>1);
+    addEventListener('scroll',pin,{passive:true});addEventListener('pageshow',pin);pin();
+  })();
+  const menus = [...document.querySelectorAll('.masthead details')];
+  function closeNavigation() { for (const menu of menus) menu.open = false; }
+  document.addEventListener('click', event => {
+    if (event.target.closest('a') || !event.target.closest('.masthead details')) closeNavigation();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const opened = menus.find(menu => menu.open);
+    if (opened) { closeNavigation(); opened.querySelector('summary').focus(); }
+  });
+  document.addEventListener('focusin', event => {
+    for (const menu of menus) if (!menu.contains(event.target)) menu.open = false;
+  });
+  const themePicker = document.querySelector('#theme');
+  function applyTheme(value) {
+    const label = value[0].toUpperCase() + value.slice(1);
+    document.documentElement.dataset.theme = value;
+    themePicker.title = 'Theme · ' + label + '. Change appearance';
+    themePicker.setAttribute('aria-label', 'Theme ' + label + '. Change appearance');
+    themePicker.dataset.value = value;
+  }
+  const themes = ['auto','dark','light','art'];
+  applyTheme('art');
+  let requestedTheme = themePicker.dataset.value;
+  themePicker.addEventListener('click', () => {
+    const next = themes[(themes.indexOf(requestedTheme) + 1) % themes.length];
+    requestedTheme = next;
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(() => applyTheme(next));
+    } else {
+      applyTheme(next);
+    }
+  });
+  const demoLink = document.querySelector('.company-hero a.scroll-cue');
+  demoLink?.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+    const demo = document.getElementById('mold-demo');
+    if (!demo) return;
+    event.preventDefault();
+    const heading = demo.querySelector('h2');
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
+    demo.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  });
+
+</script>

@@ -1,0 +1,34 @@
+/* Shared document styles across fabrication workspaces. */
+html body #fervor-home #fv-workspace-choice .fv8-choice-card svg,html body #fervor-home #fv-workspace-choice .fv8-choice-card svg *{color:inherit!important;stroke:currentColor!important}
+html body .fv83-studio .fv83-native-header{display:none!important}
+html body :is(#stitch-lab,#fervor-vector,#fervor-bay,#fv8-fabrication).fv83-studio,html body #fv-mold.fv83-studio[open]{display:flex!important;flex-direction:column;min-height:0}
+html body :is(#stitch-lab,#fervor-vector,#fervor-bay,#fv8-fabrication).fv83-studio[hidden]{display:none!important}
+html body #fv-mold.fv83-studio:not([open]){display:none!important}
+html body.fervor-home-open #stitch-lab.fv83-studio,html body.fv-bay-active #stitch-lab.fv83-studio,html body.fv-vector-active #stitch-lab.fv83-studio,html body.fv-compose-active #stitch-lab.fv83-studio,html body.fv8-fabrication-active #stitch-lab.fv83-studio{display:none!important}
+html body .fv83-studio>.fv83-top>.fv83-docbar{height:42px;min-height:42px;flex:none;display:flex;align-items:stretch;gap:5px;overflow:visible;min-width:0;border-bottom:1px dotted var(--fx-line-2);background:var(--fx-bg);padding:0 14px;color:var(--fx-text);position:relative;z-index:8;box-sizing:border-box}
+html body .fv83-docbar :is(.sl-docs,.fvv-project-bar,#ms-docs){border:0!important;background:transparent!important;margin:0!important;padding:0!important;height:100%!important;min-height:0!important;display:flex!important;align-items:center;flex:1;min-width:0;gap:6px;overflow-x:auto!important;overflow-y:hidden;max-width:none!important;scrollbar-width:thin}
+html body .fv83-docbar :is(.sl-doc,.fvv-project,.fv83-single-tab,#ms-tabs>button){height:32px!important;min-height:32px;max-width:260px;flex:none;display:flex;align-items:center;gap:6px;border:1px solid transparent!important;border-radius:999px!important;padding:0 12px!important;box-shadow:none!important;color:var(--fx-muted)!important;background:transparent!important;font:500 12px var(--fx-mono)!important;letter-spacing:0!important}
+html body .fv83-docbar :is(.sl-doc.active,.fvv-project.active,.fv83-single-tab,#ms-tabs>button[aria-selected=true],#ms-tabs>button.chosen){border-color:var(--fx-line-2)!important;background:var(--fx-raise)!important;color:var(--fx-text)!important;font-weight:700!important}
+html body .fv83-docbar :is(.sl-doc-name,.fvv-project-name){max-width:220px!important;text-overflow:ellipsis!important;overflow:hidden!important;white-space:nowrap!important;width:auto!important}html body .fv83-docbar .sl-doc{max-width:280px!important}
+html body .fv83-docbar #fvv-project-list,html body .fv83-docbar #ms-tabs{display:flex;align-items:center;gap:6px;min-width:0;flex:1;overflow:auto;scrollbar-width:none}.fv83-docbar .fv83-tab-secondary{display:none!important}.fv83-docbar .fv83-new{border:1px dashed var(--fx-line-2);border-radius:999px;width:30px;height:30px;min-width:30px;margin:auto 0;color:var(--fx-text);background:transparent;cursor:pointer;font:18px var(--fx-mono)}
+html body .fv83-docbar .fv8-fab-doc{flex:initial;max-width:none}.fv83-docbar .fv8-fab-doc span{border:0;padding:0;font:inherit;max-width:260px}.fv83-docbar :is(#ms-add,.sl-doc-add,.fvv-new-project){border-radius:999px!important;width:30px;height:30px;min-height:30px;flex:none}
+#stitch-lab.fv83-studio>.sl-body,#fervor-vector.fv83-studio>.fvv-main,#fervor-bay.fv83-studio>.bay-work,#fv-mold.fv83-studio>:is(#ms-body,.md-body,#md-work){flex:1;min-height:0}
+#stitch-lab.fv83-studio>.sl-guided-bar{flex:none;min-height:42px}#fervor-bay.fv83-studio #fv8-bay-hub{top:90px}#fv-mold.fv83-studio #md-workspace{min-height:0;flex:1}
+#fv83-pose-tool{display:none!important}#stitch-lab.sl-garment[data-pose-available=true] #fv83-pose-tool{display:flex!important}#fv8-pose-toggle,#stitch-lab .fv8-print-preview [data-print-body]{display:none!important}
+#garment-surface[data-tool=pose]{cursor:crosshair}#fv83-pose-tool[aria-pressed=true]{background:var(--fx-accent);color:var(--fx-ink)}
+
+#fv-mold.fv83-studio>#md-body,#fv-mold.fv83-studio>.md-body,#fv-mold.fv83-studio>#ms-body{flex:1;min-height:0}#fv-mold.fv83-studio>.md-strip,#fv-mold.fv83-studio>#ms-strip,#fv-mold.fv83-studio>footer{flex:none}
+
+html body #stitch-lab .fv8-pose label:has(input[type=checkbox]),html body #fv8-fabrication .fv8-pose label:has(input[type=checkbox]){display:flex!important;align-items:center;gap:8px;grid-column:1/-1;min-height:28px}html body .fv8-pose label>input[type=checkbox]{width:16px!important;height:16px!important;min-height:16px!important;margin:0!important;flex:none}
+
+#garment-surface[data-tool=pan],#fv8-fabrication [data-product][data-navigation=pan],#ms-stage:has(+aside) canvas{touch-action:none}#garment-surface[data-tool=pan]{cursor:grab}#garment-surface[data-tool=pan]:active{cursor:grabbing}
+
+#stitch-lab.sl-garment .sl-tool[data-tool=pan]{display:none!important}
+
+html body:has(#fv-mold[open]) #stitch-lab.fv83-studio{display:none!important}
+
+/* Model tabs include a native close button wrapper; give the wrapper the same document pill. */
+html body #fv-mold .fv83-docbar #ms-tabs>div{display:flex;align-items:center;gap:4px;flex:none;height:32px;padding:0 8px;border:1px solid transparent;border-radius:999px;background:transparent;box-sizing:border-box}
+html body #fv-mold .fv83-docbar #ms-tabs>div:has(>button[aria-selected=true]){border-color:var(--fx-line-2);background:var(--fx-raise)}
+html body #fv-mold .fv83-docbar #ms-tabs>div>button{border:0!important;padding:0 4px;min-height:28px;max-width:220px;font:500 12px var(--fx-mono);box-shadow:none!important}
+html body #fv-mold .fv83-docbar #ms-tabs>div>button[aria-selected=true]{font-weight:700}

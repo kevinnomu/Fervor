@@ -1,11 +1,6 @@
 <!doctype html>
-<html lang="en" class="inner-page" data-theme="auto"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Kevin Nomu Langyintuo · About FERVOR</title><meta name="description" content="Meet the artist who founded FERVOR. Explore Kevin Nomu Langyintuo’s relief prints, films, and Baby-Last production in Ghana."><script>
-    try {
-      const theme = localStorage.getItem('fervor_theme_mode_v1');
-      if (['auto','art','light','dark'].includes(theme)) document.documentElement.dataset.theme = theme;
-    } catch {}
-  </script><style>/* Shared styles are supplied by build_fervor.py. */</style><link rel="stylesheet" href="product-journal.css"><style id="artist-layout">
+<html lang="en" class="inner-page" data-theme="art"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Kevin Nomu Langyintuo · About FERVOR</title><meta name="description" content="Meet the artist who founded FERVOR. Explore Kevin Nomu Langyintuo’s relief prints, films, and Baby-Last production in Ghana.">{{FV:file:company/style.html}}<link rel="stylesheet" href="product-journal.css"><style id="artist-layout">
 .artist-page{--space:clamp(32px,5vw,78px);padding-top:clamp(105px,12vw,174px)}
 .artist-page .section{padding-block:0 var(--space);scroll-margin-top:100px}
 .artist-page .section>.wrap{max-width:1160px;border:1px dotted color-mix(in srgb,currentColor 35%,transparent);padding:clamp(20px,4.5vw,62px);text-align:left}
@@ -34,7 +29,7 @@
 @media(max-width:800px){.artist-intro,.artist-text{grid-template-columns:1fr}.artist-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.artist-page h1{max-width:none}}
 @media(max-width:540px){.artist-gallery{grid-template-columns:1fr}.artist-intro{gap:1.25rem}.artist-page .section>.wrap{padding:20px 16px}}
 </style></head><body>
-<div id="wallpaper" aria-hidden="true"></div><header class="masthead"></header><main class="artist-page">
+<div id="wallpaper" aria-hidden="true"></div>{{FV:file:company/header.html}}<main class="artist-page">
 <section class="section artist-opening" aria-labelledby="artist-name"><div class="wrap">
 <div class="artist-intro"><div><p class="byline">About the founder</p><h1 id="artist-name">Kevin Nomu Langyintuo</h1><p class="artist-lead">I founded FERVOR because I wanted the decisions I made at the drawing table to reach the person making the piece.</p><p>With Baby-Last, I was on both sides of that exchange. I chose the cloth, cut the patterns, and worked with tailors and embroiderers in Ghana. Then I took the bags to customers in the United States. When someone wanted a change, I was the person who had to carry it back to the workshop.</p></div><figure><a class="art-view" href="about-art/worktable.jpg" aria-label="Enlarge image. Patterned bags and loose straps beside a sewing machine in the Baby-Last workshop."><img src="about-art/worktable.jpg" width="900" height="600" alt="Patterned bags and loose straps beside a sewing machine in the Baby-Last workshop." fetchpriority="high" decoding="async"></a><figcaption>Baby-Last production, Ghana. Cut fabric, straps, and a sewn bag share the worktable.</figcaption></figure></div>
 <nav class="artist-contents" aria-label="About page sections"><a href="#baby-last">Baby-Last</a><a href="#sea-worthy">Sea Worthy</a><a href="#framed-works">Framed works</a><a href="#film">Film &amp; exhibitions</a><a href="#fervor">Building FERVOR</a></nav></div></section>
@@ -61,7 +56,7 @@
     <path d="m2 3 10 10L22 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
 </button>
-<script id="page-controls"></script>
+{{FV:file:company/controls.html}}
 <script>
   (() => {
     let loaded = false;
@@ -77,5 +72,5 @@
     loadArtwork();
   })();
 </script>
-<script>(() => { const root = document.getElementById('fv-radio'); })();</script>
+{{FV:file:company/radio.html}}
 </body></html>

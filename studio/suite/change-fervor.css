@@ -1,0 +1,18 @@
+#fv-change-launch{align-self:center;display:inline-flex;align-items:center;gap:6px;flex:none;margin-left:4px;white-space:nowrap}
+#fv-change-launch svg{width:16px;height:16px}
+#fv-change-launch.floating{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:102px;z-index:2147483100}
+#fv-change-launch,#fv-change-fervor{color:#fff!important;-webkit-text-fill-color:#fff!important;background:rgba(12,12,14,.87)!important;backdrop-filter:blur(18px) saturate(105%);-webkit-backdrop-filter:blur(18px) saturate(105%);border:1px solid #ffffff65!important;box-shadow:0 2px 8px #0005}
+#fv-change-launch{padding:4px 10px;border-radius:999px;font:600 12px/1.5 var(--fx-mono);cursor:pointer}
+#fv-change-fervor{--fx-line-2:#ffffff59;--fx-hover:#ffffff1e;--fx-text:#fff;--fx-accent:#fff;--fx-ink:#111;position:fixed!important;inset:auto max(12px,env(safe-area-inset-right)) 50px auto;z-index:2147483600;width:min(360px,calc(100vw - 24px));max-height:min(550px,calc(100dvh - 78px));padding:14px;box-shadow:0 10px 36px #0005;overflow:auto}
+#fv-change-fervor[hidden],#fv-change-fervor [hidden]{display:none!important}
+#fv-change-fervor header strong{display:inline-flex;align-items:center;gap:8px;color:#fff}#fv-change-fervor header svg{width:22px;height:22px;fill:#fff;flex:none}
+#fv-change-fervor .dc-log{min-height:42px;max-height:190px}
+#fv-change-fervor button,#fv-change-fervor summary,#fv-change-fervor textarea,#fv-change-fervor a{color:#fff!important;-webkit-text-fill-color:#fff!important;background:transparent!important}
+#fv-change-fervor input,#fv-change-fervor textarea{font:inherit}#fv-change-fervor textarea::placeholder{color:#ccc;-webkit-text-fill-color:#ccc}
+#fv-change-fervor [type=submit],#fv-change-fervor [data-keep]:enabled{background:#f5f2ef!important;color:#181818!important;-webkit-text-fill-color:#181818!important}
+#fv-change-fervor button:disabled{opacity:.55}#fv-change-fervor footer{display:flex;flex-wrap:wrap;gap:5px;border-top:1px dotted #ffffff50;padding-top:7px}
+#fv-change-fervor pre{font:11px/1.4 var(--fx-mono);overflow:auto;max-height:120px;white-space:pre-wrap;overflow-wrap:anywhere}
+#fv-change-fervor output{font:11px/1.4 var(--fx-mono)}#fv-change-fervor output:empty{display:none}
+@media(max-width:600px){#fv-change-launch:not(.floating){font-size:0;padding:5px;gap:0}}
+
+html body>#fv-change-fervor:not([hidden]){display:flex!important;flex-direction:column}

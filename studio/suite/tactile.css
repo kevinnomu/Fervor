@@ -1,0 +1,18 @@
+/* Compatibility layout for added workflows. 7.2 owns typography, surfaces and control paint. */
+#fervor-vector .fvv-stage-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:7px 12px;border-bottom:1px dotted var(--fv-frame-line)}
+#fervor-vector .fvv-stage-mark,#fervor-vector .fvv-canvas-top{display:none!important}
+#fervor-vector .fvv-stage-bar .fvv-stages{margin-right:auto;display:flex;flex-wrap:wrap}
+#fervor-vector .fvv-stage-actions{display:flex;gap:7px;align-items:center}#fervor-vector .fvv-stage-actions button{min-height:31px;padding:5px 11px;font:600 12px var(--fx-mono)}
+#fervor-vector .fvv-preview-shell{padding-top:0;border-top:0}#fervor-vector .fvv-view-menu{position:relative}#fervor-vector .fvv-view-menu summary{min-height:31px;padding:5px 12px;border:1px dotted var(--fx-line-2);cursor:pointer;list-style:none;font:600 12px var(--fx-mono)}
+#fervor-vector .fvv-view-menu>div{position:absolute;right:0;top:38px;min-width:170px;z-index:40;padding:8px;border:1px dotted var(--fv-frame-line);background:var(--fx-bg);display:grid;gap:6px}#fervor-vector .fvv-view-menu button{text-align:left;min-height:34px;padding:7px 11px}
+#fervor-vector .fvv-help-details{margin:12px 0;border-top:1px dotted var(--fx-line-2);padding-top:10px}#fervor-vector .fvv-help-details summary{width:max-content;max-width:100%;padding:6px 11px;font:600 12px var(--fx-mono);cursor:pointer}
+.fv-renderer-note{position:absolute;right:14px;top:14px;z-index:4;max-width:240px;padding:5px 9px;border:1px dotted var(--fv-frame-line);background:var(--fx-bg);color:var(--fx-muted);font:10px/1.35 var(--fx-mono);pointer-events:none}
+.dc-message [data-chat-undo]{margin-top:8px;padding:6px 12px;font:600 12px var(--fx-mono);border:1px dotted var(--fx-line-2);border-radius:999px;min-height:31px}
+@media(max-width:800px){#fervor-vector .fvv-stage-bar{gap:6px;padding:6px}.fvv-stage-actions{margin-left:auto}#fervor-vector .fvv-stage-actions button{padding:5px 8px}.fv-renderer-note{top:8px;right:8px;font-size:9px;max-width:190px}}
+@media(max-width:650px){#stitch-lab .sl-guided-bar[data-width-mode="3"]{flex-wrap:wrap!important;row-gap:6px;padding:6px!important}#stitch-lab .sl-guided-bar[data-width-mode="3"]>.sl-guided-steps{flex:1 0 100%;border-right:0!important;justify-content:flex-start}#stitch-lab .sl-guided-bar[data-width-mode="3"]>#sl-guide-next{margin-left:auto;max-width:45%;white-space:normal}#stitch-lab .sl-guided-bar[data-width-mode="3"]>.sl-preview-tools{flex:0 0 auto;min-width:max-content;max-width:100%}#stitch-lab .sl-guided-bar[data-width-mode="3"] .compact-view{max-width:100%}}
+
+@media(max-width:430px){
+ #stitch-lab .sl-guided-bar[data-width-mode="3"]>.sl-preview-tools{flex-basis:100%;justify-content:flex-start}
+ #stitch-lab .sl-guided-bar[data-width-mode="3"]>.sl-plan-summary{margin-inline-start:0}
+ #stitch-lab .sl-guided-bar[data-width-mode="3"]>.stitch-bar-more{margin-inline-start:auto}
+}

@@ -5,7 +5,10 @@ on:
     branches: [main]
     paths:
       - 'demo/**'
-      - 'landing.html'
+      - 'company/wordmark.svg'
+      - 'shared/**'
+      - 'showcase_build.py'
+      - 'source_build.py'
       - 'mold-demo.html'
       - 'gallop-demo.html'
       - 'gallop-sample.webp'

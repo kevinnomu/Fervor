@@ -1,0 +1,60 @@
+/* FERVOR 4.0 · Arcade chess and FERVOR FC in the dark theme.
+   Rules keep their original order; legacy selectors are scoped away from Stitch Lab. */
+/* Black and white is an explicit design system; light keeps original muted pastels. */
+body.fv-theme-dark #fervor-home .fv-home-wordmark{box-shadow:none!important;filter:drop-shadow(0 0 6px rgba(255,255,255,.23));
+ transition:filter .45s ease!important;}
+body.fv-theme-dark #fervor-home .fv-home-main{box-shadow:none!important;filter:none!important;}
+body.fv-theme-dark #fervor-home .fv-home-wordmark strong{filter:none!important;text-shadow:0 0 4px rgba(255,255,255,.20)!important;}
+body.fv-theme-dark #fervor-home .fv-arcade-choices button:hover{color:#fff!important;text-decoration:underline!important;text-decoration-color:#f1f1f1!important;}
+body.fv-theme-dark #fervor-home .fv-home-pill{box-shadow:none!important;}
+body.fv-theme-dark #fervor-home .fv-arcade-board{outline:2px dotted #efefef!important;}
+body.fv-theme-dark #fervor-home #fv-arcade-canvas{filter:grayscale(1) contrast(1.22)!important;}
+body.fv-theme-dark #fervor-home .fv-arcade-tab[aria-current="true"],body.fv-theme-dark #fervor-home .fv-arcade-tabs button[aria-current="true"]{border-bottom-color:#f8f8f8!important;color:#fff!important;}
+body.fv-theme-dark #fervor-home .fv-arcade-state,body.fv-theme-dark #fervor-home .fv225-bestline,body.fv-theme-dark #fervor-home .fv225-scoreboard>summary,body.fv-theme-dark #fervor-home .fv225-scoreboard-row[aria-current="true"]{color:#f3f3f3!important;}
+body.fv-theme-dark #fervor-home .fv-arcade-actions button,body.fv-theme-dark #fervor-home .fv-arcade-touch button{background:#111!important;border:1px dotted #c5c5c5!important;color:#f7f7f7!important;box-shadow:none!important;}
+body.fv-theme-dark #fervor-home .fv-arcade-hud,body.fv-theme-dark #fervor-home .fv-arcade-head,body.fv-theme-dark #fervor-home .fv225-scoreboard{border-color:#a6aaa6!important;}
+#fervor-home .fv236-chess-tutor{display:flex;flex-direction:column;align-items:center;gap:7px;padding:5px 8px 2px;width:100%;font:400 12px/1.5 var(--fx-sans);color:#5b695f;}
+#fervor-home .fv236-chess-tutor[hidden],#fervor-home .fv236-chess-hint[hidden],#fervor-home .fv236-chess-promotion[hidden]{display:none!important;}
+#fervor-home .fv236-chess-settings{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;}
+#fervor-home .fv236-chess-settings label{font:400 12px/1.4 var(--fx-sans);color:inherit;}
+#fervor-home .fv236-chess-settings select,#fervor-home .fv236-chess-settings button,#fervor-home .fv236-chess-promotion button{background:#fff;border:1px dotted #9fad9f;border-radius:2px;padding:6px 9px;font:400 12px/1.2 var(--fx-sans);color:#394d3d;cursor:pointer;box-shadow:none;}
+#fervor-home .fv236-chess-hint{font:400 12px/1.55 var(--fx-sans);color:#5b695f;max-width:540px;text-align:center;margin:0;}
+#fervor-home .fv236-chess-moves{font:400 12px/1.5 var(--fx-sans);color:#7c897e;max-width:550px;text-align:center;margin:0;}
+#fervor-home .fv236-chess-promotion{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:6px;color:#515d52;}
+body.fv-theme-dark #fervor-home .fv236-chess-tutor,body.fv-theme-dark #fervor-home .fv236-chess-hint,body.fv-theme-dark #fervor-home .fv236-chess-moves,body.fv-theme-dark #fervor-home .fv236-chess-settings label{color:#dbdbdb!important;}
+body.fv-theme-dark #fervor-home .fv236-chess-settings select,body.fv-theme-dark #fervor-home .fv236-chess-settings button,body.fv-theme-dark #fervor-home .fv236-chess-promotion button{color:#fff!important;background:#0c0c0c!important;border:1px dotted #dadada!important;box-shadow:none!important;}
+@media(max-width:640px){
+#fervor-home .fv236-chess-settings{gap:5px;}
+#fervor-home .fv236-chess-settings label{width:100%;text-align:center;}
+#fervor-home .fv236-chess-settings button,#fervor-home .fv236-chess-settings select{font-size:12px!important;padding:5px 7px!important;}
+#fervor-home .fv236-chess-hint{font-size:12px;}
+}
+#fervor-home .fv237-breaker-setup{display:flex;flex-direction:column;align-items:center;gap:6px;padding:5px 8px 2px;width:100%;font:400 12px/1.5 var(--fx-sans);color:#5b695f;}
+#fervor-home .fv237-breaker-setup[hidden]{display:none!important;}
+#fervor-home .fv237-breaker-note{font:400 12px/1.5 var(--fx-sans);color:inherit;max-width:560px;text-align:center;margin:0;}
+body.fv-theme-dark #fervor-home .fv237-breaker-setup,body.fv-theme-dark #fervor-home .fv237-breaker-note{color:#dbdbdb!important;}
+@media(max-width:640px){
+#fervor-home .fv237-breaker-note{font-size:12px;}
+}
+@media(max-width:640px){
+#fervor-home .fv-arcade-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));justify-items:center;gap:5px 4px!important;width:100%;}
+#fervor-home .fv-arcade-tabs button{font-size:12px!important;text-align:center;line-height:1.2!important;min-height:28px;}
+}
+/* FC is the sole full-color Arcade game in Dark. The canvas is not desaturated. */
+body.fv-theme-dark #fervor-home .fv-arcade[data-arcade-mode="fc"] .fv-arcade-board.fv-fc-pitch #fv-arcade-canvas,body.fv-theme-dark #fervor-home[data-arcade-mode="fc"] .fv-arcade-board.fv-fc-pitch #fv-arcade-canvas{filter:none!important;
+  -webkit-filter:none!important;}
+body.fv-theme-dark #fervor-home .fv-arcade[data-arcade-mode="fc"] .fv-arcade-board.fv-fc-pitch{outline-color:#eeeeee!important;}
+/* High-contrast semantic accents against black surfaces. */
+body.fv-theme-dark #fervor-home .fv-arcade[data-arcade-mode="fc"]{--fv-fc-bright-green:#83f5ae;
+  --fv-fc-bright-red:#ff8892;}
+body.fv-theme-dark #fervor-home .fv-arcade[data-arcade-mode="fc"] .fv-fc-team,body.fv-theme-dark #fervor-home .fv-arcade[data-arcade-mode="fc"] .fv-fc-team b,body.fv-theme-dark #fervor-home .fv-arcade[data-arcade-mode="fc"] .fv-fc-career .fv-fc-positive{color:#83f5ae!important;}
+body.fv-theme-dark #fervor-home .fv-arcade[data-arcade-mode="fc"] .fv-fc-ai,body.fv-theme-dark #fervor-home .fv-arcade[data-arcade-mode="fc"] .fv-fc-career .fv-fc-negative{color:#ff8892!important;}
+body.fv-theme-dark #fervor-home .fv-arcade[data-arcade-mode="fc"] .fv-fc-kit-label{color:#e9e9e9!important;}
+body.fv-theme-dark #fervor-home .fv-arcade[data-arcade-mode="fc"] .fv-fc-kit-choices button{border:1px solid #c8c8c8!important;
+  background-color:var(--kit-fill)!important;
+  background-image:none!important;
+  filter:none!important;
+  box-shadow:none!important;}
+body.fv-theme-dark #fervor-home .fv-arcade[data-arcade-mode="fc"] .fv-fc-kit-choices button[aria-pressed="true"]{outline:2px solid #ffffff!important;
+  outline-offset:3px;}
+/* Keep all other Arcade games and the surrounding UI monochrome. */

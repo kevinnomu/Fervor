@@ -1,13 +1,8 @@
 <!doctype html>
-<html lang="en" class="inner-page" data-theme="auto"><head><meta charset="utf-8">
+<html lang="en" class="inner-page" data-theme="art"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Devlog · FERVOR</title><meta name="description" content="Dated FERVOR release notes organized by edition and area, with changes to the workspaces and the public site.">
-<script>
-    try {
-      const theme = localStorage.getItem('fervor_theme_mode_v1');
-      if (['auto','art','light','dark'].includes(theme)) document.documentElement.dataset.theme = theme;
-    } catch {}
-  </script><style>/* Shared styles are supplied by build_fervor.py. */</style><link rel="stylesheet" href="product-journal.css"></head><body>
-<div id="wallpaper" aria-hidden="true"></div><header class="masthead"></header><main class="journal-reading"><section class="section intro"><div class="wrap journal-column"><h1>Devlog</h1><p class="lead">Changes to FERVOR’s workspaces and public site, newest first.</p><a href="guide.html">Read the Studio guide ↗</a>
+{{FV:file:company/style.html}}<link rel="stylesheet" href="product-journal.css"></head><body>
+<div id="wallpaper" aria-hidden="true"></div>{{FV:file:company/header.html}}<main class="journal-reading"><section class="section intro"><div class="wrap journal-column"><h1>Devlog</h1><p class="lead">Changes to FERVOR’s workspaces and public site, newest first.</p><a href="guide.html">Read the Studio guide ↗</a>
 {{DATES}}</div></section>
 {{DEVLOG}}</main>
 <footer><div class="wrap"><b>FERVOR™ by NOMU</b><a href="index.html#about">About Kevin</a>
@@ -23,7 +18,7 @@
     <path d="m2 3 10 10L22 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
 </button>
-<script id="page-controls"></script>
+{{FV:file:company/controls.html}}
 <script>
   (() => {
     let loaded = false;
@@ -39,5 +34,5 @@
     loadArtwork();
   })();
 </script>
-<script>(() => { const root = document.getElementById('fv-radio'); })();</script>
+{{FV:file:company/radio.html}}
 </body></html>

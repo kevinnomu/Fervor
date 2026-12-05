@@ -1,0 +1,197 @@
+
+/* 5.14: one centered composition, with the original mark, grid and dotted edges. */
+body.fervor-home-open #fervor-home.fv-home {
+  box-sizing:border-box;
+  padding:0!important;
+}
+body.fervor-home-open #fervor-home .fv-landing-wrap {
+  width:100%!important;
+  flex:1 0 auto!important;
+  min-height:100dvh;
+  margin:0!important;
+  padding:0!important;
+  box-sizing:border-box;
+}
+body.fervor-home-open #fervor-home .fv-home-header {
+  width:100%;
+  box-sizing:border-box;
+  justify-content:flex-end!important;
+  min-height:64px!important;
+  height:auto!important;
+  padding:calc(8px + env(safe-area-inset-top)) max(var(--fv-screen-gutter),env(safe-area-inset-right)) 8px max(var(--fv-screen-gutter),env(safe-area-inset-left))!important;
+  border:0!important;
+  background:transparent!important;
+  flex:none!important;
+}
+body.fervor-home-open #fervor-home .fv-home-body{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;flex:1!important;width:100%!important;min-height:0!important;box-sizing:border-box;padding:clamp(20px,4dvh,44px) var(--fv-screen-gutter)!important}
+body.fervor-home-open #fervor-home:not(.fv-arcade-active) #fv-home-stage{top:0!important;position:relative!important;transform:none!important;width:100%!important;margin:0 auto!important;padding:0!important;flex:none!important;max-width:850px!important}
+body.fervor-home-open #fervor-home .fv-home-lede{font-size:clamp(13px,1.4vw,18px)!important;letter-spacing:.025em;margin:0 0 16px!important}
+body.fervor-home-open #fervor-home .fv-home-main{width:min(100%,780px)!important;max-width:780px!important;margin:0 auto!important;padding:14px 28px 16px!important;border-width:1.5px!important;box-sizing:border-box}
+body.fervor-home-open #fervor-home .fv-home-wordmark{margin:8px 0!important}
+body.fervor-home-open #fervor-home .fv-home-wordmark strong{font-size:clamp(54px,8.6vw,112px)!important;line-height:1.06!important}
+body.fervor-home-open #fervor-home .fv-home-label,body.fervor-home-open #fervor-home .fv-home-tagline{font-size:11px!important;line-height:1.5!important}
+body.fervor-home-open #fervor-home .fv-home-ctas{margin:28px auto 0!important}
+body.fervor-home-open #fervor-home .fv-home-ctas p{display:none!important}
+body.fervor-home-open #fervor-home #fv-home-continue{position:relative!important;isolation:isolate;min-height:58px!important;width:100%!important;font-size:17px!important;letter-spacing:.015em!important;transition:transform .25s,box-shadow .35s!important;box-shadow:0 4px 16px #0002!important}
+body.fervor-home-open #fervor-home #fv-home-continue::after{content:'';position:absolute;inset:-6px;border:1px solid currentColor;border-radius:inherit;opacity:.15;pointer-events:none;transition:inset .4s,opacity .4s}
+body.fervor-home-open #fervor-home #fv-home-continue:hover,body.fervor-home-open #fervor-home #fv-home-continue:focus-visible{transform:translateY(-2px)!important;box-shadow:0 0 22px #ffffff55,0 0 55px #ffffff22,0 4px 18px #0003!important}
+body.fervor-home-open #fervor-home #fv-home-continue:hover::after{inset:-11px;opacity:.4}
+body.fervor-home-open #fervor-home #fv-home-continue.fv-entering{transform:scale(1.025)!important;box-shadow:0 0 26px #ffffff99,0 0 80px #ffffff44!important}
+body.fervor-home-open #fervor-home .fv-home-bottom {
+  width:min(100%,620px)!important;
+  max-width:none!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  margin:22px auto 0!important;
+  gap:clamp(3px,1.2vw,12px)!important;
+  grid-auto-rows:1fr;
+}
+#fervor-home .fv-home-bottom .fv-home-link {
+  min-height:52px;
+  padding:5px 0!important;
+  font-size:13px!important;
+}
+body.fv-theme-art #fervor-home .fv-home-bottom .fv-home-link {
+  text-shadow:0 1px 4px #000,0 1px 9px #000b;
+}
+#fervor-home .fv-home-bottom .fv-home-link svg{width:32px!important;height:32px!important}
+body.fervor-home-open #fervor-home #fv-art-info-toggle{margin-top:14px!important}
+body.fervor-home-open #fervor-home .fv217-home-footer {
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  box-sizing:border-box;
+  flex:none!important;
+  flex-wrap:wrap;
+  align-items:center;
+  padding:12px max(var(--fv-screen-gutter),env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(var(--fv-screen-gutter),env(safe-area-inset-left))!important;
+  border:0!important;
+  background:transparent!important;
+  opacity:1;
+}
+#fervor-home.fv-choice-open .fv-home-body{justify-content:center!important}
+#fervor-home #fv-workspace-choice{width:min(100%,680px)!important;padding:38px 32px 24px!important;border-width:1px!important;background:color-mix(in srgb,var(--fx-panel,#fff) 65%,transparent);border-color:currentColor}
+body.fv-theme-art #fervor-home #fv-workspace-choice{background:#18181826!important;backdrop-filter:blur(5px)}
+#fv-workspace-choice .fv-choice-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px!important;align-items:center}
+#fv-workspace-choice .fv-choice-buttons>button,#fv-workspace-choice .fv-choice-buttons>div{width:100%!important}
+#fv-workspace-choice .fv-choice-back{display:block;margin:18px auto 0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:inherit!important;font:12px var(--fx-mono,monospace)!important;opacity:.65}
+#fv-workspace-choice .fv-choice-back:hover{opacity:1}
+/* A viewport-sized backdrop keeps Art and the drafting grid visible around the workspaces. */
+body.fv-home-extension {
+  --fv-extension-base:#fafafa;
+  --fv-extension-grid:#0000001a;
+  --fv-extension-gutter:24px;
+  --fv-glass:rgba(255,255,255,.72);
+  --fv-glass-strong:rgba(255,255,255,.84);
+  min-height:100dvh;
+}
+body.fv-home-extension.fv-theme-dark {
+  --fv-extension-base:#060606;
+  --fv-extension-grid:#ffffff33;
+  --fv-glass:rgba(12,12,12,.64);
+  --fv-glass-strong:rgba(16,16,16,.82);
+}
+body.fv-home-extension:is(.fv-radar-active,.fv-compose-active) {
+  background:var(--fv-extension-base)!important;
+}
+html:has(> body.fv-theme-dark) {
+  background:#060606;
+  color-scheme:dark;
+}
+#fv-extension-backdrop {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background-color:var(--fv-extension-base);
+  background-image:linear-gradient(var(--fv-extension-grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--fv-extension-grid) 1px,transparent 1px);
+  background-size:25px 25px;
+}
+body.fv-home-extension:not(.fv-theme-art) > #fv-extension-backdrop { display:block!important; }
+body.fv-home-extension.fv-theme-art > #fv-art-wall {
+  display:block!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+body.fv-home-extension :is(#fervor-compose,#fervor-radar) {
+  position:fixed!important;
+  inset:max(var(--fv-extension-gutter),env(safe-area-inset-top))
+    max(var(--fv-extension-gutter),env(safe-area-inset-right))
+    max(var(--fv-extension-gutter),env(safe-area-inset-bottom))
+    max(var(--fv-extension-gutter),env(safe-area-inset-left))!important;
+  z-index:2!important;
+  width:auto!important;
+  max-width:1560px!important;
+  height:auto!important;
+  margin:0 auto!important;
+  border:1px dotted var(--fv-frame-line)!important;
+  border-radius:4px;
+  box-sizing:border-box;
+  overflow:hidden;
+}
+body.fv-home-extension #fervor-compose {
+  --fx-panel:var(--fv-glass-strong);
+  --c-paper:transparent!important;
+  --c-panel:var(--fv-glass-strong)!important;
+  --c-surface:var(--fx-raise)!important;
+  --c-ink:var(--fx-text)!important;
+  --c-muted:var(--fx-muted)!important;
+  --c-line:var(--fx-line-2)!important;
+  background:transparent!important;
+}
+body.fv-home-extension #fervor-radar {
+  --fx-panel:var(--fv-glass);
+  background:var(--fv-glass)!important;
+}
+body.fv-home-extension #fervor-compose .fvc-main{background:transparent!important}
+@media(max-width:760px) {
+  body.fv-home-extension { --fv-extension-gutter:8px; }
+}
+#fervor-compose #fvc-to-vector,#fervor-compose #fvc-to-stitch,#fervor-radar #fvr-compose,#fervor-radar #fvr-vector,#fervor-radar #fvr-stitch{display:none!important}
+/* Editor headers share one row: brand + files, then switcher + Theme + actions. */
+#stitch-lab .sl-top{display:flex!important;gap:16px!important;justify-content:space-between!important}
+#stitch-lab .sl-top-left{flex:1;min-width:0}
+#stitch-lab .sl-top-right{margin-left:auto!important;display:flex;align-items:center;gap:10px}
+#stitch-lab .sl-top-right .sl-suite,#fervor-vector .fvv-header-actions .fx-suite{position:static!important;transform:none!important;width:auto!important;flex:none!important;margin:0 8px 0 0!important}
+html body #fervor-vector .fvv-header:not(#fx-none){display:flex!important;min-height:62px!important;height:auto!important;gap:16px!important;padding:8px 16px!important;justify-content:space-between!important;background-image:none!important;border-bottom:1px solid var(--fx-line-2,#777)!important}
+html body #fervor-vector .fvv-brand{flex:1!important;min-width:0!important;gap:12px!important}
+#fervor-vector .fvv-logo{width:36px!important;height:36px!important;flex:none}
+#fervor-vector .fvv-brand-label strong{font:700 12px var(--fx-mono,monospace)!important;letter-spacing:.16em;text-transform:uppercase}
+#fervor-vector .fvv-brand-label small,#fervor-vector .fvv-brand-chevron,#fervor-vector .fvv-status-local{display:none!important}
+#fervor-vector .fvv-header-actions{display:flex!important;align-items:center!important;gap:10px!important;flex:none!important;margin:0!important}
+#fervor-vector .fvv-brand .fvv-project-bar{display:flex!important;align-items:center!important;min-width:0!important;max-width:350px;gap:4px;padding:0 0 0 10px!important;margin:0!important;border:0!important;border-left:1px dotted var(--fx-line-2,#777)!important;background:transparent!important;overflow:hidden;min-height:30px!important}
+#fervor-vector .fvv-project-list{display:flex;overflow:auto;scrollbar-width:none;min-width:0;gap:4px}
+#fervor-vector .fvv-project-tab{border:1px solid transparent!important;border-radius:999px!important;padding:0 4px 0 10px!important;height:28px!important;max-width:190px!important;display:flex;align-items:center;gap:3px;background:transparent!important;flex:none}
+#fervor-vector .fvv-project-tab.active{border-color:var(--fx-line-2,#777)!important}
+#fervor-vector .fvv-project-tab button{font:12px var(--fx-mono,monospace)!important;border:0!important;background:transparent!important;padding:0!important;min-height:24px!important;white-space:nowrap}
+#fervor-vector .fvv-project-title{max-width:145px;overflow:hidden;text-overflow:ellipsis}
+#fervor-vector #fvv-new{border:1px dashed var(--fx-line-2,#777)!important;border-radius:50%!important;width:28px!important;height:28px!important;min-width:28px!important;padding:0!important;font-size:16px!important;background:transparent!important}
+#fervor-vector #fvv-more-toggle{font-size:0!important;width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;border-radius:50%!important}
+#fervor-vector #fvv-more-toggle::after{content:'···';font-size:18px}
+@media(max-width:1050px){#fervor-vector .fvv-brand-label,#stitch-lab .sl-appname{display:none!important}#fervor-vector .fvv-brand .fvv-project-bar{max-width:210px}#fervor-vector #fvv-send{font-size:11px!important;padding:8px!important}#stitch-lab .sl-top,html body #fervor-vector .fvv-header:not(#fx-none){gap:8px!important}}
+@media(max-width:760px){body.fervor-home-open #fervor-home .fv-home-main{padding:12px!important}body.fervor-home-open #fervor-home .fv-home-ctas{margin-top:22px!important}#fervor-home #fv-workspace-choice .fv-choice-buttons{grid-template-columns:1fr!important}#fervor-home #fv-workspace-choice{padding:26px 20px 18px!important}#fervor-vector .fvv-brand .fvv-project-bar{max-width:140px}#fervor-vector #fvv-save{display:none!important}#fervor-vector .fvv-header-actions,#stitch-lab .sl-top-right{gap:5px!important}}
+@media(max-width:520px){html body #fervor-vector .fvv-header:not(#fx-none){flex-wrap:wrap!important}html body #fervor-vector .fvv-brand{flex-basis:100%!important}#fervor-vector .fvv-brand .fvv-project-bar{max-width:calc(100vw - 90px)}#fervor-vector .fvv-header-actions{width:100%!important;justify-content:flex-end!important}#fervor-vector .fvv-header-actions .fx-suite{margin-right:auto!important}}
+@media(prefers-reduced-motion:reduce){#fv-home-continue,#fv-home-continue::after{transition:none!important}#fv-home-continue.fv-entering{transform:none!important}}
+
+#fv-node-brush-options[hidden]{display:none!important}
+#fv-node-brush-options{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#fv-node-brush-options label{display:flex;gap:6px;align-items:center;white-space:nowrap}
+#fv-node-brush-options input{width:95px;accent-color:#3985ff}
+#fv-node-brush-options output{min-width:38px;font-variant-numeric:tabular-nums}
+#fv-node-round[aria-pressed=true]{border-color:#3985ff!important;color:#3985ff!important}
+
+html body.fv-home-extension :is(#fervor-compose .fvc-header,#fervor-radar .fvr-header):not(#fx-none) {
+  background:var(--fx-panel)!important;
+  justify-content:space-between!important;
+  border-bottom:1px dotted var(--fv-frame-line)!important;
+}
+html body.fv-home-extension #fervor-radar .fvr-header:not(#fx-none) {
+  background:transparent!important;
+}
+body.fv-home-extension #fervor-compose .fvc-editor{background:transparent!important}
+body.fv-home-extension #fervor-compose .fvc-editor-frame{background:var(--c-panel)!important;backdrop-filter:blur(8px)}
+
+.fv-extension-tile{position:absolute;width:25px;height:25px;opacity:.2;animation:fvExtensionTile 7s ease-in-out infinite alternate}
+@keyframes fvExtensionTile{from{opacity:.1;transform:translateY(-4px)}to{opacity:.3;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.fv-extension-tile{animation:none}}

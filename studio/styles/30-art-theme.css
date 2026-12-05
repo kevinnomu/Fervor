@@ -1,0 +1,73 @@
+/* Art uses warm drafting surfaces in every workspace. The artwork keeps its source colors. */
+body.fv-theme-dark.fv-theme-art #stitch-lab{
+ --sl-accent:var(--fx-accent);--sl-ink:var(--fx-ink);
+ --sl-grid:#f4d5c222;--sl-grid-major:#f4d5c23b;
+ --sl-glass:#241d18e8;--sl-paper:#1c1714;
+}
+body.fv-theme-dark.fv-theme-art #fervor-vector{
+ --vv-paper:var(--fx-bg);--vv-panel:var(--fx-raise);
+ --vv-ink:var(--fx-text);--vv-muted:var(--fx-muted);--vv-line:var(--fx-line-2);
+ --vv-canvas-paper:#1c1714;--vv-canvas-line:#f4d5c225;--vv-canvas-major:#f4d5c23b;
+ --editor-glass:#241d18e8;--editor-grid:#f4d5c21c;
+ background:var(--fx-bg)!important;color:var(--fx-text)!important;
+}
+body.fv-theme-dark.fv-theme-art #fervor-vector :is(.fvv-project-bar,.fvv-stage-bar,.fvv-tools,.fvv-inspector,.fvv-preview-tools,.fvv-preview-shell,.fvv-bottom-bar){
+ background-color:var(--fx-raise)!important;border-color:var(--fx-line-2)!important;color:var(--fx-text)!important;
+}
+body.fv-theme-dark.fv-theme-art #fervor-vector :is(.fvv-main,.fvv-canvas-area,.fvv-svg-frame){background-color:var(--vv-canvas-paper)!important}
+body.fv-theme-dark.fv-theme-art #fervor-vector :is(.fvv-more-menu,.fvv-more-menu button,.fvv-preview-actions button,.fvv-inspector input,.fvv-inspector textarea,.fvv-inspector select){
+ background:var(--fx-raise)!important;color:var(--fx-text)!important;border-color:var(--fx-line-2)!important;
+}
+body.fv-theme-dark.fv-theme-art #fervor-compose{
+ --c-ink:var(--fx-text);--c-muted:var(--fx-muted);--c-line:var(--fx-line-2);--c-paper:var(--fx-bg);
+ --c-panel:#2d251fee;--c-surface:var(--fx-hover);--c-grid:#f4d5c220;
+}
+html body.fv-home-extension.fv-theme-art #fervor-compose .fvc-header:not(#fx-none){
+ background-color:#2d251fed!important;color:var(--fx-text)!important;
+}
+body.fv-home-extension.fv-theme-art #fervor-radar{
+ --fv-glass:var(--fv-art-glass);
+ --fv-frame-line:var(--fv-art-line);
+ --fv-reading-surface:rgba(31,24,20,.94);
+ --fx-bg:#211a16;--fx-raise:#30261e;--fx-hover:#423329;
+ --fx-line:#ead7c138;--fx-line-2:#ab917c;
+ --fx-text:#fff9f3;--fx-muted:#eadbd0;--fx-faint:#d4c3b4;--fx-ink:#241a14;
+ backdrop-filter:var(--fv-art-frost);
+}
+body.fv-home-extension.fv-theme-art #fervor-radar :is(.fvr-more,.fvr-drawer){
+ backdrop-filter:var(--fv-art-frost);
+}
+body.fv-theme-art #fervor-home.fv-arcade-active :is(.fv-arcade, .fv-arcade-board,.fv-arcade-controls){
+ background-color:#251e19c9!important;color:var(--fx-text)!important;
+}
+body.fv-theme-art #fervor-home .fv-home-panels .fv-home-drawer:not([hidden]){
+ background:rgba(23,18,17,.78)!important;border-width:1px!important;border-color:#ead7c180!important;
+ backdrop-filter:blur(16px);box-shadow:0 8px 28px #10070838!important;
+}
+body.fv-theme-art #fervor-home .fv-home-panels .fv-drawer-header{background:transparent!important}
+
+/* 9.0 Art palette: use a single persistent tint for workspace chrome and frosted surfaces. */
+/* Curated Art palette; appearance only, independent of object material color. */
+.fv9-art-tint{box-sizing:border-box;width:80px!important;height:32px!important;min-width:80px!important;padding:2px 4px!important;border-radius:4px;border:1px dotted currentColor;background:var(--fx-raise,#30261e);color:var(--fx-text,#fff8f1);font:600 11px var(--fx-mono,monospace);cursor:pointer;align-self:center;color-scheme:dark}
+.fv9-art-tint[hidden]{display:none!important}
+body.fv-theme-art #stitch-lab{--sl-glass:var(--fv-art-glass);--sl-paper:var(--fx-bg);--sl-ink:var(--fx-text);--sl-grid:var(--fv-art-draft-line);--sl-grid-major:var(--fv-art-draft-major)}
+body.fv-theme-art-light #stitch-lab{
+ --sl-bg:var(--fx-bg);--sl-raise:var(--fx-raise);--sl-hover:var(--fx-hover);
+ --sl-line:var(--fx-line);--sl-line-2:var(--fx-line-2);--sl-strong:var(--fx-strong);
+ --sl-text:var(--fx-text);--sl-muted:var(--fx-muted);--sl-faint:var(--fx-faint);
+ --sl-accent:var(--fx-accent);--sl-ink:var(--fx-ink);
+}
+body.fv-theme-art #fervor-vector{--vv-canvas-paper:var(--fx-bg);--editor-glass:var(--fv-art-glass);--vv-canvas-line:var(--fv-art-draft-line);--vv-canvas-major:var(--fv-art-draft-major)}
+html body.fv-theme-art .fv-app-studio>.fv83-top>.fv83-docbar{background:transparent!important;color:var(--fx-text)!important;border-color:var(--fx-line-2)!important}
+html body.fv-theme-art .fv-app-studio>.fv83-top{background:linear-gradient(var(--fv-art-draft-line) 1px,transparent 1px) center/25px 25px,linear-gradient(90deg,var(--fv-art-draft-line) 1px,transparent 1px) center/25px 25px,var(--fx-bg)!important;color:var(--fx-text)!important;border-color:var(--fx-line-2)!important}
+html body.fv-theme-art :is(.fv83-menu,.sl-pop,.fv-home-drawer,.fv8-pose,.fvv-more-menu,.fv84-compact-workspaces nav,#fv-workspace-choice,#fv-art-bar){background:var(--fv-art-glass)!important;color:var(--fx-text)!important;border-color:var(--fv-art-line)!important;backdrop-filter:var(--fv-art-frost)}
+html body.fv-theme-art .fv-app-studio>.fv83-top .fv83-save{border-color:var(--fx-accent)!important}
+
+
+/* Art theme reset and tint controls. The home backdrop owns its continuous grid. */
+.fv91-art-default[hidden]{display:none!important}
+.fv91-art-default{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;flex:none;min-height:30px!important;padding:0 8px!important;margin:0!important;border:1px dotted currentColor!important;border-radius:4px!important;color:inherit;background:transparent;font:600 11px/1 var(--fx-mono)!important;white-space:nowrap;cursor:pointer}
+.fv91-art-default:disabled{opacity:.6;cursor:default}
+html body.fv-theme-art #fervor-home .fv-home-header .fv91-art-default{color:#fff!important;-webkit-text-fill-color:#fff!important;background:#0003!important;}
+html body.fv-theme-art #fervor-home .fv-home-header .fv9-art-tint{color:#fff;flex:none;margin:0!important}
+@media(max-width:900px){body.fervor-home-open.fv-theme-art #fervor-home .fv-home-header:has(#fv-radio){margin-bottom:24px}body.fv-theme-art #fervor-home #fv-radio{top:calc(100% + 1px);translate:-50% 0}}

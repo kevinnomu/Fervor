@@ -1,0 +1,27 @@
+#fv-fabrication-check{--fv-dialog-width:min(850px,calc(100vw - 28px));max-height:88dvh;overflow:auto;box-sizing:border-box}
+#fv-fabrication-check header{position:sticky;top:-22px;background:var(--fv-control-paper);z-index:1;margin:-22px -22px 0;padding:22px 22px 14px}
+#fv-fabrication-check small{font-size:11px;overflow-wrap:anywhere}
+#fv-fabrication-check .fv-intro{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px;margin:22px 0 10px}
+#fv-fabrication-check h3{font:650 19px var(--fx-display);margin:0}
+#fv-fabrication-check p{margin:8px 0;line-height:1.6}
+#fv-fabrication-check .fv-int-state{border:1px solid currentColor;border-radius:999px;padding:6px 12px;white-space:nowrap;font-size:12px}
+#fv-fabrication-check .fv-int-evidence{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}
+#fv-fabrication-check .fv-int-evidence span{border:1px solid var(--fx-line-2);border-radius:6px;padding:5px 8px;font-size:11px}
+#fv-fabrication-check .fv-int-findings{list-style:none;padding:0;margin:16px 0}
+#fv-fabrication-check .fv-int-findings>li{padding:15px 0;border-top:1px dotted var(--fx-line-2)}
+#fv-fabrication-check .fv-int-findings>li>div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#fv-fabrication-check [data-level=blocker]{border-left:3px solid currentColor;padding-left:12px}
+#fv-fabrication-check details{padding:13px 0;border-top:1px dotted var(--fx-line-2)}
+#fv-fabrication-check summary{cursor:pointer;font-weight:650}
+#fv-fabrication-check li{margin:8px 0}
+#fv-fabrication-check section{margin:15px 0}
+#fv-fabrication-check a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
+#fv-fabrication-check .fv-int-setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+#fv-fabrication-check .fv-int-key{display:block;margin-top:16px}
+#fv-fabrication-check [role=status]{max-width:none;min-height:20px}
+#fv-fabrication-check :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:600px){#fv-fabrication-check .fv-intro,#fv-fabrication-check .fv-int-findings>li>div{display:block}#fv-fabrication-check .fv-int-state{display:inline-block;margin-top:10px}#fv-fabrication-check .fv-int-setup{grid-template-columns:1fr;gap:0}}
+
+#fv-fabrication-check :is(button,summary,input){transition-property:border-color,transform,outline-color!important}
+#fv-fabrication-check .fv-int-setup label{min-width:0}
+#fv-fabrication-check [role=status]{color:inherit}
