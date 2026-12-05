@@ -3,6 +3,6 @@
   <defs><clipPath id="disc"><circle cx="16" cy="16" r="13.25"/></clipPath></defs>
   <circle cx="16" cy="16" r="15.75" fill="#171717"/>
   <circle cx="16" cy="16" r="14" fill="#fff"/>
-  <path d="M4 2v28m4-28v28m4-28v28m4-28v28m4-28v28m4-28v28m4-28v28" clip-path="url(#disc)" fill="none" stroke="#777" stroke-width="1.2"/>
-  <path d="M8 7h16v5H14v3h8v5h-8v5H8z" fill="#fff" stroke="#141414" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M4 2v28m4-28v28m4-28v28m4-28v28m4-28v28m4-28v28m4-28v28" clip-path="url(#disc)" fill="none" stroke="#aaa" stroke-width="1.2"/>
+  <path d="M8 7h16v5H14v3h8v5h-8v5H8z" fill="#111"/>
 </svg>

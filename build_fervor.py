@@ -1,5 +1,6 @@
 """Build the Studio and its optional companion landing page from local files."""
 import base64
+import hashlib
 import re
 import art_controls
 import mold_wrap
@@ -193,7 +194,8 @@ def install_favicons(directory):
         if standalone:
             encoded = base64.b64encode((icons / filename).read_bytes()).decode('ascii')
             return f'data:{mime};base64,{encoded}'
-        return filename
+        revision = hashlib.sha256((icons / filename).read_bytes()).hexdigest()[:10]
+        return f'{filename}?v={revision}'
 
     for page in directory.glob('*.html'):
         # The downloaded Studio must retain its icon with no adjacent asset files.
