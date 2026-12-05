@@ -117,7 +117,7 @@
 <textarea id="request-note" maxlength="500" rows="3"></textarea><button class="action" type="submit">Send request</button></form>
 <button id="access-option" class="link return-link" type="button" hidden></button>
 <section id="accounts" hidden aria-labelledby="heading"><h2 id="heading" class="visually-hidden">Sign in to FERVOR</h2>
-<div id="google-primary"><div id="google" hidden></div><button id="oauth" type="button" hidden>Sign in with Google</button><button id="retry" type="button" hidden>Retry Google sign-in</button></div><div class="account-links"><span><button id="switch">Create account</button></span><span><button id="guest">Sign in as guest</button></span></div></section>
+<div id="google-primary"><div id="google" hidden></div><button id="oauth" type="button" hidden>Sign in with Google</button><button id="retry" type="button" hidden>Retry Google sign-in</button></div><div class="account-links"><span><button id="guest">Sign in as guest</button></span></div></section>
 <p id="notice" role="status" aria-live="polite"></p>
 <nav class="entry-links" aria-label="Studio entrance"><span class="demo-option"><a id="open-demo" href="https://demo.usefervor.com/" aria-describedby="demo-note">Try Stitch and Mold</a><small id="demo-note">(No account needed)</small></span><span class="account-links"><span><button id="returning" type="button">Sign in</button></span><span><a id="back-home" href="https://usefervor.com/">Back to home</a></span></span></nav>
 </div></div></main><script>
@@ -248,20 +248,15 @@
   async function showAccount(action) {
     const version=++generation;
     mode=action;
-    const create=mode==='create';
     const returning=mode==='returning-signin';
     pendingAccount=null;
     requested=false;requestForm.hidden=true;accessOption.hidden=true;el('request-note').value='';
     el('returning').hidden=true;
     choices.toggleAttribute('data-google-only',returning);
-    el('switch').hidden=returning;
     el('guest').hidden=returning;
     gate.hidden=true;choices.hidden=false;busy(false);
-    el('heading').classList.toggle('visually-hidden',!create);
-    el('heading').textContent=create?'Create a FERVOR account':returning&&entry==='request'?'Request access to FERVOR':'Sign in to FERVOR';
-    el('switch').textContent=create?'Sign in to account':'Create account';
+    el('heading').textContent=returning&&entry==='request'?'Request access to FERVOR':'Sign in to FERVOR';
     el('google').replaceChildren();el('google').hidden=true;el('retry').hidden=true;
-    el('oauth').textContent=create?'Sign up with Google':'Sign in with Google';
     el('oauth').hidden=false;el('oauth').disabled=true;
     notice.textContent='Loading Google sign-in…';
     try {
@@ -278,7 +273,7 @@
           if(version===generation && !entering) finish(action,{credential});
         }});
         el('google').hidden=false;
-        google.accounts.id.renderButton(el('google'),{theme:'outline',shape:'pill',size:'large',width:Math.min(400,Math.floor(el('google-primary').clientWidth-4)),text:create?'signup_with':'signin_with'});
+        google.accounts.id.renderButton(el('google'),{theme:'outline',shape:'pill',size:'large',width:Math.min(400,Math.floor(el('google-primary').clientWidth-4)),text:'signin_with'});
         el('oauth').hidden=true;
       } else {
         const client=google.accounts.oauth2.initCodeClient({
@@ -315,7 +310,6 @@
   };
   el('guest').onclick=()=>enter().catch(fail);
   el('returning').onclick=()=>showAccount('returning-signin');
-  el('switch').onclick=()=>mode==='returning-signin'?resetGate():showAccount(mode==='signin'?'create':'signin');
   el('retry').onclick=()=>showAccount(mode);
   if (new URLSearchParams(location.hash.slice(1)).has('theme')) {
     if (document.referrer && ['https://usefervor.com','https://www.usefervor.com','https://app.usefervor.com'].includes(new URL(document.referrer).origin)) {
