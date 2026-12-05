@@ -639,6 +639,10 @@
     #workspaces .workspace-overview h3 {display:flex;align-items:center;gap:8px}
     .workspace-symbol {display:block;flex:none;width:1.2em;height:1.2em}
     @media(max-width:700px){#workspaces .workspace-overview .workspaces article{grid-template-columns:minmax(92px,24%) minmax(0,1fr)}}
+      #about .founder {grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);align-items:center;column-gap:clamp(24px,4vw,60px)}
+    #about .founder h2 {grid-column:1/-1}
+    .founder-portrait {display:block;width:100%;max-width:480px;height:auto;border-radius:8px}
+    @media(max-width:760px){#about .founder {grid-template-columns:minmax(0,1fr)}.founder-portrait {max-width:400px}}
   </style>
 <style id="mold-and-chat-guide">
     #mold-demo .studio-controls {margin:0 auto 18px;width:100%}
@@ -1539,7 +1543,7 @@ window.FervorGarmentShapes = (() => {
     paint();if(!visited){visited=true;if(!motion.matches){yaw=-.64;turn(.48);}}
   }).observe(canvas);
 })();</script>
-  <section class="section" id="about"><div class="wrap split"><h2>About Kevin Nomu</h2><div><p class="lead">I’m Kevin Nomu. I built FERVOR because I wanted to take a drawing from my sketchbook to my embroidery machine and still have a say in how the line was sewn.</p><p class="body-copy">Stitch began with the movement of a needle. Mold came from a question that followed it. If a line could tell a needle where to go, could a line also describe the curve of a cup?</p><p class="body-copy">I use these tools to develop my own limited editions. I want another artist to be able to sew a sample at home, sit down with a maker about a more ambitious piece, and keep shaping the work in both places.</p><div class="actions"><a href="https://kevinnomu.com">My portfolio ↗</a><a href="devlog.html">Studio devlog →</a></div></div></div></section>
+  <section class="section" id="about"><div class="wrap split founder"><h2>About Kevin Nomu</h2><img class="founder-portrait" src="kevin-nomu-portrait.jpg" alt="Kevin Nomu beneath a fruit tree" width="1000" height="789" loading="lazy" decoding="async"><div><p class="lead">I’m Kevin Nomu. I built FERVOR because I wanted to take a drawing from my sketchbook to my embroidery machine and still have a say in how the line was sewn.</p><p class="body-copy">Stitch began with the movement of a needle. Mold came from a question that followed it. If a line could tell a needle where to go, could a line also describe the curve of a cup?</p><p class="body-copy">I use these tools to develop my own limited editions. I want another artist to be able to sew a sample at home, sit down with a maker about a more ambitious piece, and keep shaping the work in both places.</p><div class="actions"><a href="https://kevinnomu.com">My portfolio ↗</a><a href="devlog.html">Studio devlog →</a></div></div></div></section>
   <section class="section" id="start"><div class="wrap split"><h2>Start with one piece.</h2><div><p class="lead">Bring a drawing to Studio or start with a vessel shape. For a workshop without reliable internet, download the offline edition and keep designing and exporting on your computer.</p><div class="actions"><a class="pill primary" data-studio-entry href="https://app.usefervor.com">Open FERVOR app ↗</a><a class="pill" href="FERVOR_Studio_Offline.zip" download>Download offline Studio ↓</a></div></div></div></section>
 </main>
 <footer class="grid"><div class="wrap"><b>FERVOR™ by NOMU</b><a href="art.html">Art sources</a><a href="radio.html">BBC World Service</a><a href="#about">About</a><a href="devlog.html">Devlog</a><a href="mailto:kevin.nomu@gmail.com">Contact ↗</a><a href="https://github.com/login?return_to=%2Fkevinnomu%2FFervor-Owner">Owner sign-in ↗</a></div></footer>
