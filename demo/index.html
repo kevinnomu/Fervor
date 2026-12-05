@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-theme="art">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try FERVOR Shape Builder and Stitch. Shape a vessel or turn a drawing into an embroidery sample.">
+  <title>Shape Builder · FERVOR Demo</title>
+  <style>
+    * {box-sizing:border-box}
+    :root {color-scheme:dark;--paper:#24211e;--ink:#fff7ea;--line:#766d60;--muted:#d3c7b7}
+    body {margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 ui-monospace,"SFMono-Regular",Menlo,monospace}
+    header {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;padding:14px clamp(16px,3vw,44px);border-bottom:1px solid var(--line);background:#201d1a}
+    .brand {color:inherit;text-decoration:none;white-space:nowrap;font-size:clamp(16px,2vw,22px);font-weight:750}
+    .brand span {color:var(--muted);font-weight:400;font-size:.8em}
+    nav {display:flex;gap:3px;border:1px solid var(--line);border-radius:28px;padding:3px}
+    nav a {padding:7px 17px;border-radius:24px;color:inherit;text-decoration:none;font-weight:650}
+    nav a[aria-current="page"] {background:#f3e8d7;color:#201d19}
+    a:focus-visible {outline:2px solid #ffce8a;outline-offset:3px}
+    .studio {color:var(--ink);text-underline-offset:4px}
+    main {margin:0 auto;max-width:1560px;padding:clamp(14px,2vw,30px)}
+    iframe {display:block;width:100%;border:1px solid var(--line);border-radius:10px;background:#29241f}
+    #shape-frame {height:calc(100vh - 130px);height:calc(100dvh - 130px);min-height:540px}
+    #stitch-frame {max-width:1102px;min-height:350px;margin:auto}
+    [hidden] {display:none!important}
+    @media(max-width:660px){header {display:grid;grid-template-columns:1fr auto;gap:10px}nav {grid-area:2/1/3/3;justify-self:center}.studio {grid-column:2;grid-row:1}main {padding:8px}#shape-frame {min-height:585px;height:calc(100dvh - 140px)}}
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://usefervor.com/">FERVOR <span>/ Demo</span></a>
+    <nav aria-label="Demo workspaces">
+      <a href="#shape-builder" aria-current="page">Shape Builder</a>
+      <a href="#stitch">Stitch</a>
+    </nav>
+    <a class="studio" href="https://app.usefervor.com/">Open Studio ↗</a>
+  </header>
+  <main aria-label="Demo workspace">
+    <iframe id="shape-frame" title="Interactive Shape Builder workspace" data-source="mold-demo.html"></iframe>
+    <iframe id="stitch-frame" title="Interactive Stitch workspace" data-source="gallop-demo.html" hidden></iframe>
+    <noscript><p>Enable JavaScript to edit a vessel or simulate a stitch plan.</p></noscript>
+  </main>
+  <script>
+    const panes = new Map([
+      ['#shape-builder', document.getElementById('shape-frame')],
+      ['#stitch', document.getElementById('stitch-frame')]
+    ]);
+    const links = document.querySelectorAll('nav a');
+    function openWorkspace() {
+      const current = panes.has(location.hash) ? location.hash : '#shape-builder';
+      for (const [hash, frame] of panes) {
+        frame.hidden = hash !== current;
+        if (!frame.hidden && !frame.hasAttribute('src')) frame.src = frame.dataset.source;
+      }
+      for (const link of links) {
+        if (link.hash === current) {
+          link.setAttribute('aria-current', 'page');
+          document.title = link.textContent + ' · FERVOR Demo';
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      }
+    }
+    window.addEventListener('hashchange', openWorkspace);
+    openWorkspace();
+  </script>
+</body>
+</html>

@@ -22,6 +22,8 @@
   .studio-entry input::placeholder {color:inherit;opacity:.85}
   .studio-entry .submit {flex:none;border:1px dotted currentColor;border-radius:50%;width:44px;height:44px;background:transparent;cursor:pointer}
   .studio-entry button:disabled {opacity:.55}
+  .studio-entry .enter-demo {display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:7px 0;padding:6px 24px;border:1px solid #f5eadb;border-radius:999px;background:#29231f;color:#fff7ec;text-decoration:none;font:700 15px/1.45 var(--mono)}
+  .studio-entry .enter-demo:hover {background:#443a33}
   .studio-entry .return-link {width:fit-content;display:inline-block;padding:4px 10px;text-underline-offset:3px;font:600 13px/1.5 var(--mono)}
   .studio-entry [hidden],.studio-entry #gate[hidden],.studio-entry #accounts[hidden],.studio-entry #notice:empty {display:none!important}
   .studio-entry #accounts {display:grid;gap:12px;justify-items:center;padding:16px 20px;border-radius:20px;background:color-mix(in srgb,var(--paper) 83%,transparent);border:1px dotted var(--line);backdrop-filter:blur(16px)}
@@ -91,6 +93,7 @@
 <div class="entry-progress" role="status"><i aria-hidden="true"></i><span>Opening Studio…</span></div>
 <div class="actions">
 <form id="gate"><div class="password-pill"><input id="pin" data-entrance-password type="password" inputmode="numeric" aria-label="Studio password" placeholder="Studio password" autocomplete="current-password" required><button class="submit" aria-label="Continue" title="Continue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></form>
+<a id="open-demo" class="enter-demo" href="https://usefervor-demo.onrender.com/">Enter demo</a>
 <button id="returning" class="link return-link" type="button">Already have an account? Sign in</button>
 <form id="request-form" hidden><label for="request-note">What would you like to make? (optional)</label>
 <textarea id="request-note" maxlength="500" rows="3"></textarea><button class="action" type="submit">Send request</button></form>
@@ -100,7 +103,7 @@
 <button id="retry" class="action" hidden>Try Google again</button>
 <div class="links"><button id="switch" class="link">Create account</button><button id="guest" class="link">Sign in as guest</button></div></section>
 <p id="notice" role="status" aria-live="polite"></p>
-<div><a class="return-link" id="back-home" href="https://usefervor.com/">Back to home</a><a class="return-link" id="open-demo" href="https://usefervor.com/#mold-demo">Open Mold demo</a></div>
+<div><a class="return-link" id="back-home" href="https://usefervor.com/">Back to home</a></div>
 </div></div></main><script>
 (() => {
   'use strict';
@@ -294,7 +297,6 @@
   el('switch').onclick=()=>mode==='returning-signin'?resetGate():showAccount(mode==='signin'?'create':'signin');
   el('retry').onclick=()=>showAccount(mode);
   if (new URLSearchParams(location.hash.slice(1)).has('theme')) {
-    el('open-demo').hidden = true;
     if (document.referrer && ['https://usefervor.com','https://www.usefervor.com','https://app.usefervor.com'].includes(new URL(document.referrer).origin)) {
       el('back-home').addEventListener('click',event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || history.length < 2) return;
