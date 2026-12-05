@@ -9,6 +9,26 @@
   const album = panel.querySelector('#radio-album');
   const albumToggle = panel.querySelector('[data-album-toggle]');
   const albumPlayer = album.querySelector('[data-album-player]');
+  const albumPlay = album.querySelector('[data-album-play]');
+  let widgetApi, albumWidget;
+  function getWidgetApi() {
+    if (window.SC?.Widget) return Promise.resolve(window.SC.Widget);
+    if (!widgetApi) {
+      widgetApi = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://w.soundcloud.com/player/api.js';
+        script.onload = () => resolve(window.SC.Widget);
+        script.onerror = () => {
+          script.remove();
+          widgetApi = null;
+          reject(new Error('SoundCloud unavailable'));
+        };
+        document.head.append(script);
+      });
+    }
+    return widgetApi;
+  }
+  albumPlay.addEventListener('click', () => albumWidget?.toggle());
   const timerControl = timer.closest('label');
   const api = 'https://fervor-design-chat.onrender.com/api/radio';
   const streams = {
@@ -103,8 +123,32 @@
       frame.title = 'Junior Mesa — eye/spy/skinwalker on SoundCloud';
       frame.allow = 'autoplay; encrypted-media';
       frame.src = 'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/soundcloud%253Aplaylists%253A2318455908&color=%2388847c&auto_play=false&show_comments=false&show_reposts=false&visual=false';
+      frame.tabIndex = -1;
       albumPlayer.append(frame);
+      albumPlay.disabled = true;
+      albumPlay.textContent = 'Loading…';
+      const unavailable = () => {
+        if (!frame.isConnected) return;
+        albumPlay.disabled = true;
+        albumPlay.textContent = 'Unavailable';
+      };
+      getWidgetApi().then(Widget => {
+        if (!frame.isConnected) return;
+        const widget = Widget(frame);
+        albumWidget = widget;
+        const label = text => {
+          if (!frame.isConnected) return;
+          albumPlay.disabled = false;
+          albumPlay.textContent = text;
+        };
+        widget.bind(Widget.Events.READY, () => label('Play'));
+        widget.bind(Widget.Events.PLAY, () => label('Pause'));
+        widget.bind(Widget.Events.PAUSE, () => label('Play'));
+        widget.bind(Widget.Events.FINISH, () => label('Play'));
+        widget.bind(Widget.Events.ERROR, unavailable);
+      }).catch(unavailable);
     } else {
+      albumWidget = null;
       albumPlayer.replaceChildren();
     }
     display('idle', '');
