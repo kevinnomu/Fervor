@@ -58,6 +58,7 @@ function fvBuildSewTray(){if($('fv-sew-tray'))return;const hint=$('layer-hint');
  <div class="fv-sew-row" data-for="spacing"><label for="fv-sew-spacing">Row spacing</label><input type="range" id="fv-sew-spacing" min="0.25" max="1" step="0.01" value="0.38"><output id="fv-sew-spacing-out">0.45 mm</output></div>
  <div class="fv-sew-row" data-for="width"><label for="fv-sew-width">Satin width</label><input type="range" id="fv-sew-width" min="0.8" max="7" step="0.1" value="2"><output id="fv-sew-width-out">2.0 mm</output></div>
  <div class="fv-sew-row" data-for="pull"><label for="fv-sew-pull">Pull compensation</label><input type="range" id="fv-sew-pull" min="0" max="0.6" step="0.05" value="0.2"><output id="fv-sew-pull-out">0.20 mm</output></div>
+ <div class="fv-sew-row" data-for="frame-width"><label for="fv-frame-width">Frame band (mm)</label><input type="number" id="fv-frame-width" min=".8" max="40" step=".1" value="3"></div>
  <div class="fv-sew-row" data-for="oval-mode"><label for="fv-oval-mode">Oval band sizing</label><select id="fv-oval-mode"><option value="scale">Scale with oval</option><option value="fixed">Fixed millimeters</option></select></div>
  <div class="fv-sew-row" data-for="oval"><label for="fv-oval-width">Oval band (mm)</label><input type="number" id="fv-oval-width" min="0.8" max="40" step="0.1" value="4"></div>
  <div class="fv-sew-row" data-for="limit"><label for="fv-sew-limit">Max satin (mm)</label><input type="number" id="fv-sew-limit" min="3" max="8" step="0.1" value="6.5"></div>
@@ -85,7 +86,7 @@ function fvBuildSewTray(){if($('fv-sew-tray'))return;const hint=$('layer-hint');
  };
  $('fv-sew-direction').addEventListener('change',e=>{undoTaken=false;apply({direction:e.target.value});undoTaken=false;});
  $('fv-sew-type').addEventListener('input',e=>{undoTaken=false;apply({type:e.target.value,patterns:readPatterns('fv-sew-type')});undoTaken=false;});
- for(const [id,key] of [['fv-oval-width','ovalWidth'],['fv-sew-limit','satinMax']]){
+ for(const [id,key] of [['fv-frame-width','frameWidth'],['fv-oval-width','ovalWidth'],['fv-sew-limit','satinMax']]){
   $(id).addEventListener('change',e=>{if(!Number.isFinite(e.target.valueAsNumber))return;undoTaken=false;apply({[key]:e.target.valueAsNumber});undoTaken=false;});
  }
  for(const [id,key,fmt] of [['fv-sew-angle','angle',v=>v+'°'],['fv-sew-spacing','spacing',v=>(+v).toFixed(2)+' mm'],['fv-sew-width','width',v=>(+v).toFixed(1)+' mm'],['fv-sew-pull','pull',v=>(+v).toFixed(2)+' mm']]){const el=$(id);
@@ -119,6 +120,7 @@ function fvSyncSewTray(){const t=$('fv-sew-tray');if(!t)return;const parts=fvSew
  show('underlay',!reference);show('ties',!reference);
  $('fv-sew-spacing').labels[0].textContent=satin?'Satin spacing':'Row spacing';
  show('width',satin&&!fill);show('pull',!reference&&(r.type==='fill'||r.type==='embossed'||satin));
+ show('frame-width',!!src.frame&&parts.length===1);$('fv-frame-width').value=r.frameWidth||3;
  show('oval',!reference&&!!src.oval&&parts.length===1);show('oval-mode',!reference&&!!src.oval&&parts.length===1);show('limit',satin);
  const partStats=L.fvSatinStats,stats=$('fv-satin-plan');stats.hidden=!satin||!partStats;
  if(partStats)stats.textContent=partStats.reference

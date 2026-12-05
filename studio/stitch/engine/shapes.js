@@ -14,8 +14,15 @@ function createPolyVertexSet(kind){
  if(kind==='lightning')return [{x:.02,y:-.5},{x:-.30,y:.06},{x:.02,y:.06},{x:-.08,y:.5},{x:.36,y:-.12},{x:.09,y:-.12},{x:.24,y:-.5}];
  return null;
 }
-function createStitchedShape(kind,ww=null,hh=null,outline=null){
- const raw=createPolyVertexSet(kind);if(!raw&&kind!=='line'){alertMessage('Shape not supported.',true);return false;}
+function fvFrameRings(outer,band,kind){
+ const b=fvBounds(outer),w=b.maxx-b.minx,h=b.maxy-b.miny,cx=(b.maxx+b.minx)/2,cy=(b.maxy+b.miny)/2;
+ const d=Math.min(Math.max(.001,band),Math.min(w,h)*.46);
+ const inner=outer.map(p=>({x:cx+(p.x-cx)*(1-2*d/w),y:cy+(p.y-cy)*(1-2*d/h)})).reverse();
+ return [outer,inner];
+}
+function createStitchedShape(kind,ww=null,hh=null,outline=null,options={}){
+ const isFrame=kind.endsWith('-frame'),shape=isFrame?(kind==='rectangle-frame'?'rectangle':'circle'):kind;
+ const raw=createPolyVertexSet(shape);if(!raw&&kind!=='line'){alertMessage('Shape not supported.',true);return false;}
  const w=Math.min(150,Math.max(3,Number(ww??$('create-width').value)||20));
  const h=Math.min(150,Math.max(3,Number(hh??$('create-height').value)||20));
  const borderOnly=outline===null?$('create-outline-only').checked:outline;
@@ -26,8 +33,13 @@ function createStitchedShape(kind,ww=null,hh=null,outline=null){
  const poly=line?[{x:-w*factor/2,y:-h*factor/2},{x:w*factor/2,y:h*factor/2}]:raw.map(p=>({x:p.x*w*factor,y:p.y*h*factor}));
  if(!line)poly.push({...poly[0]});
  const source={kind:line?'line':'fill',rings:[poly],physical:true};
- const recipe={type:line||borderOnly?'outline':'fill',outline:!line&&!borderOnly,spacing:.38,stitch:3.2,run:1.7,pull:.15,underlay:'auto'};
- const L=makeJefLayer([poly],0,kind.charAt(0).toUpperCase()+kind.slice(1));
+ const type=borderOnly?'outline':line?(['satin','raised-satin','outline','triple'].includes(options.type)?options.type:'outline'):Object.hasOwn(stitchPatterns.types,options.type)?options.type:'fill';
+ const family=stitchPatterns.family(type),pattern=Object.hasOwn(stitchPatterns.choices[family]||{},options.pattern)?options.pattern:stitchPatterns.defaultPattern(family);
+ const spacing=Math.max(.25,Math.min(1.2,options.spacing||.38));
+ const recipe={type,outline:!line&&!borderOnly&&!options.border&&type==='fill',spacing,satinSpacing:spacing,stitch:3.2,run:1.7,pull:isFrame?0:.15,underlay:'auto',patterns:{[family]:pattern,[family+'Size']:stitchPatterns.sizeFor(family,options.repeat,pattern)},angle:Math.max(0,Math.min(179,options.angle||0)),...(options.angle?{direction:'angle',auto:'rows'}:{})};
+ if(isFrame){source.frame={kind:shape};recipe.frameWidth=Math.max(.8,Math.min(40,options.band||3));source.rings=fvFrameRings(poly,recipe.frameWidth*factor,shape);}
+ const L=makeJefLayer(source.rings,0,kind.charAt(0).toUpperCase()+kind.slice(1));
+ if(options.border)Object.assign(L,{borderEnabled:true,borderWidth:Math.max(.6,Math.min(6,options.borderWidth||1.2,isFrame?recipe.frameWidth/2:6)),borderStep:.36,borderPosition:isFrame?'inside':'center',borderUnderlay:true});
  L.threadCode=palette[0]??1;L.fvSource=source;L.fvRecipe=recipe;
  if(!fvRegenerateLayer(L))return false;
  captureLayerUndo();

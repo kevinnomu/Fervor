@@ -287,14 +287,27 @@ function openFly(from,title,html,bind){if(flyFrom===from&&!fly.hidden){closeFly(
  fly.querySelector('.sl-x').addEventListener('click',closeFly);bind();}
 document.addEventListener('pointerdown',e=>{if(!fly.hidden&&!fly.contains(e.target)&&!flyFrom?.contains(e.target))closeFly();});
 const SHAPES=[['rectangle','<rect x="3" y="7" width="18" height="11"/>'],['circle','<circle cx="12" cy="12" r="8"/>'],['triangle','<path d="M12 3 22 21H2Z"/>'],['diamond','<path d="M12 2 22 12 12 22 2 12Z"/>'],['hexagon','<path d="M7 3h10l5 9-5 9H7l-5-9Z"/>'],['line','<path d="M4 20 20 4"/>'],['star','<path d="m12 2 3 7 7 1-5.4 5 1.4 7-6-4-6 4 1.4-7L2 10l7-1Z"/>'],['heart','<path d="M20.5 8.5c0 5-8.5 12-8.5 12S3.5 13.5 3.5 8.5a5 5 0 0 1 8.5-3 5 5 0 0 1 8.5 3Z"/>'],['arrow','<path d="M4 12h16m-7-7 7 7-7 7"/>'],['cross','<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/>'],['spark','<path d="M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z"/>'],['lightning','<path d="M14 2 5 14h6l-1 8 9-13h-7Z"/>']];
-$('sl-shapes').addEventListener('click',e=>openFly(e.currentTarget,'Insert shape',
+const frameShapes=[['rectangle-frame','<rect x="2" y="4" width="20" height="16"/><rect x="6" y="8" width="12" height="8"/>'],['oval-frame','<ellipse cx="12" cy="12" rx="10" ry="8"/><ellipse cx="12" cy="12" rx="6" ry="4"/>'],['circle-frame','<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/>']];
+$('sl-shapes').addEventListener('click',e=>openFly(e.currentTarget,'Shapes',
  `<div class="sl-shape-grid">${SHAPES.map(([n,p])=>`<button type="button" data-shape="${n}" title="${n}">${icon(p)}<span>${n}</span></button>`).join('')}</div>
+ <div class="sl-subhead">Frames</div><div class="sl-shape-grid">${frameShapes.map(([n,p])=>`<button type="button" data-shape="${n}" title="${n}">${icon(p)}<span>${n.replace('-frame','')}</span></button>`).join('')}</div>
  <div class="sl-row"><label class="sl-field-inline">W mm <input id="sl-shape-w" type="number" min="3" max="150" value="20"></label><label class="sl-field-inline">H mm <input id="sl-shape-h" type="number" min="3" max="150" value="20"></label></div>
+ <div class="sl-row"><label class="sl-field-inline">Frame band mm <input id="sl-frame-band" type="number" min=".8" max="40" step=".1" value="3"></label></div>
+ <div class="sl-field"><label for="sl-shape-fill">Fill / texture</label><select id="sl-shape-fill">${Object.entries(window.FervorPatterns.types).filter(([k])=>k!=='applique').map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+ <div class="sl-field"><label for="sl-shape-pattern">Pattern / motif</label><select id="sl-shape-pattern"></select></div>
+ <div class="sl-row"><label class="sl-field-inline">Scale mm <input id="sl-shape-repeat" type="number" min="1.5" max="18" step=".5" value="5"></label><label class="sl-field-inline">Angle ° <input id="sl-shape-angle" type="number" min="0" max="179" value="0"></label></div>
+ <div class="sl-row"><label class="sl-field-inline">Spacing mm <input id="sl-shape-spacing" type="number" min=".25" max="1.2" step=".01" value=".38"></label><label class="sl-field-inline">Border mm <input id="sl-shape-border-width" type="number" min=".6" max="6" step=".1" value="1.2"></label></div>
+ <label class="sl-check"><input id="sl-shape-border" type="checkbox"> Satin border</label>
  <label class="sl-check"><input id="sl-shape-outline" type="checkbox"> Outline only</label>
  <div class="sl-row"><button type="button" class="sl-btn" data-nomu-shape="fv26-create-nomu">NOMU figure</button><button type="button" class="sl-btn" data-nomu-shape="fv26-create-nomu-oval">NOMU with oval</button></div>`,
  ()=>{
+  const family=()=>window.FervorPatterns.family($('sl-shape-fill').value);
+  function updatePatterns(){const f=family(),select=$('sl-shape-pattern');select.replaceChildren(...Object.entries(window.FervorPatterns.choices[f]||{}).map(([k,v])=>new Option(v,k)));select.value=window.FervorPatterns.defaultPattern(f)||'';}
+  $('sl-shape-fill').onchange=updatePatterns;updatePatterns();
+  fly.style.maxHeight='calc(100dvh - 16px)';fly.style.overflowY='auto';
   fly.querySelectorAll('[data-shape]').forEach(b=>b.addEventListener('click',()=>{
-   api.createShape(b.dataset.shape,+$('sl-shape-w').value||20,+$('sl-shape-h').value||20,$('sl-shape-outline').checked);closeFly();
+   const options={type:$('sl-shape-fill').value,pattern:$('sl-shape-pattern').value,repeat:+$('sl-shape-repeat').value,angle:+$('sl-shape-angle').value,spacing:+$('sl-shape-spacing').value,border:$('sl-shape-border').checked,borderWidth:+$('sl-shape-border-width').value,band:+$('sl-frame-band').value};
+   if(api.createShape(b.dataset.shape,+$('sl-shape-w').value||20,+$('sl-shape-h').value||20,$('sl-shape-outline').checked,options))closeFly();
   }));
   fly.querySelectorAll('[data-nomu-shape]').forEach(b=>b.addEventListener('click',()=>{
    $(b.dataset.nomuShape).click();closeFly();

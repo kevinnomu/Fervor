@@ -430,6 +430,7 @@ function fvRegenerateLayer(L){
  const factor=src.physical?nomuLayerScale():1;
  const mm=p=>({x:p.x*factor,y:p.y*factor});
  let oval=null;
+ if(src.frame&&src.rings.length){src.rings=fvFrameRings(src.rings[0],Math.max(.8,Math.min(40,recipe.frameWidth||3))/factor,src.frame.kind);}
  if(src.oval){
   const {rx,ry,center}=src.oval;
   const curvature=Math.min(rx*rx/ry,ry*ry/rx);
