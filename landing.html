@@ -739,7 +739,7 @@
     <a class="radio-fallback" hidden>Listen on BBC ↗</a>
   </div>
   <div class="masthead-tools"><a class="top-signin customer-signin" data-studio-entry href="https://app.usefervor.com?entry=signin">Sign in</a>
-  <button type="button" id="theme" class="theme-switch" aria-label="Theme Auto. Change appearance" title="Theme · Auto"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+  <button type="button" id="theme" class="theme-switch" aria-label="Theme Art. Change appearance" title="Theme · Art. Change appearance"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
     <path d="M20.6 12.1c-.5 1.8-2.2 2.7-4.1 2.5l-2-.2c-1.3-.1-2.1 1.2-1.5 2.3l.5.9c.7 1.4-.2 3-1.9 3C6.8 20.6 3 16.8 3 12S6.9 3.4 12 3.4c5.5 0 9.9 3.9 8.6 8.7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
     <g fill="currentColor"><circle cx="7.4" cy="11.6" r="1.2"/><circle cx="9.2" cy="7.9" r="1.2"/><circle cx="13.3" cy="7.0" r="1.2"/><circle cx="16.9" cy="9.2" r="1.2"/></g>
   </svg></button></div>
@@ -1612,9 +1612,9 @@ window.FervorGarmentShapes = (() => {
     const preference = matchMedia('(prefers-color-scheme:dark)');
     const sync = () => {
       const theme = root.dataset.theme;
-      home.classList.toggle('dark-ambient', theme === 'dark' || (theme === 'art' && !root.hasAttribute('data-art-light')) || (theme === 'auto' && preference.matches));
+      home.classList.toggle('dark-ambient', theme === 'dark' || theme === 'art' || (theme === 'auto' && preference.matches));
     };
-    new MutationObserver(() => {sync();measure();}).observe(root, {attributes:true,attributeFilter:['data-theme','data-art-light']});
+    new MutationObserver(() => {sync();measure();}).observe(root, {attributes:true,attributeFilter:['data-theme']});
     preference.addEventListener('change', sync);
     sync();
      const fvPixels=[...home.querySelectorAll('.fv-home-color')];
@@ -1815,15 +1815,13 @@ window.FervorGarmentShapes = (() => {
   });
   const themePicker = document.querySelector('#theme');
   function applyTheme(value) {
-    const pastel = value === 'art-light';
-    const label = pastel ? 'Art Light' : value === 'art' ? 'Art Dark' : value;
-    document.documentElement.toggleAttribute('data-art-light', pastel);
-    document.documentElement.dataset.theme = pastel ? 'art' : value;
+    const label = value[0].toUpperCase() + value.slice(1);
+    document.documentElement.dataset.theme = value;
     themePicker.title = 'Theme · ' + label + '. Change appearance';
     themePicker.setAttribute('aria-label', 'Theme ' + label + '. Change appearance');
     themePicker.dataset.value = value;
   }
-  const themes = ['auto','dark','light','art','art-light'];
+  const themes = ['auto','dark','light','art'];
   applyTheme('art');
   let requestedTheme = themePicker.dataset.value;
   themePicker.addEventListener('click', () => {
@@ -2056,7 +2054,7 @@ window.FervorGarmentShapes = (() => {
   let timer, heldImage;
   function appearance() {
     const root = document.documentElement;
-    const theme = root.hasAttribute('data-art-light') ? 'art-light' : root.dataset.theme;
+    const theme = root.dataset.theme;
     const params = new URLSearchParams({theme});
     const mark = document.getElementById('wordmark-slot').getBoundingClientRect();
     if (mark.width && mark.height) {
