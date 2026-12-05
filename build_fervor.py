@@ -55,13 +55,26 @@ def add_mold_kitchen_use(studio):
     return studio
 
 
+def apply_mold_stage_palette(studio):
+    """Use the resolved Art appearance for the Mold canvas and model floor."""
+    previous = (b"'--fv-stage-sky':mix(tint,'#08090b',.16),"
+                b"'--fv-stage-ground':mix(tint,'#908e85',.22),"
+                b"'--fv-stage-bed':mix(tint,'#cfcbc1',.13)")
+    updated = (b"'--fv-stage-sky':pastel?mix(surface,'#ffffff',.38):mix(tint,'#08090b',.16),"
+               b"'--fv-stage-ground':pastel?mix(surface,'#ffffff',.16):mix(tint,'#908e85',.22),"
+               b"'--fv-stage-bed':pastel?raise:mix(tint,'#cfcbc1',.13)")
+    if studio.count(previous) != 1:
+        raise ValueError('Cannot locate the Mold stage palette in the Studio package.')
+    return studio.replace(previous, updated, 1)
+
+
 def build():
     with ZipFile(ROOT / STUDIO_PACKAGE) as package:
         if package.namelist() != ['FERVOR_Studio.html']:
             raise ValueError('Expected a release ZIP containing only FERVOR_Studio.html.')
         offline_studio = group_mold_menu(add_mold_kitchen_use(package.read('FERVOR_Studio.html')))
         offline_studio = add_account_sync(offline_studio)
-        studio = mold_wrap.apply(art_controls.studio(offline_studio))
+        studio = apply_mold_stage_palette(mold_wrap.apply(art_controls.studio(offline_studio)))
     if b'id="fv-startup"' not in studio or b'id="fv-home-stage"' not in studio:
         raise ValueError('The release must contain the Studio loading screen and workspace.')
     landing = art_controls.company((ROOT / 'landing.html').read_text(encoding='utf-8'))
