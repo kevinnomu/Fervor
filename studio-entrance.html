@@ -15,7 +15,7 @@
 <section id="accounts" hidden aria-labelledby="heading"><h2 id="heading" class="visually-hidden">Sign in to FERVOR</h2>
 <div id="google-primary"><div id="google" hidden></div><button id="oauth" type="button" hidden>Sign in with Google</button><button id="retry" type="button" hidden>Retry Google sign-in</button></div><div class="account-links"><span><button id="guest">Sign in as guest</button></span></div></section>
 <p id="notice" role="status" aria-live="polite"></p>
-<nav class="entry-links" aria-label="Studio entrance"><span class="demo-option"><a id="open-demo" href="https://demo.usefervor.com/" aria-describedby="demo-note">Try Stitch and Mold</a><small id="demo-note">(No account needed)</small></span><span class="account-links"><span><button id="returning" type="button">Sign in</button></span><span><a id="back-home" href="https://usefervor.com/">Back to home</a></span></span></nav>
+<nav class="entry-links" aria-label="Studio entrance"><span class="demo-option"><a id="open-demo" href="https://demo.usefervor.com/" aria-describedby="demo-note">Try Stitch and Mold</a><small id="demo-note">(No account needed)</small></span><span class="account-links"><span><a id="request-passcode" href="?entry=request">Request passcode</a></span><span><button id="returning" type="button">Sign in</button></span><span><a id="back-home" href="https://usefervor.com/">Back to home</a></span></span></nav>
 </div></div></main><script>
 (() => {
   'use strict';
@@ -38,12 +38,19 @@
     for(const store of [deviceStore,tabStore]){try{if(store?.getItem(key)===token)store.removeItem(key);}catch{}}
   }
   const knownKey = '__fervor_profile__:known-account';
-  const entry = new URLSearchParams(location.search).get('entry');
+  const requestURL = new URL(location.href);
+  const entry = requestURL.searchParams.get('entry');
+  requestURL.searchParams.set('entry', 'request');
+  el('request-passcode').href = requestURL.href;
+  function showEntranceOptions(visible) {
+    el('request-passcode').hidden = !visible;
+    el('returning').hidden = !visible;
+  }
   let pendingAccount;
   const requestForm=el('request-form'), accessOption=el('access-option');
   let requested=false;
   function showAdmission(writeNote) {
-    gate.hidden=writeNote; el('returning').hidden=true;
+    gate.hidden=writeNote; showEntranceOptions(false);
     requestForm.hidden=!writeNote || requested;
     accessOption.hidden=requested && !writeNote;
     accessOption.textContent=writeNote?'I have the Studio password':'Request access instead';
@@ -102,7 +109,7 @@
   function resetGate(message='') {
     busy(false); generation++; entering=false; ticket=''; mode='signin'; gate.hidden=false; choices.hidden=true;
     requestForm.hidden=true;accessOption.hidden=true;
-    el('returning').hidden=false; el('returning').disabled=false;
+    showEntranceOptions(true); el('returning').disabled=false;
     el('heading').textContent='Studio password'; notice.textContent=message; el('pin').focus();
   }
   function busy(value) {
@@ -170,7 +177,7 @@
     const returning=mode==='returning-signin';
     pendingAccount=null;
     requested=false;requestForm.hidden=true;accessOption.hidden=true;el('request-note').value='';
-    el('returning').hidden=true;
+    showEntranceOptions(false);
     choices.toggleAttribute('data-google-only',returning);
     el('guest').hidden=returning;
     gate.hidden=true;choices.hidden=false;busy(false);
