@@ -26,10 +26,15 @@
     {height: 21, radius: [17, 18, 23, 31, 39, 42, 43, 43]}  // shallow dish
   ];
   const layers = [.15, .32, .59, .89].map(opacity => {
-    return [.64, 1.85].map(width => {
+    return ['edges', 'dots'].map(kind => {
       const path = document.createElementNS(drawing.namespaceURI, 'path');
       path.setAttribute('opacity', opacity);
-      path.setAttribute('stroke-width', width);
+      if (kind === 'dots') {
+        path.setAttribute('fill', 'currentColor');
+        path.setAttribute('stroke', 'none');
+      } else {
+        path.setAttribute('stroke-width', '.64');
+      }
       drawing.append(path);
       return path;
     });
@@ -39,7 +44,7 @@
   let elapsed = 0;
   // Pull only nearby joints toward an intersection, with a smooth release.
   function registerPoint(x, y, weight) {
-    if (!grid || weight <= 0) return [x, y];
+    if (!grid || grid.pitch > 100 / 3 + .001 || weight <= 0) return [x, y];
     const column = (x - grid.x) / grid.pitch;
     const row = (y - grid.y) / grid.pitch;
     const dx = (Math.round(column) - column) * grid.pitch;
@@ -63,16 +68,20 @@
     const mix = (a,b) => a + (b-a)*blend;
     const height = mix(form.height, next.height);
     const yaw = seconds * Math.PI / 22 + .35;
+    const rimRadius = mix(form.radius.at(-1), next.radius.at(-1));
+    const rimTop = 86 - (.24 * rimRadius + .97 * height) * 440 / (440 + rimRadius);
+    const centerX = grid ? grid.anchorX : 50;
+    const shiftY = grid ? grid.anchorY - rimTop : 0;
     const rings = levels.map((level, row) => Array.from({length:sides}, (_, side) => {
       const meridian = 2 * Math.PI * side / sides;
       const angle = meridian + yaw;
       const radius = mix(form.radius[row], next.radius[row]);
       const x = radius * Math.cos(angle);
       const depth = radius * Math.sin(angle);
-      // The camera looks down slightly. The foot stays on one grid line throughout the morph.
+      // The camera looks down slightly onto the open rim.
       const perspective = 440 / (440 - depth);
-      const px = 50 + x * perspective;
-      const py = 86 + (depth * .24 - level * height * .97) * perspective;
+      const px = centerX + x * perspective;
+      const py = shiftY + 86 + (depth * .24 - level * height * .97) * perspective;
       const facing = Math.sin(angle);
       const front = Math.max(0, Math.min(1, (facing + .25) / .6));
       // Rim, shoulder, belly and foot lead; adjacent rings carry part of the bend.
@@ -84,15 +93,31 @@
     function edge(a,b) {
       strokes[depthLayer((a.depth+b.depth)/2)][0].push('M'+a.xy+'L'+b.xy);
     }
+    function joint(point, layer) {
+      // Each pair of arcs draws a solid disk centered exactly on the vertex.
+      strokes[layer][1].push('M'+point.xy+'m-1.3 0a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0Z');
+    }
+    // Split the rotating rim edge at its true rear extremum to keep a joint on the grid.
+    const rearAngle = 1.5 * Math.PI;
+    const rearSide = Math.floor((rearAngle - yaw) * sides / (2 * Math.PI));
+    const splitSide = ((rearSide % sides) + sides) % sides;
+    const rimJoint = {xy:centerX.toFixed(2)+' '+(rimTop + shiftY).toFixed(2), depth:-1};
     rings.forEach((ring, row) => ring.forEach((point, side) => {
-      edge(point, ring[(side+1)%sides]);
+      const neighbor = ring[(side+1)%sides];
+      if (row === rings.length - 1 && side === splitSide) {
+        edge(point, rimJoint);
+        edge(rimJoint, neighbor);
+        joint(rimJoint, 2);
+      } else {
+        edge(point, neighbor);
+      }
       if (row) edge(point, rings[row-1][side]);
-      strokes[depthLayer(point.depth)][1].push('M'+point.xy+'h.01');
+      joint(point, depthLayer(point.depth));
     }));
     layers.forEach((layer, i) => layer.forEach((path, j) => path.setAttribute('d',strokes[i][j].join(''))));
   }
 
-  // Center on the logo; anchor the foot to the last full grid line above it.
+  // Use the grid crossing closest to the center of the logo and the top of the tall vase.
   function positionOnGrid() {
     const logo = document.getElementById('wordmark-slot');
     if (!logo || !drawing.isConnected) return;
@@ -112,7 +137,12 @@
     const field = drawing.getBoundingClientRect();
     const unit = field.width / 100;
     const body = document.body.getBoundingClientRect();
-    grid = unit && size >= 3 * step ? {
+    const center = field.left + field.width / 2;
+    const anchorX = body.left + .5 + Math.round((center - body.left - .5) / step) * step;
+    const anchorY = baseline - Math.round(cells * .75) * step;
+    grid = unit > 0 ? {
+      anchorX: (anchorX - field.left) / unit,
+      anchorY: (anchorY - field.top) / unit,
       x: (body.left + .5 - field.left) / unit,
       y: (body.top + .5 - field.top) / unit,
       pitch: step / unit
