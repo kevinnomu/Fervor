@@ -60,7 +60,7 @@ window.MoldLook=(()=>{
      pigments[p.id]={};
      for(const [name,color] of filamentColors){
        if(p.id!=='pla'&&!generalPigments.has(name))continue;
-       const key=addFinish(p.id,'pigment_'+name.toLowerCase().replaceAll(' ','_'),name,color,.55,0);
+       const key=addFinish(p.id,'pigment_'+name.toLowerCase().replaceAll(' ','_'),name,color,presets[p.finish].roughness,0);
        pigments[p.id][key]={name,color};
      }
    }
@@ -75,7 +75,18 @@ window.MoldLook=(()=>{
  function mixHex(a,b,t){if(!b||!t)return a;return '#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');}
  for(const p of Object.values(M.profiles)){
   if(ceramics.has(p.id)){for(const body of M.bodyKeys(p.id))for(const glaze of M.glazeKeys(p.id)){const b=M.bodyPalette[body],g=M.glazePalette[glaze],key=addFinish(p.id,'body_'+body+'_'+glaze,b.name+' · '+g.name,mixHex(b.color||p.color,g.color,g.mix),g.roughness,0);surfaceKeys.set(key,{body,glaze});}}
-  if(glass.has(p.id)){for(const type of M.glassKeys(p.id)){const g=M.glassPalette[type],key=addFinish(p.id,'glass_'+type,g.name,g.color,g.roughness,0,{opacity:g.opacity});surfaceKeys.set(key,{glass:type});}const d=M.glassPalette[M.defaultSurface(p.id).glass];Object.assign(presets[p.finish],{color:d.color,roughness:d.roughness,opacity:d.opacity});Object.assign(MoldBuilderDetails.finishes[p.finish],{color:[1,3,5].map(i=>parseInt(d.color.slice(i,i+2),16)/255),roughness:d.roughness,opacity:d.opacity});}
+  if(glass.has(p.id)){
+    const processRoughness=presets[p.finish].roughness;
+    for(const type of M.glassKeys(p.id)){
+      const g=M.glassPalette[type];
+      const roughness=Math.max(processRoughness,g.roughness);
+      const key=addFinish(p.id,'glass_'+type,g.name,g.color,roughness,0,{opacity:g.opacity});
+      surfaceKeys.set(key,{glass:type});
+    }
+    const selected='fp_'+p.id+'_glass_'+M.defaultSurface(p.id).glass;
+    Object.assign(presets[p.finish],presets[selected]);
+    Object.assign(MoldBuilderDetails.finishes[p.finish],MoldBuilderDetails.finishes[selected]);
+  }
  }
  for(const [key,preset] of Object.entries(presets))preset.finishName=key;
  function finishKey(config){const c=M.normalize(config);if(!c)return null;const v=M.surfaceFor(c.id,c.surface);return v?(v.glass?'fp_'+c.id+'_glass_'+v.glass:'fp_'+c.id+'_body_'+v.body+'_'+v.glaze):M.profiles[c.id].finish;}

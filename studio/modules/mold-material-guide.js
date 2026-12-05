@@ -70,8 +70,18 @@ window.MoldMaterialGuide=(()=>{'use strict';
  function defaultSurface(id){return ceramicIds.has(id)?{body:'natural',glaze:id==='porcelain'?'clearGloss':'none'}:surfaceFor(id,null);}
  function surfaceDescription(c){const v=surfaceFor(c?.id,c?.surface);if(!v)return '';return v.glass?'Glass finish: '+glassPalette[v.glass].name:'Ceramic body: '+bodyPalette[v.body].name+' | Glaze: '+glazePalette[v.glaze].name;}
  const metal=new Set(['titanium','silver','bronze','steel','aluminum','gold','copper','lpbfTi','lpbfSteel','sinterSteel']);
+ // Representative as-finished roughness, before an explicit coating or polish.
+ // Individual suppliers, formulations and post-processing can vary.
+ const roughnessByProcess={
+   pla:.43,petg:.26,asa:.53,abs:.47,tpu:.61,nylon:.54,pc:.30,pp:.39,
+   cf:.78,wood:.71,metalFilled:.50,resin:.32,tough:.42,flexResin:.58,castResin:.36,
+   earthenware:.80,stoneware:.72,porcelain:.18,ceramicResin:.64,
+   glassKiln:.13,glassLostWax:.19,glassBlown:.08,glassSlump:.11,glassPate:.59,glassPrint:.16,
+   titanium:.42,silver:.29,bronze:.40,steel:.37,aluminum:.44,gold:.27,copper:.32,
+   sinterSteel:.57,lpbfTi:.73,lpbfSteel:.67,sls:.81,paste:.84
+ };
  const finishMap={clay:'earthenware',chalk:'porcelain',stonewareCream:'stoneware',stonewareSage:'stoneware',stonewareCharcoal:'stoneware',boneChina:'porcelain',ceramicWhite:'porcelain',ceramicBlue:'porcelain',earthenwareGlaze:'earthenware',bisque:'earthenware',titanium:'titanium',polishedTitanium:'titanium',steel:'steel',aluminum:'aluminum',bronze:'bronze',brass:'bronze',silver:'silver',gold:'gold',copper:'copper'};
- for(const p of Object.values(profiles)){finishMap[p.finish]=p.id; if(window.MoldBuilderDetails){MoldBuilderDetails.finishes[p.finish]={color:[1,3,5].map(i=>parseInt(p.color.slice(i,i+2),16)/255),metalness:metal.has(p.id)?1:0,roughness:metal.has(p.id)?.35:p.id==='porcelain'?.18:['earthenware','stoneware','paste'].includes(p.id)?.66:.46};}}
+ for(const p of Object.values(profiles)){finishMap[p.finish]=p.id; if(window.MoldBuilderDetails){MoldBuilderDetails.finishes[p.finish]={color:[1,3,5].map(i=>parseInt(p.color.slice(i,i+2),16)/255),metalness:metal.has(p.id)?1:0,roughness:roughnessByProcess[p.id]};}}
  function profileForFinish(key){return Object.hasOwn(finishMap,key)?finishMap[key]:'';}
  const valid=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
  function normalize(value){const p=Object.hasOwn(profiles,value?.id)?profiles[value.id]:null;if(!p)return null;const loss=Array.isArray(value.loss)&&value.loss.length===3&&value.loss.every(x=>valid(x,-10,50))?value.loss.slice():p.id==='sinterSteel'?[16,16,20]:[p.loss,p.loss,p.loss];const envelope=Array.isArray(value.envelope)&&value.envelope.length===3&&value.envelope.every(x=>valid(x,.1,5000))?value.envelope.slice():null;

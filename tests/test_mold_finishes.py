@@ -29,6 +29,23 @@ class MoldFinishes(unittest.TestCase):
           assert.equal(finish('fp_porcelain_body_natural_clearGloss').layers[0], 0);
           for(const metal of ['fp_steel', 'steel', 'fp_steel_polished'])
             assert.deepEqual(finish(metal).layers.slice(0,2), [0,0]);
+          for(const {id,finish:base} of Object.values(MoldMaterialGuide.profiles)){
+            const surface=MoldLook.presets[base];
+            assert(Number.isFinite(surface.roughness) && surface.roughness>0 && surface.roughness<=1,id);
+            const pigment=MoldLook.presets[base+'_pigment_black'];
+            if(pigment)assert.equal(pigment.roughness,surface.roughness,id);
+          }
+          const rough=id=>MoldLook.presets['fp_'+id].roughness;
+          assert(rough('petg')<rough('pla') && rough('pla')<rough('cf'));
+          assert(rough('lpbfSteel')>rough('steel'));
+          assert(rough('glassPate')>rough('glassBlown'));
+          const field=key=>finish(key).character[0];
+          const keys=['fp_pla','fp_stoneware','fp_sls','fp_glassPate','fp_steel_satin','fp_cf','fp_metalFilled'];
+          assert.equal(new Set(keys.map(field)).size,keys.length);
+          assert(finish('fp_stoneware_body_natural_celadon').character[2]);
+          assert.equal(finish('fp_steel_polished').character[2],0);
+          assert(finish('fp_glassBlown_glass_clear').character[3]);
+          assert.equal(finish('fp_pla').character[3],0);
           require('./studio/mold/wood-grain.js');
           // Reproduce Three's per-material program cache, including the uniform
           // objects captured on first compilation of a program variant.
