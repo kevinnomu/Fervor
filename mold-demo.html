@@ -58,19 +58,26 @@ body:has(> #open-full-studio:not([hidden])){display:grid;grid-template-rows:minm
 #open-full-studio[hidden]{display:none}
 </style></head><body class="fv-theme-dark"><main>
 <nav aria-label="Featured Mold tools"><strong>Tools</strong>
-<button data-tool="orbit" data-icon="rotate" aria-pressed="true">Orbit</button>
-<button data-tool="shape" data-icon="adjust" aria-pressed="false">Shape</button>
-<button data-tool="handles" data-icon="mug" aria-pressed="false">Handles</button>
+<button data-tool="orbit" data-icon="rotate" aria-pressed="false">Orbit</button>
+<button type="button" data-tool="lighting" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg>Light</button>
+<button data-tool="shape" data-icon="adjust" aria-pressed="true">Shape</button>
+<button data-tool="materials" data-icon="palette" aria-pressed="false">Materials</button>
 <button data-tool="surface" data-icon="surface" aria-pressed="false">Surface</button>
 <button data-tool="walls" data-icon="walls" aria-pressed="false">Walls</button>
-<button data-tool="materials" data-icon="palette" aria-pressed="false">Materials</button>
+<button data-tool="handles" data-icon="mug" aria-pressed="false">Handles</button>
 <button data-tool="brief" data-icon="brief" aria-pressed="false">Brief</button>
 <button class="fit" id="fit" data-icon="full">Fit</button></nav>
 <div id="stage" tabindex="0" aria-label="3D vessel. Drag horizontally or use the arrow keys to orbit."><canvas id="md-grid"></canvas><canvas id="md-surface"></canvas><svg id="shape-nodes" hidden aria-hidden="true"><polyline fill="none" stroke="#ffdf9c" stroke-width="1.2" stroke-dasharray="3 4"/></svg><span id="md-plate"></span><span id="md-scale"></span></div>
-<aside aria-label="Tool demonstration"><header><h1 id="tool-name">Orbit</h1><p id="guide" aria-live="polite">Turn the vessel to inspect the curve of the handle. Drag the model or move the rotation slider.</p><button class="replay" id="replay" type="button">↻ Replay</button></header>
+<aside aria-label="Tool demonstration"><header><h1 id="tool-name">Shape</h1><p id="guide" aria-live="polite">Drag a point on the vessel sideways to change its width. Lift the rim to make the vessel taller.</p><button class="replay" id="replay" type="button">↻ Replay</button></header>
 <div id="controls">
-<fieldset data-settings="orbit"><legend>View</legend><label>Rotation <output for="angle" id="degrees"></output><input type="range" id="angle" min="-180" max="180" value="24"></label></fieldset>
-<fieldset data-settings="shape" hidden><legend>Shape morpher</legend><svg id="profile" viewBox="0 0 140 100" aria-label="Vessel profile. Select and drag a point, or use the radius slider below."></svg><label>Radius <output for="radius" id="radius-mm"></output><input type="range" id="radius" min="6" max="42" step=".5"></label><label>Height <output for="height" id="height-mm"></output><input type="range" id="height" min="52" max="108"></label></fieldset>
+<fieldset id="light-options" data-settings="lighting" hidden><legend>Light</legend>
+  <label>Direction <output id="light-azimuth-value"></output><input id="light-azimuth" type="range" min="-180" max="180"></label>
+  <label>Elevation <output id="light-elevation-value"></output><input id="light-elevation" type="range" min="-20" max="90"></label>
+  <label>Brightness <output id="light-brightness-value"></output><input id="light-brightness" type="range" min="0" max="3" step=".05"></label>
+  <button type="button" id="reset-light">Reset lighting</button>
+</fieldset>
+<fieldset data-settings="orbit" hidden><legend>View</legend><label>Rotation <output for="angle" id="degrees"></output><input type="range" id="angle" min="-180" max="180" value="24"></label></fieldset>
+<fieldset data-settings="shape"><legend>Shape morpher</legend><svg id="profile" viewBox="0 0 140 100" aria-label="Vessel profile. Select and drag a point, or use the radius slider below."></svg><label>Radius <output for="radius" id="radius-mm"></output><input type="range" id="radius" min="6" max="42" step=".5"></label><label>Height <output for="height" id="height-mm"></output><input type="range" id="height" min="52" max="108"></label></fieldset>
 <fieldset data-settings="handles" hidden><legend>Handle profile</legend><label>Style<select id="handle"><option value="none">No handle</option><option value="vertical" selected>Vertical loop</option><option value="angular">Square loop</option></select></label></fieldset>
 <fieldset data-settings="surface" hidden><legend>Surface relief</legend><label>Pattern<select id="rib-pattern"><option value="spiral">Spiral ribs</option><option value="flutes">Vertical flutes</option><option value="bands">Horizontal bands</option><option value="diamond">Diamond lattice</option><option value="none">Smooth</option></select></label>
 <label>Spacing <output id="pitch-value"></output><input id="pitch" type="range" min="6" max="20" step=".5"></label>
@@ -5685,7 +5692,8 @@ window.MoldViewport = function(stage) {
     walls:['Walls and base','Adjust the hollow interior. Orbit above the rim to inspect the wall.'],
     brief:['Design brief','Review the current dimensions and finish. Save this concept brief to discuss the design with a maker.'],
     orbit:['Orbit','Turn the vessel to see the handle join the body. Drag the model or move the rotation slider.'],
-    shape:['Shape morpher','Drag a point on the vessel sideways to change its width. Lift the rim to make the vessel taller.'],
+    lighting:['Light','Adjust the direction, elevation, and brightness of the light on the vessel.'],
+    shape:['Shape','Drag a point on the vessel sideways to change its width. Lift the rim to make the vessel taller.'],
     handles:['Handles','Choose a handle profile and orbit the vessel to inspect the join.'],
     materials:['Materials','Compare the finishes on your vessel. Select PLA to choose a filament color.']
   };
@@ -5825,7 +5833,7 @@ window.MoldViewport = function(stage) {
     }
   }
   function choose(tool){
-    stop();current=tool;overlay.toggleAttribute('hidden',tool!=='shape');view.draw();by('replay').hidden=['brief','walls','surface'].includes(tool);
+    stop();current=tool;overlay.toggleAttribute('hidden',tool!=='shape');view.draw();by('replay').hidden=['brief','walls','surface','lighting'].includes(tool);
     by('tool-name').textContent=tools[tool][0];by('guide').textContent=tools[tool][1];
     for(const b of document.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===tool));
     for(const section of document.querySelectorAll('[data-settings]'))section.hidden=section.dataset.settings!==tool;
@@ -5894,6 +5902,19 @@ window.MoldViewport = function(stage) {
   stage.onkeydown=e=>{if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();stop();
     if(e.key==='ArrowRight'||e.key==='ArrowLeft')view.camera.yaw+=(e.key==='ArrowRight'?.15:-.15);
     else view.camera.pitch=clamp(view.camera.pitch+(e.key==='ArrowUp'?.1:-.1),.04,1.35);updateView();};
+  state.light = MoldLook.light();
+  function syncLighting() {
+    for (const key of ['azimuth', 'elevation', 'brightness']) {
+      by('light-' + key).value = state.light[key];
+      by('light-' + key + '-value').textContent = key === 'brightness' ? Math.round(state.light[key]*100) + '%' : state.light[key] + '°';
+    }
+    view.setLight(state.light);
+  }
+  for (const key of ['azimuth', 'elevation', 'brightness']) by('light-' + key).oninput = e => {
+    state.light[key] = Number(e.target.value); syncLighting();
+  };
+  by('reset-light').onclick = () => { state.light = MoldLook.light(); syncLighting(); };
+  syncLighting();
   const systemDark=matchMedia('(prefers-color-scheme: dark)');
   let host;
   try { host=parent.document.documentElement; } catch {}

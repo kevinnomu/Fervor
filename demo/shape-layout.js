@@ -1,10 +1,7 @@
 const main = stage.parentElement;
 const rail = main.querySelector('nav');
 const controls = by('controls');
-rail.append(main.querySelector('[data-tool="lighting"]'));
-controls.append(by('light-options'));
-tools.lighting = ['Lighting', 'Adjust the direction, elevation, and brightness of the light on the vessel.'];
-const workflow = ['orbit', 'lighting', 'shape', 'materials', 'surface', 'handles', 'brief'];
+const workflow = Array.from(rail.querySelectorAll('[data-tool]'), button => button.dataset.tool);
 const toolButtons = new Map(workflow.map(id => [id, rail.querySelector('[data-tool="' + id + '"]')]));
 const popup = by('tool-popup');
 const menu = by('toolbar-menu');
@@ -13,12 +10,10 @@ const panels = {rail, inspector};
 const storageKey = 'fervor.shapeBuilder.layout.v1';
 let layout = {};
 try { layout = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
-// Adopt the new leading tools once, keeping the visitor's remaining tool order.
-if (Array.isArray(layout.order) && layout.orderVersion !== 2) {
-  const rest = layout.order.filter(id => !['orbit', 'lighting', 'shape'].includes(id));
-  layout.order = ['orbit', 'lighting', 'shape', ...rest];
+// Add Walls to saved seven-tool layouts while retaining other custom positions.
+if (Array.isArray(layout.order) && !layout.order.includes('walls') && layout.order.includes('surface')) {
+  layout.order.splice(layout.order.indexOf('surface') + 1, 0, 'walls');
 }
-layout.orderVersion = 2;
 if (!Array.isArray(layout.order) || workflow.some(id => !layout.order.includes(id)) || layout.order.length !== workflow.length) {
   layout.order = [...workflow];
 }
@@ -32,15 +27,6 @@ stage.append(viewActions);
 viewActions.prepend(by('fit'));
 by('fit').onclick = () => { stop(); fit(); };
 for (const type of ['pointerdown', 'pointermove', 'pointerup', 'keydown']) viewActions.addEventListener(type, e => e.stopPropagation());
-rail.querySelector('[data-tool="walls"]').remove();
-const walls = controls.querySelector('[data-settings="walls"]');
-walls.removeAttribute('data-settings');
-walls.hidden = false;
-const wallDetails = document.createElement('details');
-wallDetails.innerHTML = '<summary>Walls and base</summary>';
-wallDetails.append(walls);
-controls.querySelector('[data-settings="shape"]').append(wallDetails);
-tools.shape[0] = 'Shape';
 tools.surface[1] = 'Set the surface pattern or emboss a logo or lettering onto the vessel.';
 rail.setAttribute('aria-label', 'Shape Builder tools');
 inspector.setAttribute('aria-label', 'Inspector');
@@ -78,7 +64,6 @@ function setCollapsed(value) {
 function openTool(button, interactive = true) {
   closeSettings(); closeMenu();
   choose(button.dataset.tool);
-  if (button.dataset.tool === 'lighting') by('replay').hidden = true;
   if (!interactive) return;
   if (layout.popups || layout.collapsed) {
     by('popup-name').textContent = tools[button.dataset.tool][0];
@@ -182,7 +167,7 @@ by('swap-sides').onclick = () => {
 };
 by('popup-mode').onchange = e => { layout.popups = e.target.checked; closeMenu(); saveLayout(); };
 by('reset-layout').onclick = () => {
-  layout = {orderVersion: 2, order: [...workflow]}; closeMenu(); closeSettings(); main.classList.remove('swapped');
+  layout = {order: [...workflow]}; closeMenu(); closeSettings(); main.classList.remove('swapped');
   orderTools(); applyDock('rail'); applyDock('inspector'); setCollapsed(false);
 };
 orderTools();
@@ -203,17 +188,3 @@ document.addEventListener('keydown', e => {
   const opener = !menu.hidden ? anchor : !popup.hidden ? popupAnchor : null;
   closeMenu(); closeSettings(); opener?.focus();
 });
-
-state.light = MoldLook.light();
-function syncLighting() {
-  for (const key of ['azimuth', 'elevation', 'brightness']) {
-    by('light-' + key).value = state.light[key];
-    by('light-' + key + '-value').textContent = key === 'brightness' ? Math.round(state.light[key]*100) + '%' : state.light[key] + '°';
-  }
-  view.setLight(state.light);
-}
-for (const key of ['azimuth', 'elevation', 'brightness']) by('light-' + key).oninput = e => {
-  state.light[key] = Number(e.target.value); syncLighting();
-};
-by('reset-light').onclick = () => { state.light = MoldLook.light(); syncLighting(); };
-syncLighting();
