@@ -680,9 +680,10 @@ window.FervorArtworkRepository=Object.freeze({
   }
   // Let a displayed painting advance the existing tagline fade. A paused painting holds its phrase.
   const endings = document.querySelector('.signature-endings');
-  let phraseStep = -1, phraseTimer = 0, phraseAnimations = [];
+  let phraseStep = -1, phraseTimer = 0, phraseAnimations = [], phraseDrift;
   function releaseTagline() {
     clearTimeout(phraseTimer);
+    phraseDrift?.cancel();
     for (const animation of phraseAnimations) animation.play();
     phraseAnimations = [];
     phraseStep = -1;
@@ -711,6 +712,12 @@ window.FervorArtworkRepository=Object.freeze({
     }
     if (!phraseStep) {hold();return;}
     const fadeStart = target - cycle * .06;
+    phraseDrift?.cancel();
+    phraseDrift = endings.closest('.summary').animate([
+      {transform:'translateY(0)', easing:'ease-in-out'},
+      {transform:'translateY(-2px)', offset:.5, easing:'ease-in-out'},
+      {transform:'translateY(0)'}
+    ], target - fadeStart);
     for (const animation of phraseAnimations) {
       animation.currentTime = fadeStart;
       animation.play();
@@ -788,7 +795,7 @@ window.FervorArtworkRepository=Object.freeze({
     else {schedule();queueAdapt();}
     discover();
   }
-  motion.addEventListener('change',e=>{if(e.matches)for(const fade of fades)fade.finish();paused=e.matches;save('paused',paused);sync();});
+  motion.addEventListener('change',e=>{if(e.matches){phraseDrift?.cancel();for(const fade of fades)fade.finish();}paused=e.matches;save('paused',paused);sync();});
   window.addEventListener('scroll',queueAdapt,{passive:true});
   window.addEventListener('resize',queueAdapt);
   document.fonts.ready.then(queueAdapt);
