@@ -10,7 +10,7 @@ library.innerHTML=`
   <button type="button" data-filter="stitch" aria-pressed="false">Stitch</button>
   <button type="button" data-filter="mold" aria-pressed="false">Mold</button>
  </nav>
- <button type="button" data-upload>Upload photos</button>
+ <button type="button" data-upload>Import photos…</button>
  <button type="button" data-drive-action="open" hidden>Open from Google Drive…</button>
  <button type="button" data-examples>Examples…</button>
  <div class="mvp-bay-backups" role="group" aria-label="Library backup">
@@ -38,6 +38,7 @@ sheet.innerHTML=`
   <button type="button" data-vector aria-pressed="false">Vectorize</button>
   <button type="button" data-native aria-pressed="false">100%</button>
   <button type="button" data-develop>Open full editor</button>
+  <button type="button" data-photo-import>+ Import photos</button>
   <button type="button" data-photo-new>+ New project</button>
  </div>
  <div class="bay-photo-preview" aria-label="Image preview"></div>
@@ -53,7 +54,7 @@ const downloadButton=sheet.querySelector('[data-download]');
 let currentPhoto=null,renderFrame=0,photoSerial=0,fullPhoto=null;
 const nativeButton=sheet.querySelector("[data-native]");
 const fullBar=document.createElement("div");fullBar.className="bay-full-bar";fullBar.hidden=true;
-fullBar.innerHTML=`<button type="button" data-return>← Back to photos</button><strong>Bay · Develop</strong><button type="button" data-full-export>Export full resolution</button><button type="button" data-full-new>+ New project</button>`;
+fullBar.innerHTML=`<button type="button" data-return>← Back to photos</button><strong>Bay · Develop</strong><button type="button" data-full-import>+ Import photos</button><button type="button" data-full-export>Export full resolution</button><button type="button" data-full-new>+ New project</button>`;
 work.before(fullBar);
 function leaveFull(){
  if(!fullPhoto)return;
@@ -163,9 +164,18 @@ photoTabs.onkeydown=event=>{
  if(dest===undefined)return;
  event.preventDefault();tabs[dest].click();tabs[dest].focus();
 };
-async function openPhotos(files){
- let first;const errors=[];
+function openPhotos(files){
+ const selectedFiles=Array.from(files||[]);
+ if(!selectedFiles.length)return Promise.resolve();
+ const task=importQueue.catch(()=>{}).then(()=>importBatch(selectedFiles));importQueue=task;return task;
+}
+async function importBatch(files){
+ if(fullPhoto)leaveFull();
+ let first,done=0;const errors=[];
+ importStatus.hidden=false;
  for(const file of files){
+  importStatus.textContent='Importing '+(done+1)+' of '+files.length+' · '+file.name;
+  await new Promise(resolve=>requestAnimationFrame(resolve));
   let url,rawDecoded=null;
   try{
    if(/\.dng$/i.test(file.name))rawDecoded=await window.FervorBay.decodeRawFile(file);
@@ -174,17 +184,26 @@ async function openPhotos(files){
    const tab=document.createElement('button');tab.type='button';tab.id='bay-photo-tab-'+(++photoSerial);
    tab.textContent=tab.title=file.name;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',sheet.id);
    const photo={name:file.name,file,image,rawDecoded,edit:window.FervorBayDevelop.defaults(),tab,vector:false,svg:null,revision:0,dirty:false};
-   tab.onclick=()=>activatePhoto(photo);photoTabs.append(tab);documents.set(tab.id,photo);first??=photo;
+   tab.onclick=()=>activatePhoto(photo);photoTabs.append(tab);documents.set(tab.id,photo);
+   if(!first){first=photo;photoTabs.hidden=false;activatePhoto(photo);}
+   photoTabs.hidden=false;
   }catch(error){errors.push(file.name+': '+(error.message||error));}
-  finally{if(url)URL.revokeObjectURL(url);}
+  finally{if(url)URL.revokeObjectURL(url);done++;}
  }
- if(first){photoTabs.hidden=false;activatePhoto(first);first.tab.focus({preventScroll:true});}
+ importStatus.textContent='Imported '+(done-errors.length)+' of '+files.length+' photos · '+documents.size+' open'+(errors.length?' · '+errors.length+' failed':'');
  if(errors.length)throw Error('Could not open '+errors.join(', ')+'.');
 }
 const photoInput=document.createElement('input');photoInput.type='file';photoInput.multiple=true;photoInput.hidden=true;
 photoInput.accept='image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml,image/avif,.dng';
 library.append(photoInput);
-library.querySelector('[data-upload]').onclick=()=>photoInput.click();
+const importStatus=document.createElement("p");importStatus.className="bay-import-status";importStatus.hidden=true;importStatus.setAttribute("role","status");importStatus.setAttribute("aria-live","polite");library.querySelector(".mvp-bay-strip").after(importStatus);
+let importQueue=Promise.resolve();
+function choosePhotos(){photoInput.multiple=true;photoInput.click();}
+library.querySelector('[data-upload]').onclick=choosePhotos;
+sheet.querySelector('[data-photo-import]').onclick=choosePhotos;
+fullBar.querySelector('[data-full-import]').onclick=choosePhotos;
+work.querySelector('#bay-import')?.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();choosePhotos();},true);
+work.querySelectorAll('[data-bay-action=import]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();choosePhotos();},true));
 photoInput.onchange=()=>{const files=[...photoInput.files];photoInput.value='';openPhotos(files).catch(window.FervorApp.report);};
 
 {{FV:file:studio/bay/bay-storage.js}}function selectFilter(value){filter=['all','stitch','mold'].includes(value)?value:'all';for(const b of library.querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===filter));by('mvp-bay-filter-label').textContent=filter==='all'?'All projects':filter==='stitch'?'Stitch':'Mold';}

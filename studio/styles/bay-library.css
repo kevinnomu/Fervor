@@ -34,3 +34,7 @@
 #fervor-bay .bay-full-bar{display:flex;gap:8px;align-items:center;padding:6px 12px;border-bottom:1px dotted var(--fx-line-2);background:var(--fx-bg);flex-wrap:wrap}
 #fervor-bay .bay-full-bar strong{margin-right:auto}
 #fervor-bay .bay-full-bar[hidden],#fervor-bay.bay-full-develop #mvp-bay-library{display:none!important}
+
+#fervor-bay .bay-import-status{flex:none;margin:0;padding:5px 12px;font:11px var(--fx-mono);color:var(--fx-muted);border-bottom:1px dotted var(--fx-line-2)}
+#fervor-bay #mvp-bay-photo-tabs{min-width:0;overflow-x:auto;scrollbar-width:thin;flex:0 1 auto}
+#fervor-bay #mvp-bay-photo-tabs button{flex:none}
