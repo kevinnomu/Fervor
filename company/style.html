@@ -432,14 +432,14 @@
       text-decoration:underline;text-underline-offset:3px;
       font:600 13px/1.5 var(--mono);
     }
-    .company-intro .demo-link {text-decoration-color:transparent}
+    .company-intro .demo-link {opacity:.88;text-decoration-color:transparent}
     @media (prefers-reduced-motion:no-preference) {
-      .company-intro .demo-link {transition:text-decoration-color .24s ease}
+      .company-intro .demo-link {transition:opacity .24s ease,text-decoration-color .24s ease}
     }
     @media (hover:hover) {
-      .company-intro .demo-link:hover {text-decoration-color:currentColor}
+      .company-intro .demo-link:hover {opacity:1;text-decoration-color:currentColor}
     }
-    .company-intro .demo-link:focus-visible {text-decoration-color:currentColor}
+    .company-intro .demo-link:focus-visible {opacity:1;text-decoration-color:currentColor}
     :root[data-theme="art"] .customer-signin {color:var(--art-ink,#fff);text-shadow:0 1px 2px var(--art-halo,#17130f)}
     ::view-transition {pointer-events:none}
     .flight-icon,.dock-monogram {display:none}
