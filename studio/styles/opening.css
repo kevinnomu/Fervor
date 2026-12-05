@@ -35,7 +35,7 @@
       width:var(--opening-width);transform:none;
     }
     html[data-fv-handoff][data-fv-boot=loading] #fv-startup:not([data-aligned]) .fv-opening {visibility:visible}
-    html[data-fv-handoff] #fv-startup-title {height:var(--opening-height);mask-image:none}
+    html[data-fv-handoff] #fv-startup-title {height:var(--opening-height)}
     html[data-fv-handoff] #fv-startup .fv-loading-vessel {
       left:var(--opening-vessel-x);top:var(--opening-vessel-y);bottom:auto;
       transform:none;width:var(--opening-vessel-size);
@@ -52,10 +52,10 @@
     html[data-fv-handoff][data-fv-boot=ready] #fv-startup-title {opacity:var(--fv-veil,1)}
     html[data-fv-handoff][data-fv-hero-entry] #fv-home-stage .fv-home-main .fv-home-wordmark {opacity:1!important}
     html[data-fv-handoff] #fv-startup-progress {height:2px}
-    html[data-fv-handoff] #fv-startup-progress i {width:40%}
+    @media(prefers-reduced-motion:reduce) {
+      html[data-fv-handoff] #fv-startup-title {mask-image:none}
+    }
     @media(prefers-reduced-motion:no-preference) {
-      html[data-fv-handoff] #fv-startup-progress i {animation:opening-travel 1.2s ease-in-out infinite alternate;animation-delay:var(--opening-delay)}
-      @keyframes opening-travel {to{transform:translateX(150%)}}
       html[data-fv-handoff] #fv-startup .fv-loading-vessel {animation:opening-arrival .36s ease-out both;animation-delay:var(--opening-delay)}
       @keyframes opening-arrival {from{filter:opacity(0)}to{filter:opacity(1)}}
     }

@@ -32,7 +32,10 @@
 
   // Keep the entrance's last frame while the application initializes in this document.
   const handoff = window.fervorOpeningFrame;
+  const entryProgress = Math.max(0, Math.min(1, handoff?.logoProgress || 0));
   if (handoff) {
+    root.style.setProperty('--fv-ink-edge',entryProgress*100+'%');
+    root.style.setProperty('--fv-ink-solid',(entryProgress*100-4)+'%');
     root.dataset.fvHandoff = handoff.theme;
     for (const [name,value] of Object.entries({
       left:handoff.left,top:handoff.top,width:handoff.width,height:handoff.height,
@@ -46,7 +49,7 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const skipMotion = () => reducedMotion.matches || document.hidden;
   let lastHeroKey, homeMounted = false;
-  let target = 0, displayed = 0, previousTime = 0, progressFrame = 0, resolveFull;
+  let target = entryProgress, displayed = entryProgress, previousTime = 0, progressFrame = 0, resolveFull;
   const fullMark = new Promise(resolve => { resolveFull = resolve; });
 
   function drawProgress(time) {
@@ -59,7 +62,7 @@
     // Wait for the real home layout before the first visible letter.
     if (!homeMounted) return;
     alignOpening(shell);
-    displayed = (handoff || skipMotion()) ? target : Math.min(target, displayed + elapsed / 680);
+    displayed = skipMotion() ? target : Math.min(target, displayed + elapsed / 680);
     const percent = displayed * 100;
     shell.style.setProperty('--fv-ink-edge', percent + '%');
     shell.style.setProperty('--fv-ink-solid', (percent - 4 * (1 - displayed)) + '%');
@@ -68,7 +71,8 @@
   }
 
   function progress(value) {
-    target = Math.max(target, Math.min(1, Number(value) || 0));
+    const studioProgress = Math.min(1, Math.max(0, Number(value) || 0));
+    target = Math.max(target, entryProgress + (1-entryProgress)*studioProgress);
     document.getElementById('fv-startup-progress')?.setAttribute('aria-valuenow', String(Math.round(target * 100)));
     if (!progressFrame) {
       previousTime = 0;
