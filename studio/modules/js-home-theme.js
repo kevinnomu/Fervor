@@ -43,11 +43,11 @@
   const artLabel=document.createElement('label');artLabel.className='fv-art-switch';
   const artSwitch=document.createElement('input');artSwitch.type='checkbox';
   artLabel.append(artSwitch,'Art wallpaper');
-  artSwitch.onchange=()=>{set(preference(appearance(pref()),artSwitch.checked));positionPalette();};
+  artSwitch.onchange=()=>{set(preference(appearance(pref()),artSwitch.checked));if(artSwitch.checked)window.FervorOptional.load('art').catch(error=>{artSwitch.title=error.message;});positionPalette();};
   const modeButtons=[];
   for(const mode of ['light','dark','auto']){
    const choice=document.createElement('button');choice.type='button';choice.value=mode;
-   choice.textContent=modeLabel(mode);choice.onclick=()=>{set(preference(mode,artSwitch.checked));positionPalette();};
+   choice.textContent=modeLabel(mode);choice.onclick=()=>{set(preference(mode,artSwitch.checked));if(artSwitch.checked)window.FervorOptional.load('art').catch(error=>{artSwitch.title=error.message;});positionPalette();};
    modeGroup.append(choice);modeButtons.push(choice);
   }
   heading.before(modeGroup,artLabel);

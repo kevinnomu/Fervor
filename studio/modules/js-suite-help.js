@@ -108,6 +108,9 @@
   ['#fv-art-viewer .fv-view-artwork-tools','art','fv-art-help'],['#fv-art-puzzle .fv-art-puzzle-tools','puzzle','fv-art-help']
  ];
  headerMounts.forEach(args=>install(...args));
+ window.addEventListener('fervor:art-ready', () => {
+  headerMounts.filter(([,scope])=>scope==='art'||scope==='puzzle').forEach(args=>install(...args));
+ });
  const dialog=document.createElement('dialog');
  dialog.id='fv-suite-guide';dialog.className='fv-editor-dialog';
  dialog.setAttribute('aria-labelledby','fv-suite-guide-title');
@@ -122,7 +125,7 @@
   const active=window.FervorApp?.active();if(['screen','pattern','laser'].includes(active))return active;
   if(find('#fv-mold[open]'))return 'mold';
   if(window.FervorArtPuzzle?.active())return 'puzzle';
-  if(!find('#fv-art-viewer')?.hidden)return 'art';
+  if(find('#fv-art-viewer')?.hidden===false)return 'art';
   if(!find('#fv-arcade')?.hidden)return 'arcade';
   const mode=Object.keys(workspaces).find(name=>document.body.classList.contains('fv-'+name+'-active'));
   return mode||(!document.body.classList.contains('fervor-home-open')?'stitch':'');
@@ -144,6 +147,7 @@
   const homeButtons={bay:'#bay-home',vector:'#fvv-logo-home',stitch:'#fv-header-home',compose:'#fvc-logo',radar:'#fvr-exit-home',arcade:'#fv-arcade [data-arcade-action="exit"]'};
   find(homeButtons[currentScope()]||'#fv-home-return')?.click();
   if(!document.body.classList.contains('fv-theme-art'))window.FervorTheme?.set('art');
+  await window.FervorOptional.load('art');
   if(find('#fv-art-viewer')?.hidden)find('#fervor-home .fv-art-mini [data-art="fullscreen"]')?.click();
   if(name==='puzzle'&&!window.FervorArtPuzzle?.active())find('#fv-art-viewer [data-view="puzzle"]')?.click();
  }

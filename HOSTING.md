@@ -48,6 +48,9 @@ Set `CHROME_BIN` to use an installed Chrome executable. The comparison opens the
 
 Render runs `python3 build_fervor.py` for the company site and Studio. Serve a local preview with `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/app`. Production account and Drive features also require the configured account service.
 
-Studio still ships as a single HTML file so a downloaded copy can run on its own. The hosted document has the entrance guard expected by the account service. The offline page sends the password to that service, which packages the current hosted document for download after access is granted. The ZIP in each public build contains only download directions.
+The private handoff build is a single file at `dist/offline/FERVOR_Studio.html`. Send that file when an offline request is approved. Only `dist/app` is published to the Studio host.
+
+Studio fetches optional radio and art scripts and styles from content-addressed files under `features/` when opened. The offline build embeds the same sources. Studio's feature launchers are in `studio/home/optional-features.js`. The company pages load their optional modules through `company/optional-controls.js`. Run `node tests/optional_features.cjs` with Playwright and Chromium to exercise both editors with optional requests blocked, and to check the online and offline controls.
+ The offline request page opens an email to Kevin for manual review. The legacy ZIP contains only a link to that page. The hosted editor is public browser code. Reviewing offline requests controls distribution of the official package.
 
 GitHub checks all three builds and the release tests on pushes and pull requests. A frontend source backup contains the code and public assets. Restoring the cloud service, its configuration, account records, or a user's projects requires the appropriate separate backup or Drive account.

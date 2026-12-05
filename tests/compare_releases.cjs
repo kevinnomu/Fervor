@@ -71,7 +71,8 @@ const cssFiles = [
         const html = fs.readFileSync(path.join(root, 'dist/app/studio.html'), 'utf8');
         assert.equal(html.split(guard).length, 2);
         const file = path.join(dir, 'FERVOR_Studio.html');
-        fs.writeFileSync(file, html.replace(guard, ''));
+        const standalone = path.join(root, 'dist/offline/FERVOR_Studio.html');
+        fs.writeFileSync(file, fs.existsSync(standalone) ? fs.readFileSync(standalone) : html.replace(guard, ''));
         const page = await ctx.newPage();
         await page.goto(pathToFileURL(file).href);
         await page.waitForFunction(() => document.documentElement.dataset.fvBoot === 'ready');

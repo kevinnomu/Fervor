@@ -280,8 +280,6 @@
     @media(max-width:600px){.tool-preview iframe{height:430px}}
     .art-caption {display:none}
     :root[data-theme="art"] .art-caption {display:flex;gap:8px;align-items:center;justify-content:flex-end;max-width:36vw}
-    .art-caption .art-credit {display:grid;gap:2px;text-align:end;font-size:11px;line-height:1.35;text-decoration:none}
-    :root[data-theme="art"] .art-caption .art-credit {display:grid;max-width:none}
     .art-credit:hover b {text-decoration:underline}
     .art-playback {display:flex;flex:none}
     .art-playback button {width:32px;height:36px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
@@ -669,45 +667,6 @@
  min-width:42px;min-height:32px;padding:0;border:0;background:transparent;
  box-shadow:none;color:inherit;cursor:pointer}
 .masthead #fv-radio [aria-expanded=true] .radio-chevron {transform:rotate(180deg)}
-.masthead #radio-details {min-width:0}
-.masthead .radio-station-status {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 .6em;margin-top:3px}
-.masthead #radio-programme .radio-station-status .fv-radio-station {min-width:0;min-height:0}
-.masthead .radio-station-status .radio-state:not(:empty)::before {content:"·";margin-right:.6em}
-.masthead #radio-album {width:min(320px,100%);margin:6px auto 0}
-.masthead #radio-album > a {font-size:11px;text-underline-offset:3px}
-.masthead .album-controls {display:flex;flex-flow:row nowrap;justify-content:center;align-items:center;gap:4px;margin-top:3px}
-.masthead #radio-album button {display:grid;place-items:center;flex:0 0 32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
-.masthead #radio-album button:is(:hover,:focus-visible) {background:color-mix(in srgb,currentColor 15%,transparent)}
-.album-controls .pause-icon,.album-controls [aria-label="Pause"] .play-icon {display:none}
-.album-controls [aria-label="Pause"] .pause-icon {display:block}
-.masthead #radio-album button:disabled {opacity:.55;cursor:default}
-.masthead [data-album-toggle][aria-expanded=true] {text-decoration:underline;text-underline-offset:4px}
-.masthead #radio-details .fv-radio-line {flex-wrap:wrap}
-.masthead #radio-details .fv-radio-station span {display:inline}
-@media(prefers-reduced-motion:no-preference) {
- .masthead .radio-chevron {transition:transform .18s ease}
- .masthead #radio-details:not([hidden]) {animation:radio-reveal .2s ease-out}
- @keyframes radio-reveal {from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
-}
-:is(#fv-radio,.fv-radio-panel) [hidden]{display:none!important}
-
-    .masthead #fv-radio .radio-state{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
-    .masthead #fv-radio .radio-guide{margin:3px auto 0;line-height:1.5}
-    .masthead #fv-radio .radio-guide summary{display:block;list-style:none;
-      width:fit-content;max-width:100%;min-height:0;margin-inline:auto;padding:5px 0;cursor:pointer;
-      border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-    .masthead #fv-radio .radio-guide summary::-webkit-details-marker{display:none}
-    .masthead #fv-radio .radio-guide summary::after{content:none}
-    .masthead #fv-radio .radio-listings{position:absolute;z-index:25;left:50%;transform:translateX(-50%);
-      box-sizing:border-box;width:min(340px,calc(100vw - 24px));max-height:45dvh;overflow:auto;
-      text-align:left;padding:10px 12px;background:var(--paper);color:var(--ink);text-shadow:none;
-      border:1px dotted currentColor;border-radius:8px;box-shadow:0 5px 16px #0003}
-    .masthead #fv-radio .radio-listings ol{margin:4px 0;padding:0;list-style:none}
-    .masthead #fv-radio .radio-listings li{display:flex;gap:8px;border-bottom:1px dotted var(--line);padding:4px 0}
-    .masthead #fv-radio .radio-listings time{white-space:nowrap;font-variant-numeric:tabular-nums}
-    .masthead #fv-radio .radio-notice:empty{display:none}
-    @media(max-width:600px){.masthead #fv-radio .radio-listings{position:fixed;left:50%;width:min(340px,calc(100vw - 20px))}}
-    
     .signature .summary b {display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;column-gap:1ch}
     .signature-endings,.signature-objects {display:inline-grid;vertical-align:baseline;text-align:left;white-space:nowrap}
     /* The tagline uses the site's monospace font. Size the visible suffix in character cells. */

@@ -76,7 +76,7 @@ def studio_document(root=ROOT):
     return document
 
 
-# The account service removes this exact tag when it packages the offline download.
+# The hosted editor enters through the Studio shell.
 HOSTED_GUARD = '<script>if (!window.FervorHostedSession) location.replace("./" + location.search + location.hash)</script>'
 
 

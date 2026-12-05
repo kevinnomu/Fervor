@@ -49,7 +49,12 @@ class ReleaseTests(unittest.TestCase):
         document = (app / 'studio.html').read_text()
         self.assertEqual(document.count(HOSTED_GUARD), 1)
         self.assertIn('id="fv-startup"', document.replace(HOSTED_GUARD, '', 1))
-        self.assertIn('/api/account/offline-download', (app / 'offline.html').read_text())
+        request_page = (app / 'offline.html').read_text()
+        self.assertIn('href="mailto:kevin.nomu@gmail.com?subject=FERVOR%20offline%20app%20request">Request download app</a>', request_page)
+        self.assertNotIn('/api/account/offline-download', request_page)
+        self.assertNotIn('type="password"', request_page)
+        for path in (app / 'welcome.html', ROOT / 'dist/landing/index.html'):
+            self.assertRegex(path.read_text(), r'href="[^"]*offline\.html">Request download app</a>')
         for directory in (app, ROOT / 'dist/landing'):
             with ZipFile(directory / 'FERVOR_Studio_Offline.zip') as archive:
                 self.assertEqual(archive.namelist(), ['Download Studio.txt'])
@@ -68,7 +73,7 @@ class ReleaseTests(unittest.TestCase):
                 for asset in re.findall(r'(?:product-examples|about-art|gallop-samples)/[\w.-]+\.(?:jpg|webp)', text):
                     self.assertTrue((root / asset).is_file(), f'{path.name}: {asset}')
 
-    def test_public_pages_link_to_password_gated_download(self):
+    def test_public_pages_avoid_direct_app_downloads(self):
         for directory in ('app', 'landing'):
             for page in (ROOT / 'dist' / directory).glob('*.html'):
                 if page.name == 'studio.html':
