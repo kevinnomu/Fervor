@@ -35,4 +35,21 @@ class MoldDrag(unittest.TestCase):
               assert.equal(capture, null, end);
               assert.equal(completions, 1, end);
             }
+            const svg = new EventTarget();
+            svg.setPointerCapture = () => {throw new DOMException('capture unavailable','NotFoundError');};
+            svg.hasPointerCapture = () => false;
+            let moved = 0, ended = 0;
+            const press = {pointerId:4,button:0};
+            const track = () => window.MoldGestures.capture(svg,press,()=>ended++,()=>moved++);
+            track();
+            send(window,'pointermove',{pointerId:4,pointerType:'touch',buttons:0});
+            assert.equal(moved,1);
+            send(window,'pointerdown',press);
+            assert.equal(ended,1);
+            track();
+            send(window,'pointermove',{pointerId:4,pointerType:'mouse',buttons:1});
+            send(window,'pointerup',press);
+            send(window,'pointermove',{pointerId:4,pointerType:'mouse',buttons:0});
+            assert.equal(moved,2);
+            assert.equal(ended,2);
         """], cwd=ROOT, check=True)

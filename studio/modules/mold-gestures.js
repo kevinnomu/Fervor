@@ -1,7 +1,6 @@
 window.MoldGestures={
- capture(element,down,finish){
+ capture(element,down,finish,move){
   const id=down.pointerId,button=[1,4,2,8,16][down.button]||1;
-  element.setPointerCapture(id);
   const listeners=new AbortController();
   const options={capture:true,signal:listeners.signal};
   function end(){
@@ -10,13 +9,23 @@ window.MoldGestures={
    finish(down);
   }
   function released(event){if(event.pointerId===id)end();}
+  // A fresh press can also recover a release missed outside the window.
+  window.addEventListener('pointerdown',released,options);
   for(const type of ['pointerup','pointercancel'])window.addEventListener(type,released,options);
-  element.addEventListener('lostpointercapture',released,options);
+  element.addEventListener('lostpointercapture',event=>{
+   if(event.target===element)released(event);
+  },options);
   window.addEventListener('pointermove',event=>{
-   if(event.pointerId===id && !(event.buttons&button))end();
+   if(event.pointerId!==id)return;
+   if(event.pointerType!=='touch' && !(event.buttons&button)){end();return;}
+   move?.(event);
   },options);
   window.addEventListener('blur',end,{signal:listeners.signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)end();},options);
+  // Redrawing an SVG under a finger can invalidate its native capture target.
+  // The window listeners still own the drag and its release in that case.
+  try{element.setPointerCapture(id);}
+  catch(error){if(error.name!=='NotFoundError' && error.name!=='InvalidStateError')throw error;}
  },
  bind(el,actions){
   let last=0,kind='',scale=0,ignorePinchUntil=0;
