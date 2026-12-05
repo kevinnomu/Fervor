@@ -3,7 +3,9 @@ import hashlib
 import re
 from showcase_build import showcase
 from source_build import HOSTED_GUARD, Sources, once, studio_document
-from shutil import copyfile
+from shutil import copyfile, copytree
+from tempfile import TemporaryDirectory
+import subprocess
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
@@ -37,6 +39,25 @@ def company_page(source, filename=None):
     if '{{FV:' in template:
         raise ValueError(f'{source}: unresolved company include')
     return template
+
+
+def install_raw_decoder(app_dir):
+    # Pin the exact release. npm verifies registry integrity; no package scripts run.
+    destination = app_dir / 'features/raw-1.6.0'
+    with TemporaryDirectory() as temporary:
+        subprocess.run(['npm', 'install', '--prefix', temporary, '--ignore-scripts',
+                        '--no-audit', '--no-fund', '--save-exact', 'libraw-wasm@1.6.0'], check=True)
+        package = Path(temporary) / 'node_modules/libraw-wasm'
+        for filename in ('index.js', 'worker.js', 'libraw.js', 'libraw.wasm'):
+            if not (package / 'dist' / filename).is_file():
+                raise ValueError(f'RAW decoder package missing {filename}')
+        copytree(package / 'dist', destination, dirs_exist_ok=True)
+    (destination / 'THIRD-PARTY.txt').write_text(
+        'libraw-wasm 1.6.0 (ISC), source and build instructions: '
+        'https://github.com/ybouane/LibRaw-Wasm/tree/v1.6.0\\n'
+        'LibRaw (CDDL 1.0 or LGPL 2.1), source and notices: https://www.libraw.org/download\\n'
+        'Little CMS (MIT): https://github.com/mm2/Little-CMS\\n'
+        'IJG JPEG: https://www.ijg.org/\\n', encoding='utf-8')
 
 
 def write_editors(document, app_dir):
@@ -149,6 +170,7 @@ def build():
     for alias in ('signin.html', 'account-studio.html'):
         (app_dir / alias).write_text(redirect, encoding='utf-8')
     write_editors(studio, app_dir)
+    install_raw_decoder(app_dir)
     welcome = landing.replace('https://app.usefervor.com/offline.html', './offline.html').replace(
         'https://app.usefervor.com', './index.html')
     (app_dir / 'welcome.html').write_text(welcome, encoding='utf-8')

@@ -42,6 +42,7 @@ sheet.innerHTML=`
  </div>
  <div class="bay-photo-preview" aria-label="Image preview"></div>
  <footer><span data-photo-dimensions>Open for this session. Download to keep your edits.</span>
+  <button type="button" data-original hidden>Download original DNG</button>
   <button type="button" data-download>Download PNG</button>
   <button type="button" data-close>Close photo</button>
  </footer>`;
@@ -66,7 +67,7 @@ fullBar.querySelector("[data-full-export]").onclick=()=>window.FervorBay.exportD
 sheet.querySelector("[data-photo-new]").onclick=()=>window.FervorNewProject.show(lastEditor);
 sheet.querySelector("[data-develop]").onclick=async event=>{
  const photo=currentPhoto;if(!photo)return;const control=event.currentTarget;control.disabled=true;
- try{photo.fullId=await window.FervorBay.openDevelopFile(photo.file,photo.edit,photo.fullId);if(currentPhoto!==photo||root.hidden)return;fullPhoto=photo;cancelAnimationFrame(renderFrame);library.hidden=true;root.classList.add("bay-full-develop");work.hidden=false;work.inert=false;fullBar.hidden=false;window.FervorBay.refreshDevelop();}
+ try{photo.fullId=await window.FervorBay.openDevelopFile(photo.file,photo.edit,photo.fullId,photo.rawDecoded);if(currentPhoto!==photo||root.hidden)return;fullPhoto=photo;cancelAnimationFrame(renderFrame);library.hidden=true;root.classList.add("bay-full-develop");work.hidden=false;work.inert=false;fullBar.hidden=false;window.FervorBay.refreshDevelop();}
  catch(error){window.FervorApp.report(error);}finally{control.disabled=false;}
 };
 
@@ -111,6 +112,7 @@ function drawPhoto(){
  sheet.querySelector('[data-photo-dimensions]').textContent=dims.w+' × '+dims.h+' px · '+(photo.vector?'Vector preview':photo.native?'100% · original pixels':'Fit · full-resolution source')+' · Download to keep edits.';
  vectorButton.setAttribute('aria-pressed',String(photo.vector));
  downloadButton.textContent=photo.vector?'Download SVG':'Download PNG';
+ sheet.querySelector('[data-original]').hidden=!photo.rawDecoded;
 }
 function activatePhoto(photo){
  currentPhoto=photo;sheet.hidden=false;projectPage.hidden=true;
@@ -131,6 +133,7 @@ for(const input of sheet.querySelectorAll('input'))input.oninput=()=>changeEdit(
 sheet.querySelector('[data-rotate]').onclick=()=>changeEdit('rotation',(currentPhoto.edit.rotation+90)%360);
 nativeButton.onclick=()=>{if(currentPhoto){currentPhoto.native=!currentPhoto.native;preview.classList.toggle('is-native',currentPhoto.native);drawPhoto();}};
 vectorButton.onclick=()=>{if(currentPhoto){currentPhoto.vector=!currentPhoto.vector;drawPhoto();}};
+sheet.querySelector('[data-original]').onclick=()=>{if(currentPhoto?.rawDecoded)window.FervorFiles.download(currentPhoto.file,currentPhoto.name);};
 downloadButton.onclick=async()=>{
  const photo=currentPhoto;if(!photo)return;
  try{
@@ -163,21 +166,23 @@ photoTabs.onkeydown=event=>{
 async function openPhotos(files){
  let first;const errors=[];
  for(const file of files){
-  const url=URL.createObjectURL(file);
+  let url,rawDecoded=null;
   try{
+   if(/\.dng$/i.test(file.name))rawDecoded=await window.FervorBay.decodeRawFile(file);
+   url=URL.createObjectURL(rawDecoded?.rendered||file);
    const image=new Image();image.src=url;await image.decode();
    const tab=document.createElement('button');tab.type='button';tab.id='bay-photo-tab-'+(++photoSerial);
    tab.textContent=tab.title=file.name;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',sheet.id);
-   const photo={name:file.name,file,image,edit:window.FervorBayDevelop.defaults(),tab,vector:false,svg:null,revision:0,dirty:false};
+   const photo={name:file.name,file,image,rawDecoded,edit:window.FervorBayDevelop.defaults(),tab,vector:false,svg:null,revision:0,dirty:false};
    tab.onclick=()=>activatePhoto(photo);photoTabs.append(tab);documents.set(tab.id,photo);first??=photo;
-  }catch{errors.push(file.name);}
-  finally{URL.revokeObjectURL(url);}
+  }catch(error){errors.push(file.name+': '+(error.message||error));}
+  finally{if(url)URL.revokeObjectURL(url);}
  }
  if(first){photoTabs.hidden=false;activatePhoto(first);first.tab.focus({preventScroll:true});}
- if(errors.length)throw Error('Could not open '+errors.join(', ')+'. Choose a browser-readable image.');
+ if(errors.length)throw Error('Could not open '+errors.join(', ')+'.');
 }
 const photoInput=document.createElement('input');photoInput.type='file';photoInput.multiple=true;photoInput.hidden=true;
-photoInput.accept='image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml,image/avif';
+photoInput.accept='image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml,image/avif,.dng';
 library.append(photoInput);
 library.querySelector('[data-upload]').onclick=()=>photoInput.click();
 photoInput.onchange=()=>{const files=[...photoInput.files];photoInput.value='';openPhotos(files).catch(window.FervorApp.report);};

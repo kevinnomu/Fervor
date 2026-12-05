@@ -1,5 +1,6 @@
 // Classify a selection before any workspace is changed.
 const imageExtensions = ['png', 'jpg', 'jpeg', 'svg', 'webp', 'gif', 'bmp'];
+const rawExtensions = ['dng'];
 const stitchExtensions = ['jef', 'dst', 'pes', 'pec'];
 const modelExtensions = [
   'stl',
@@ -25,6 +26,7 @@ const accepted = [
   'fer',
   'json',
   ...imageExtensions,
+  ...rawExtensions,
   ...stitchExtensions,
   ...modelExtensions
 ];
@@ -34,9 +36,10 @@ function classify(items, workspace) {
   const kind = extension(items[0]);
   if (
     workspace === 'bay' &&
-    items.every((item) => imageExtensions.includes(extension(item)))
+    items.every((item) => [...imageExtensions, ...rawExtensions].includes(extension(item)))
   )
     return 'bay-images';
+  if (kind === 'dng' && items.length === 1) return 'bay-images';
   if (items.length > 1) {
     if (
       items.some((file) => modelExtensions.includes(extension(file))) &&

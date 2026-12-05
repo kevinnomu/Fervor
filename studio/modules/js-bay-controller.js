@@ -19,7 +19,7 @@
  const hasApi=()=>/^https?:$/.test(location.protocol)&&['localhost','127.0.0.1','[::1]'].includes(location.hostname);
  const date=n=>new Date(n).toLocaleDateString();
  const ratios={free:0,'1:1':1,'3:2':1.5,'4:3':4/3,'4:5':.8,'16:9':16/9};
- const modes={'mac-developed':'Developed by macOS','camera-preview':'Embedded camera JPEG preview','converted-video':'Converted for playback','mac-image':'Decoded by macOS',browser:'Decoded by browser'};
+ const modes={'mac-developed':'Developed by macOS','camera-preview':'Embedded camera JPEG preview','converted-video':'Converted for playback','mac-image':'Decoded by macOS',browser:'Decoded by browser','raw-developed':'RAW developed · full resolution (8-bit RGB)'};
  let items=[],albums=[],libraryReady,selected=null,source=null,videoUrl='',loadToken=0,view='grid',panel='edit',collection='all';
  let mixerChannel='red',brushSize=3,cloneOrigin,stroke,cropDrag,clipboard,renderJob,noteTimer,loading=false;
  const picture=$('preview'), wrap=$('canvas-wrap'), cropBox=$('crop-box'), video=$('video');
@@ -165,7 +165,34 @@
   canvas.getContext('2d').drawImage(media,0,0,canvas.width,canvas.height);
   return canvas.toDataURL('image/jpeg',.78);
  }
+ // Decode the full sensor image in a same-origin Worker; never silently substitute a thumbnail.
+ async function decodeRaw(file){
+  if(!/^https?:$/.test(location.protocol))throw Error('Browser RAW decoding requires Studio served over HTTP or HTTPS.');
+  const url=new URL('features/raw-1.6.0/index.js',document.baseURI);
+  const {default:LibRaw}=await import(url.href);
+  const raw=new LibRaw();let timer;
+  try{
+   const work=(async()=>{
+    await raw.open(new Uint8Array(await file.arrayBuffer()),{halfSize:false,outputBps:8,outputColor:1,useCameraWb:true});
+    return await raw.imageData();
+   })();
+   const result=await Promise.race([work,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('RAW decoding timed out.')),180000);})]);
+   if(!result)throw Error('RAW decoder returned no pixels.');
+   const {width:w,height:h,colors,bits,data}=result;
+   if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w*h>60000000||Math.max(w,h)>16384)throw Error('RAW dimensions exceed the full-resolution canvas limit.');
+   if(bits!==8||![1,3].includes(colors)||data.length!==w*h*colors)throw Error('Unsupported RAW pixel layout.');
+   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+   try{
+    const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(w,h),out=pixels.data;
+    for(let i=0,j=0;i<data.length;i+=colors,j+=4){out[j]=data[i];out[j+1]=data[i+(colors===1?0:1)];out[j+2]=data[i+(colors===1?0:2)];out[j+3]=255;}
+    ctx.putImageData(pixels,0,0);
+    const rendered=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Could not encode decoded RAW.')),'image/png'));
+    return {rendered,width:w,height:h,thumb:thumb(canvas,w,h),mode:'raw-developed'};
+   }finally{canvas.width=canvas.height=0;}
+  }finally{clearTimeout(timer);raw.dispose();}
+ }
  async function decode(blob,ext,kind){
+  if(kind==='photo'&&ext==='dng'&&!hasApi())return decodeRaw(blob);
   const browserDecode=async candidate=>{
    if(kind==='video')return readVideo(candidate);
    const im=await image(candidate),width=im.naturalWidth,height=im.naturalHeight;
@@ -445,6 +472,7 @@
   });
   body.append(row(bw,reset));
   if(p.mode==='camera-preview')body.append(copyText('Adjustments use the embedded camera JPEG. Export Original keeps the RAW file.'));
+  if(p.mode==='raw-developed')body.append(copyText('Full-resolution RAW conversion. Adjustments use 8-bit RGB; Export Original preserves the DNG.'));
   const light=detail('Light');
   light.append(range(p,'Exposure','exposure',-5,5,.05),...['Contrast','Highlights','Shadows','Whites','Blacks'].map(k=>range(p,k,k.toLowerCase())));
   const curve=detail('Tone curve',false),graph=elt('canvas','bay-curve');graph.width=260;graph.height=53;
@@ -840,15 +868,15 @@
   if(!media?.original)throw Error('The original image is unavailable in this Bay library.');
   download(media.original,photo.name);
  }
- async function openDevelopFile(file,settings,key){
+ async function openDevelopFile(file,settings,key,rawDecoded=null){
   await ready();
   let p=items.find(item=>item.id===key&&!item.deleted);
   if(!p){
-   const ext=(file.name.split('.').pop()||'').toLowerCase(),decoded=await decode(file,ext,'photo'),{rendered,...info}=decoded;
+   const ext=(file.name.split('.').pop()||'').toLowerCase(),decoded=rawDecoded||await decode(file,ext,'photo'),{rendered,...info}=decoded;
    p={id:id(),name:file.name,ext,kind:'photo',bytes:file.size,added:Date.now(),rating:0,flag:false,albumIds:[],edit:D.normalize(settings),versions:[],...info};
    await db.insert(p,{original:file,rendered});items.push(p);
   }else{p.edit=D.normalize(settings);await save(p,true);}
   collection='all';$('search').value='';selected=p.id;panel='edit';paintLibrary();setView('detail');await loadSelection();return p.id;
  }
- window.FervorBay={openDevelopFile,readDevelopEdit:key=>{const p=items.find(item=>item.id===key);return p?D.copy(p.edit):null;},refreshDevelop(){renderPanel();setLayout();scheduleRender();},exportDevelop:exportFile,importFiles:async files=>{await ready();return addFiles(Array.from(files));},currentId:()=>active()?.id,async flush(){if(lastWriteError&&active())await save(active());await Promise.allSettled([...pendingWrites]);if(lastWriteError)throw lastWriteError;},toggleInspector(){showInspector=!showInspector;updateInspector();scheduleRender();},open,close,saveGenerated,openGenerated,saveOriginal,get active(){return !root.hidden;}};
+ window.FervorBay={decodeRawFile:file=>decode(file,'dng','photo'),openDevelopFile,readDevelopEdit:key=>{const p=items.find(item=>item.id===key);return p?D.copy(p.edit):null;},refreshDevelop(){renderPanel();setLayout();scheduleRender();},exportDevelop:exportFile,importFiles:async files=>{await ready();return addFiles(Array.from(files));},currentId:()=>active()?.id,async flush(){if(lastWriteError&&active())await save(active());await Promise.allSettled([...pendingWrites]);if(lastWriteError)throw lastWriteError;},toggleInspector(){showInspector=!showInspector;updateInspector();scheduleRender();},open,close,saveGenerated,openGenerated,saveOriginal,get active(){return !root.hidden;}};
 })();
