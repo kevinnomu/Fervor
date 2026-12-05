@@ -1,35 +1,45 @@
 /* One camera projects both the drafting grid and the exported mesh. */
+{{FV:file:studio/mold/material-surface.js}}
 {{FV:file:studio/mold/wood-grain.js}}
-window.MoldViewport = function(stage) {
+window.MoldViewport = function(stage, backdropGrid = false) {
   const grid=stage.querySelector('#md-grid'), surface=stage.querySelector('#md-surface');
   const ctx=grid.getContext('2d');
   const camera={yaw:-.49,pitch:.43,zoom:1,dx:0,dy:0};
   const defaults={...camera};
   let gl=surface.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false});
   let program,buffer,locations={},count=0,faces=[],fallback,model,frame=0,studio=null,studioCanvas=null,studioFailed=false,meshData=null;
+  const derivatives = gl?.getExtension('OES_standard_derivatives');
   const vertex=[
     'attribute vec3 position, normal; uniform vec4 basis; uniform vec4 frame;',
-    'uniform float depthRange; varying mediump vec3 n; varying mediump vec3 p;',
+    'uniform float depthRange; varying highp vec3 n; varying highp vec3 p;',
     'void main(){float rx=dot(position.xy,vec2(basis.x,-basis.y));',
     'float ry=-dot(position.xy,basis.yx);',
     'gl_Position=vec4(frame.z+rx*frame.x,frame.w+(position.z*basis.z-ry*basis.w)*frame.y,',
     '-(ry*basis.z+position.z*basis.w)/depthRange,1.0); n=normal;p=position;}'
   ].join('\n');
   const fragment=[
-    'precision mediump float; varying mediump vec3 n,p; uniform vec3 pigment,eye,keyDir;',
+    derivatives?'#extension GL_OES_standard_derivatives : enable':'',
+    'precision highp float; varying highp vec3 n,p; uniform vec3 pigment,eye,keyDir;',
     'uniform float spacing, band, cut, slicing, metalness, roughness, keyPower, surfaceOpacity;',
+    MoldSurface.glsl, 'uniform float fvPixel;',
     FervorWood.glsl,'uniform float woodKind,woodSeed;', 'vec3 neutral(vec3 c){float x=min(c.r,min(c.g,c.b));float off=x<.08?x-6.25*x*x:.04;c-=off;float peak=max(c.r,max(c.g,c.b));if(peak<.76)return c;float d=.24;float next=1.-d*d/(peak+d-.76);c*=next/peak;float sat=1.-1./(.15*(peak-next)+1.);return mix(c,vec3(next),sat);}',
     'void main(){vec3 N=normalize(n);vec3 L=normalize(keyDir);',
+    'vec3 pt=vec3(p.x,p.z,-p.y);',
+    derivatives?'vec3 foot=fwidth(pt);':'vec3 foot=vec3(fvPixel/max(.15,abs(dot(N,eye))));',
+    'vec3 surface=fvSurface(pt,foot);',
+    'float hstep=max(.012,min(.15,fvPixel*.3));',
+    'vec3 g=(vec3(fvSurface(pt+vec3(hstep,0.,0.),foot).x,fvSurface(pt+vec3(0.,hstep,0.),foot).x,fvSurface(pt+vec3(0.,0.,hstep),foot).x)-surface.x)/hstep;',
+    'g.y+=fvLayerSlope(pt.y,foot.y);g=vec3(g.x,-g.z,g.y);N=normalize(N-(g-N*dot(N,g)));',
     'float diffuse=max(dot(N,L),0.);float sky=.5+.5*N.z;',
-    'float glossy=1.-smoothstep(.15,.65,roughness);float nh=max(dot(N,normalize(L+eye)),0.);float spec=pow(nh,mix(20.,155.,glossy));',
+    'float localRoughness=clamp(roughness+surface.z*(.12*fvOptics.y+.04*fvOptics.z),.04,1.);float glossy=1.-smoothstep(.15,.65,localRoughness);float nh=max(dot(N,normalize(L+eye)),0.);float spec=pow(nh,mix(20.,155.,glossy));',
     'float edge=pow(1.-abs(dot(N,eye)),3.);',
     'float ring=sin(p.z*6.283185/max(.05,spacing));',
     'float fill=max(dot(N,normalize(vec3(.7,-.3,.5))),0.);',
-    'vec3 color=pow(pigment,vec3(2.2))*(.24+.18*sky+.58*diffuse*keyPower+.10*fill)+vec3(mix(.15,.64,glossy))*spec*keyPower+.02*edge;',
+    'vec3 body=pow(pigment,vec3(2.2))*fvColor(surface);vec3 color=body*(.24+.18*sky+.58*diffuse*keyPower+.10*fill)+vec3(mix(.15,.64,glossy))*spec*keyPower+.02*edge;',
     'vec3 R=reflect(-normalize(eye),N);float blur=.025+roughness*.24;float windowX=(R.x+.36)/(.10+roughness*.32);float windowReflection=exp(-windowX*windowX)*smoothstep(-.1,.45,R.z);color+=vec3(glossy*(.075*windowReflection+.04*edge))*(1.-metalness);',
     'float strip=pow(max(dot(R,L),0.),mix(140.,5.,roughness))*keyPower;',
     'float ceiling=smoothstep(.15,.85,R.z);float d=(R.z+.16)/(.13+roughness*.35);float darkBand=1.-.48*exp(-d*d);',
-    'vec3 reflective=pow(pigment,vec3(2.2))*(.12+.31*ceiling+.13*darkBand+strip*.90)+vec3(.07)*spec*keyPower;',
+    'vec3 reflective=body*(.12+.31*ceiling+.13*darkBand+strip*.90)+vec3(.07)*spec*keyPower;',
     'color=mix(color,reflective,metalness);if(woodKind>.5){float timber=fvWood(vec3(p.x,p.z,-p.y),woodKind,woodSeed);color*=max(.18,timber*timber);}',
     'color*=1.-band*.055*(1.-ring)*(.9-.8*abs(N.z));',
     'if(slicing>.5 && N.z>.95 && abs(p.z-cut)<.04)color=mix(color,vec3(.98,.72,.41),.55);',
@@ -49,7 +59,7 @@ window.MoldViewport = function(stage) {
       const loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc,3,gl.FLOAT,false,24,i*12);
     });
-    for(const name of ['basis','frame','depthRange','pigment','eye','spacing','band','cut','slicing','metalness','roughness','keyDir','keyPower','surfaceOpacity','woodKind','woodSeed'])locations[name]=gl.getUniformLocation(program,name);
+    for(const name of ['basis','frame','depthRange','pigment','eye','spacing','band','cut','slicing','metalness','roughness','keyDir','keyPower','surfaceOpacity','woodKind','woodSeed','fvLayers','fvFinish','fvDetail','fvOptics','fvPixel'])locations[name]=gl.getUniformLocation(program,name);
     gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
   }
   if(gl){try{setup();}catch(err){console.warn("Builder compatibility shader unavailable",err);gl=null;}}
@@ -119,6 +129,12 @@ window.MoldViewport = function(stage) {
     const bg=ctx.createLinearGradient(0,0,0,h);
     bg.addColorStop(0,artColor('--fv-stage-ground',dark?'#242523':'#faf9f6'));bg.addColorStop(1,artColor('--fv-stage-sky',dark?'#141614':'#e8e7e1'));
     ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+    if (backdropGrid) {
+      ctx.save();ctx.beginPath();
+      for(let x=.5;x<w;x+=25){ctx.moveTo(x,0);ctx.lineTo(x,h);}
+      for(let y=.5;y<h;y+=25){ctx.moveTo(0,y);ctx.lineTo(w,y);}
+      ctx.strokeStyle='rgba(221,211,191,.14)';ctx.lineWidth=1;ctx.stroke();ctx.restore();
+    }
     const R=plate/2;
     function path(points){ctx.beginPath();points.forEach((v,i)=>ctx[i?'lineTo':'moveTo'](...pt(v)));}
     if(model.xWall){
@@ -188,6 +204,9 @@ window.MoldViewport = function(stage) {
       gl.uniform3fv(locations.keyDir,key);gl.uniform1f(locations.keyPower,lighting.brightness);
       gl.uniform1f(locations.metalness,model.finish?.metalness||0);gl.uniform1f(locations.roughness,model.finish?.roughness??.65);gl.uniform1f(locations.surfaceOpacity,model.finish?.opacity??1);
       gl.uniform1f(locations.woodSeed,model.woodSeed??FervorWood.seedFor(model.foeDocumentId));gl.uniform1f(locations.woodKind,FervorWood.species[model.finish?.wood]||0);gl.uniform3fv(locations.pigment,pigment);gl.uniform3f(locations.eye,-sa*ce,-ca*ce,se);
+      const profile=MoldSurface.settings(model.finish?.finishName||'',model.finish?.layerPitch,model.texture);
+      gl.uniform4fv(locations.fvLayers,profile.layers);gl.uniform2fv(locations.fvFinish,profile.finish);
+      gl.uniform3fv(locations.fvOptics,profile.optics);gl.uniform3fv(locations.fvDetail,profile.detail);gl.uniform1f(locations.fvPixel,1/(s*dpr));
       gl.uniform1f(locations.spacing,model.spacing);gl.uniform1f(locations.band,model.layers?Math.min(1,model.spacing*s*.65):0);
       gl.uniform1f(locations.cut,model.cut);gl.uniform1f(locations.slicing,model.layers?1:0);
       gl.drawArrays(gl.TRIANGLES,0,count);

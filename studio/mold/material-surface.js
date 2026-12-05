@@ -1,0 +1,163 @@
+// Preview-space lengths are millimetres. These are representative finish samples.
+window.MoldSurface = (() => {
+  // pitch, bead height, grain spacing, grain height, directional stretch, pigment variation
+  const sample = (pitch, bead, grain, depth, stretch = 1, pigment = 0) =>
+    [pitch, bead, grain, depth, stretch, pigment];
+  const smooth = sample(0, 0, .55, .001);
+  const polished = sample(0, 0, .19, .0009, 4);
+  const brushed = sample(0, 0, .16, .013, 22);
+  const blasted = sample(0, 0, .22, .015);
+  const fired = sample(0, 0, .44, .023, 1, .12);
+  const glazing = sample(0, 0, 1.2, .008);
+  const process = {
+    pla: sample(.20,.018,.31,.002), petg: sample(.20,.017,.29,.0015),
+    asa: sample(.20,.017,.29,.003), abs: sample(.20,.018,.30,.0025),
+    tpu: sample(.20,.021,.32,.004), nylon: sample(.20,.016,.31,.003),
+    pc: sample(.20,.017,.29,.002), pp: sample(.20,.016,.30,.002),
+    cf: sample(.20,.013,.27,.011,1.9,.07), wood: sample(.20,.016,.47,.017,1.3,.14),
+    metalFilled: sample(.20,.015,.29,.009,1,.08), sinterSteel: sample(.16,.011,.22,.011),
+    resin: sample(.05,.0016,.32,.0012), tough: sample(.05,.0016,.31,.0012),
+    flexResin: sample(.05,.0018,.31,.002), castResin: sample(.05,.0012,.30,.001),
+    sls: sample(0,0,.26,.024,1,.055), lpbfTi: sample(0,0,.31,.035),
+    lpbfSteel: sample(0,0,.30,.029), paste: sample(1.3,.12,.68,.035,1,.12),
+    glassPate: sample(0,0,.63,.044,1,.08), glassPrint: sample(2.4,.23,.8,.002),
+    glassBlown: sample(0,0,5.2,.016,1.8), glassSlump: sample(0,0,3.4,.008),
+    glassKiln: sample(0,0,1.8,.007), glassLostWax: sample(0,0,1.2,.006)
+  };
+  const metals = new Set(['titanium','silver','bronze','steel','aluminum','gold','copper','sinterSteel','lpbfTi','lpbfSteel']);
+  const filament = new Set(['pla','petg','asa','abs','tpu','nylon','pc','pp','cf','wood','metalFilled','sinterSteel']);
+  const textures = {
+    pebbled:[.48,.011,1], hammered:[1.7,.007,1], woven:[.18,.006,2],
+    sand:[.23,.019,1], orange:[.55,.012,1], brushed:[.15,.012,22],
+    linen:[.17,.009,3], leather:[.34,.012,1], bark:[.40,.018,6],
+    stone:[.46,.021,1], stippling:[.27,.014,1], water:[1.7,.003,2], knurl:[.18,.004,2]
+  };
+
+  function settings(key, spacing, texture) {
+    const guide = window.MoldMaterialGuide;
+    const id = guide.profileForFinish(key);
+    let base = process[id] || smooth;
+    if (key === 'graphite') base = sample(0,0,.30,.012,1,.06);
+    if (key.startsWith('enamel')) base = glazing;
+    if (metals.has(id)) {
+      if (key.includes('polished') || key === 'polishedTitanium') base = polished;
+      else if (key.endsWith('_matte')) base = blasted;
+      else if (key.endsWith('_satin') || key === 'titanium' || key === 'steel') base = brushed;
+      else if (!process[id]) base = sample(0,0,.46,key.startsWith('fp_')?.019:.005,1.4);
+    }
+    if (guide.ceramicIds.has(id)) {
+      const unglazed = /_none$|_unglazed$/.test(key) || ['clay','bisque','stonewareCharcoal'].includes(key)
+        || (key === 'fp_'+id && id !== 'porcelain');
+      base = unglazed ? fired : glazing;
+      if (/_clearMatte$|_clearSatin$|_satin$/.test(key)) base = sample(0,0,.33,.009);
+      if (key.endsWith('_speckled')) base = sample(0,0,.67,.009,1,.55);
+      if (key.endsWith('_reactive') || key.endsWith('_ash')) base = sample(0,0,2.4,.013,1.4,.22);
+      // A clay extrusion profile specifies deposited coils. A standalone terracotta
+      // or stoneware swatch specifies the body only and need not imply an extrusion.
+      if (key.startsWith('fp_') && ['earthenware','stoneware'].includes(id))
+        base = [1.0, unglazed ? .080 : .042, ...base.slice(2)];
+      if (id === 'ceramicResin') base = [.05,.0014,...base.slice(2)];
+    }
+    if (guide.glassIds.has(id) && key.includes('frosted'))
+      base = [base[0],base[1],.22,.015,1,.015];
+    const values = base.slice();
+    if (filament.has(id) && values[0] && Number.isFinite(spacing) && spacing > 0) {
+      values[1] *= spacing / values[0];
+      values[0] = spacing;
+    }
+    const detail = Object.hasOwn(textures, texture) ? textures[texture] : [1,0,1];
+    const optics = [key.endsWith('_speckled') ? 1 : 0,
+      /_(reactive|ash)$/.test(key) ? 1 : 0, key.endsWith('_celadon') ? 1 : 0];
+    return {layers:values.slice(0,4), finish:values.slice(4), optics, detail};
+  }
+
+  // Both render paths sample the same anchored 3D field. Suppress frequencies
+  // smaller than a pixel before differentiating the relief to avoid moiré.
+  const glsl = `
+uniform vec4 fvLayers;
+uniform vec2 fvFinish;
+uniform vec3 fvDetail, fvOptics;
+float fvHash(vec3 v) {
+  vec3 p = fract(v * .1031);
+  p += dot(p, p.yzx + 33.33);
+  return fract((p.x+p.y)*p.z);
+}
+float fvNoise(vec3 p) {
+  vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  vec2 x=vec2(1.,0.);
+  return mix(mix(mix(fvHash(i),fvHash(i+x.xyy),f.x),mix(fvHash(i+x.yxy),fvHash(i+x.xxy),f.x),f.y),
+             mix(mix(fvHash(i+x.yyx),fvHash(i+x.xyx),f.x),mix(fvHash(i+x.yxx),fvHash(i+1.),f.x),f.y),f.z)-.5;
+}
+float fvGrain(vec3 p,float size,float stretch,vec3 footprint) {
+  vec3 frequency=vec3(1./stretch,1.,1./stretch)/size;
+  vec3 w=footprint*frequency;
+  return fvNoise(p*frequency)*(1.-smoothstep(.45,1.3,max(w.x,max(w.y,w.z))));
+}
+// Differentiate the layer profile analytically so highlights stay continuous
+// across GPU pixel quads when a layer is only a few pixels high.
+float fvLayerSlope(float y,float pixelHeight) {
+  float pitch=max(.001,fvLayers.x);
+  return -fvLayers.y*(6.2831853/pitch)*sin(6.2831853*y/pitch)
+         *(1.-smoothstep(.22,.50,pixelHeight/pitch));
+}
+vec3 fvSurface(vec3 p,vec3 footprint) {
+  float grain=fvGrain(p,fvLayers.z,fvFinish.x,footprint);
+  float detail=fvDetail.y>0.?fvGrain(p+vec3(2.7),fvDetail.x,fvDetail.z,footprint):0.;
+  float flecks=0.;
+  if(fvOptics.x>.5){
+    float inclusions=fvGrain(p,.31,1.,footprint);
+    flecks=smoothstep(.22,.34,inclusions)*smoothstep(-.19,.04,fvGrain(p,1.37,1.,footprint));
+  }
+  float pooling=0.;
+  if(fvOptics.y+fvOptics.z>.5)pooling=fvGrain(p,2.8,1.,footprint)+.45*fvGrain(p,.83,1.,footprint);
+  return vec3(fvLayers.w*grain+fvDetail.y*detail, grain*fvFinish.y-.57*flecks, pooling);
+}
+vec3 fvColor(vec3 s){
+  return vec3(1.+s.y)+s.z*(fvOptics.y*vec3(.27,.13,-.14)+fvOptics.z*vec3(.08,.15,.12));
+}`;
+  const bound = new WeakMap();
+  function clear(material) {
+    const previous=bound.get(material);
+    if(previous){
+      material.onBeforeCompile=previous.compile;
+      material.customProgramCacheKey=previous.cache;
+      material.needsUpdate=true;
+      bound.delete(material);
+    }
+    delete material.userData.moldSurface;
+  }
+  function apply(material, patch) {
+    const {finishName,layerPitch,surfaceTexture}=patch;
+    if(!finishName || patch.wood){clear(material);return;}
+    const current=bound.get(material);
+    if(current && current.key===finishName && current.pitch===layerPitch && current.texture===surfaceTexture)return;
+    const values=settings(finishName,layerPitch,surfaceTexture);
+    material.userData.moldSurface={finishName,layerPitch,surfaceTexture};
+    if(current){
+      Object.assign(current,{key:finishName,pitch:layerPitch,texture:surfaceTexture});
+      for(const name of Object.keys(values))current.uniforms[name].value=values[name];
+      return;
+    }
+    const uniforms=Object.fromEntries(Object.entries(values).map(([name,value])=>[name,{value}]));
+    const compile=material.onBeforeCompile,cache=material.customProgramCacheKey;
+    material.onBeforeCompile=function(shader,renderer){
+      compile.call(this,shader,renderer);
+      Object.assign(shader.uniforms,{fvLayers:uniforms.layers,fvFinish:uniforms.finish,fvDetail:uniforms.detail,fvOptics:uniforms.optics});
+      shader.vertexShader='varying vec3 fvPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfvPoint=position;');
+      shader.fragmentShader='varying vec3 fvPoint;\n'+glsl+'\n'+shader.fragmentShader
+        .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 finishSample=fvSurface(fvPoint,fwidth(fvPoint));diffuseColor.rgb*=fvColor(finishSample);')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+finishSample.z*(.12*fvOptics.y+.04*fvOptics.z),.04,1.);')
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition);
+          vec3 u=cross(dy,normal), v=cross(normal,dx);
+          float det=dot(dx,u);
+          float slope=fvLayerSlope(fvPoint.y,fwidth(fvPoint.y));
+          vec2 grad=vec2(dFdx(finishSample.x),dFdy(finishSample.x))+slope*vec2(dFdx(fvPoint.y),dFdy(fvPoint.y));
+          if(abs(det)>1.e-10)normal=normalize(normal-(u*grad.x+v*grad.y)/det);`);
+    };
+    material.customProgramCacheKey=()=>cache.call(material)+'-mold-surface-v1';
+    bound.set(material,{compile,cache,uniforms,key:finishName,pitch:layerPitch,texture:surfaceTexture});
+    material.needsUpdate=true;
+  }
+  return {settings,glsl,apply,clear};
+})();

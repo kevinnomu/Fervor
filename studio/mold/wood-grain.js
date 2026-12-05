@@ -68,7 +68,13 @@ float fvWood(vec3 p,float kind,float seed){
   function restore(root){
     root.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material||[])){
       const key=m.userData.fervorWood || Object.keys(species).find(k=>m.color?.getHexString()===MoldLook.presets[k].color.slice(1)&&m.roughness===MoldLook.presets[k].roughness);
-      if(key)apply(m,key);
+      if(m.userData.moldSurface)MoldSurface.apply(m,m.userData.moldSurface);
+      else if(key)apply(m,key);
+      else {
+        const finish=window.MoldLook?.finishKey(root.userData?.fervorFabrication);
+        const preset=window.MoldLook?.presets[finish];
+        if(preset && m.color && Math.abs(m.roughness-preset.roughness)<.015 && Math.abs(m.metalness-preset.metalness)<.015)MoldSurface.apply(m,preset);
+      }
     }});
   }
   return {species,glsl,apply,restore,newSeed,seedFor};
