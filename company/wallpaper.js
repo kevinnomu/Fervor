@@ -45,10 +45,13 @@ export function openWallpaper() {
   const sourceOpening = !!document.getElementById('wordmark-slot');
   const cached = read('catalog', []);
   if (Array.isArray(cached)) addWorks(cached);
+  const previousOpening = read('opening', null);
   const savedSeen = read('seen', []);
   const seen = new Set(Array.isArray(savedSeen) ? savedSeen : []);
-  let lastScan = works.size > seedIds.size ? Number(read('lastScan', 0)) || 0 : 0;
+  const hasAlternative = [...works.keys()].some(id => !seedIds.has(id) && id !== previousOpening);
+  let lastScan = hasAlternative ? Number(read('lastScan', 0)) || 0 : 0;
   let discovering = false;
+  let scanFinished = false;
   async function discover() {
     if (!active() || document.hidden || discovering || Date.now()-lastScan<60000) return;
     discovering = true;
@@ -61,11 +64,15 @@ export function openWallpaper() {
         round, limit: 12, randomOrder: sourceOpening && !current, active: () => active() && !document.hidden,
         onBatch(items) {
           addWorks(items);
-          if (items.length && openingFromSources && current && !busy && active() && !document.hidden) showSource();
+          if (items.length && !current && !busy && active() && !document.hidden) showOpening();
           if(items.length) save('catalog',[...works.values()].filter(work=>!seedIds.has(work.id)).slice(-500));
         }
       });
-    } finally { discovering = false; }
+    } finally {
+      discovering = false;
+      scanFinished = true;
+      if (!current && !busy) showOpening();
+    }
   }
 
   const panels = [...document.querySelectorAll('.section > .wrap')];
@@ -158,7 +165,6 @@ export function openWallpaper() {
   let current=null, serial=0, timer=0, busy=false;
   let paused = true;
   let playbackOpened = false;
-  let openingFromSources = true;
   const rejected=new Map();
   function schedule() {
     clearTimeout(timer);
@@ -201,10 +207,10 @@ export function openWallpaper() {
   function candidates() {
     const options=[...works.values()].filter(work=>work.id!==current &&
       !(rejected.get(work.id)>Date.now()) && (bundled.has(work.id)||quality.known(work)));
-    if (!current) return options.filter(work => bundled.has(work.id));
+
     const lastProvider=works.get(current)?.provider;
     const ranked=options.map(work=>({work,rank:
-      (!seen.has(work.id)?8:0) +
+      (!current && work.id === previousOpening ? -32 : 0) + (!seen.has(work.id)?8:0) +
       (!seedIds.has(work.id)?5:bundled.has(work.id)?3:0) + (work.provider!==lastProvider?2:0) + Math.random()}));
     return ranked.sort((a,b)=>b.rank-a.rank).map(item=>item.work);
   }
@@ -300,7 +306,6 @@ export function openWallpaper() {
           credit.querySelector('span').textContent=[work.artist,work.date,work.collection].filter(Boolean).join(' · ');
           if (!current) save('opening',work.id);
           current=work.id;
-          if (!seedIds.has(current)) openingFromSources=false;
           if(options.every(item=>seen.has(item.id))) seen.clear();
           seen.add(current);save('seen',[...seen].slice(-500));adapt();
           return;
@@ -313,29 +318,38 @@ export function openWallpaper() {
       if(run===serial) {busy=false;schedule();}
     }
   }
-  function next() {
-    if(!busy && active()) { discover(); show(); }
+  async function showOpening() {
+    // More candidates can arrive while an earlier batch is trying its images.
+    while (!current && !busy && active() && !document.hidden) {
+      const fresh = candidates().filter(work => !seedIds.has(work.id) &&
+        (work.id !== previousOpening || scanFinished));
+      if (!fresh.length) return;
+      const version = serial + 1;
+      await show(fresh);
+      if (serial !== version) return;
+    }
   }
-  function showSource() {
-    const fresh = candidates().filter(work => !seedIds.has(work.id));
-    if (fresh.length) return show(fresh);
+  function next() {
+    if (busy || !active()) return;
+    discover();
+    if (current) show();
+    else showOpening();
   }
   function openPlayback(playOnOpen) {
     playbackOpened = true;
-    openingFromSources = false;
     serial++;
     busy = false;
     paused = !playOnOpen;
     caption.querySelector('[data-art-next]').addEventListener('click',next);
     play.addEventListener('click',()=>{paused=!paused;save('paused',paused);if(paused&&busy){serial++;busy=false;}schedule();});
-    if (paused) next();
-    else schedule();
+    schedule();
+    if (paused || !current) next();
   }
   function sync() {
     if (!active()) releaseTagline();
     else if (current && phraseStep < 0) cueTagline();
     if(!active()||document.hidden){serial++;busy=false;clearTimeout(timer);return;}
-    if(!current && !busy) show().then(() => { if (openingFromSources && active() && !busy) showSource(); });
+    if(!current && !busy) showOpening();
     else {schedule();queueAdapt();}
     discover();
   }

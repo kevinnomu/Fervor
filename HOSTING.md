@@ -17,6 +17,8 @@ With Node.js installed, run `python3 tests/check_scripts.py` to parse the execut
 | Company at usefervor.com | `landing.html`, article templates, and `company/` | `dist/landing` |
 | Public demo | `demo/`, `shared/wrapped-geometry.js`, and the Mold and Gallop showcase templates | `dist/demo` |
 
+See [Studio architecture](docs/studio-architecture.md) for service ownership, dependency direction and recovery guarantees.
+
 ## Making a change
 
 Open the named source file for the feature. The Studio document sets the execution order and embeds each module with `{{FV:file:path}}`. Binary assets use `{{FV:base64:path}}`. Paths start at the repository root. Studio checks every source file under its directory and the shared inputs listed in its inventory. Missing, duplicate, circular, and unused module includes fail the build. The release check also validates the mapping between the editor and its standalone preview.
@@ -50,7 +52,8 @@ Render runs `python3 build_fervor.py` for the company site and Studio. Serve a l
 
 The private handoff build is a single file at `dist/offline/FERVOR_Studio.html`. Send that file when an offline request is approved. Only `dist/app` is published to the Studio host.
 
-In Art mode, the home wallpaper shows a bundled painting while it checks the museum catalog. The gallery, slideshow controls, and radio load on first use. Studio fetches their scripts and styles from content-addressed files under `features/`. The offline build embeds the same sources. Studio's feature launchers are in `studio/home/optional-features.js`. The company pages load their optional modules through `company/optional-controls.js`. Run `node tests/optional_features.cjs` with Playwright and Chromium to exercise both editors with optional requests blocked, and to check the online and offline controls.
- The offline request page opens an email to Kevin for manual review. The legacy ZIP contains only a link to that page. The hosted editor is public browser code. Reviewing offline requests controls distribution of the official package.
+In Art mode, the home wallpaper keeps the theme color until a museum painting loads. The gallery, slideshow controls, and radio load on first use. Studio fetches their scripts and styles from content-addressed files under `features/`. The offline build embeds the same sources. Studio's feature launchers are in `studio/home/optional-features.js`. The company pages load their optional modules through `company/optional-controls.js`. Run `node tests/optional_features.cjs` with Playwright and Chromium to exercise both editors with optional requests blocked, and to check the online and offline controls.
+
+The offline request page opens an email to Kevin for manual review. The legacy ZIP contains only a link to that page. The hosted editor is public browser code. Reviewing offline requests controls distribution of the official package.
 
 GitHub checks all three builds and the release tests on pushes and pull requests. A frontend source backup contains the code and public assets. Restoring the cloud service, its configuration, account records, or a user's projects requires the appropriate separate backup or Drive account.
