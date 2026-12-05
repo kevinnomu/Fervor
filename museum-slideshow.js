@@ -540,17 +540,23 @@ window.FervorArtworkRepository=Object.freeze({
     const value=i/255; return value<=.04045 ? value/12.92 : ((value+.055)/1.055)**2.4;
   });
   const luminance = (r,g,b) => .2126*linear[r]+.7152*linear[g]+.0722*linear[b];
-  function brightness(rect) {
+  function brightness(rect, tintTarget) {
     const w=Math.max(innerWidth,innerHeight*imageRatio), h=w/imageRatio;
     const left=Math.max(0,rect.left),right=Math.min(innerWidth,rect.right);
     const top=Math.max(0,rect.top),bottom=Math.min(innerHeight,rect.bottom);
     const samples=[];
+    let red=0, green=0, blue=0;
     for(let y=0;y<6;y++) for(let x=0;x<12;x++) {
       const px=left+(x+.5)*(right-left)/12, py=top+(y+.5)*(bottom-top)/6;
       const sx=Math.min(95,Math.max(0,Math.floor((px+(w-innerWidth)/2)*96/w)));
       const sy=Math.min(95,Math.max(0,Math.floor((py+(h-innerHeight)/2)*96/h)));
       const i=4*(sy*96+sx);
       samples.push(luminance(pixels[i],pixels[i+1],pixels[i+2]));
+      if(tintTarget){red+=pixels[i];green+=pixels[i+1];blue+=pixels[i+2];}
+    }
+    if(tintTarget){
+      const rgb=[red,green,blue].map(sum=>Math.round(sum/samples.length));
+      tintTarget.style.setProperty('--signature-backdrop', 'rgb('+rgb.join(' ')+')');
     }
     samples.sort((a,b)=>a-b);
     return samples;
@@ -599,7 +605,7 @@ window.FervorArtworkRepository=Object.freeze({
       if (over) lightText=over.panel.dataset.artInk==='light';
       else if (y>=footerTop) lightText=true;
       else {
-        const l=brightness(rect);
+        const l=brightness(rect, target.matches('.signature .summary') ? target : null);
         const whiteContrast=1.05/(l[60]+.05);
         const darkContrast=(l[11]+.05)/(.0052+.05);
         const threshold=target.dataset.artInk==='light' ? .83 : target.dataset.artInk==='dark' ? 1.2 : 1;
@@ -705,6 +711,7 @@ window.FervorArtworkRepository=Object.freeze({
             canvas.width=96; pixels=null;
             for(const el of [...panels,...labels]) {
               const target=el.matches('.summary b')?el.parentElement:el;
+              if(target.matches('.signature .summary'))target.style.removeProperty('--signature-backdrop');
               setInk(target,true);
               if(panels.includes(el))target.style.setProperty('--art-glass','rgba(0,0,0,.68)');
             }
