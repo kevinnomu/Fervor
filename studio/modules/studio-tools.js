@@ -378,16 +378,9 @@
       else if(which==='md-shape-pane'&&by(which).hidden)run(()=>by('md-mold-tab').click());
       return true;
     }
-    if(stitch && (id==='sl-shapes'||id==='sl-align')){
-      original();
-      const native=rail.closest('#stitch-lab').querySelector('.sl-flyout');
-      if(!native.hidden){
-        place(native,name);const session=active,restore=session.restore;
-        session.restore=()=>{restore();native.querySelector('.sl-x')?.click();};
-        native.addEventListener('click',()=>queueMicrotask(()=>{if(active===session&&native.hidden)close(true);}),{once:true});
-      }
-      return true;
-    }
+    // Native Stitch menus are self-contained. Reparenting the fixed flyout
+    // into the shared inspector can hide its body and race its close handler.
+    if(stitch && ['sl-shapes','sl-align','sl-border'].includes(id))return false;
     if(stitch&&stitchTabs[tool]){
       const tab=by('tab-'+stitchTabs[tool]);
       if(trigger.dataset.tool)original();

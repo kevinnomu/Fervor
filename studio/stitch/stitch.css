@@ -460,3 +460,8 @@ ol.order-list,ul.sl-list{list-style:none;margin:0;padding:0}
 .fv-note-pin,.fv-note-caption{cursor:grab;touch-action:none;user-select:none}
 .fv-note-caption{display:block;padding-block:3px}
 .fv-note-pin.fv-note-dragging,.fv-note-caption.fv-note-dragging{cursor:grabbing}
+
+/* Keep native Stitch menus out of the shared tool-panel layout. */
+#stitch-lab>.sl-flyout:not([hidden]){display:flex!important;flex-direction:column;position:fixed!important;z-index:2100!important;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto!important;box-sizing:border-box}
+#stitch-lab>.sl-flyout[hidden]{display:none!important}
+#stitch-lab>.sl-flyout .sl-flyout-body{display:grid!important;gap:10px;min-height:0;flex:none}

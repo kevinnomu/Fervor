@@ -281,10 +281,13 @@ const api=window.FervorTools,fly=document.createElement('div');fly.className='sl
 let flyFrom=null;
 const icon=p=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 function closeFly(){fly.hidden=true;flyFrom=null;}
-function openFly(from,title,html,bind){if(flyFrom===from&&!fly.hidden){closeFly();return;}flyFrom=from;fly.setAttribute('aria-label',title);
- fly.innerHTML=`<div class="sl-flyout-head"><strong>${title}</strong><button type="button" class="sl-x" aria-label="Close">×</button></div>${html}`;fly.hidden=false;
- const r=from.getBoundingClientRect();fly.style.top=Math.max(8,Math.min(innerHeight-fly.offsetHeight-8,r.top))+'px';fly.style.left=Math.min(innerWidth-fly.offsetWidth-8,r.right+10)+'px';
- fly.querySelector('.sl-x').addEventListener('click',closeFly);bind();}
+function openFly(from,title,html,bind){if(flyFrom===from&&!fly.hidden)return;flyFrom=from;fly.setAttribute('aria-label',title);
+ fly.innerHTML=`<div class="sl-flyout-head"><strong>${title}</strong><button type="button" class="sl-x" aria-label="Close">×</button></div><div class="sl-flyout-body">${html}</div>`;
+ fly.hidden=false;fly.style.maxHeight='calc(100dvh - 16px)';fly.style.overflowY='auto';
+ fly.querySelector('.sl-x').addEventListener('click',closeFly);bind();
+ const r=from.getBoundingClientRect(),w=fly.offsetWidth,h=fly.offsetHeight;
+ const x=r.right+w+10<=innerWidth?r.right+10:r.left-w-10;
+ fly.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top))+'px';fly.style.left=Math.max(8,Math.min(innerWidth-w-8,x))+'px';}
 document.addEventListener('pointerdown',e=>{if(!fly.hidden&&!fly.contains(e.target)&&!flyFrom?.contains(e.target))closeFly();});
 const SHAPES=[['rectangle','<rect x="3" y="7" width="18" height="11"/>'],['circle','<circle cx="12" cy="12" r="8"/>'],['triangle','<path d="M12 3 22 21H2Z"/>'],['diamond','<path d="M12 2 22 12 12 22 2 12Z"/>'],['hexagon','<path d="M7 3h10l5 9-5 9H7l-5-9Z"/>'],['line','<path d="M4 20 20 4"/>'],['star','<path d="m12 2 3 7 7 1-5.4 5 1.4 7-6-4-6 4 1.4-7L2 10l7-1Z"/>'],['heart','<path d="M20.5 8.5c0 5-8.5 12-8.5 12S3.5 13.5 3.5 8.5a5 5 0 0 1 8.5-3 5 5 0 0 1 8.5 3Z"/>'],['arrow','<path d="M4 12h16m-7-7 7 7-7 7"/>'],['cross','<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/>'],['spark','<path d="M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z"/>'],['lightning','<path d="M14 2 5 14h6l-1 8 9-13h-7Z"/>']];
 const frameShapes=[['rectangle-frame','<rect x="2" y="4" width="20" height="16"/><rect x="6" y="8" width="12" height="8"/>'],['oval-frame','<ellipse cx="12" cy="12" rx="10" ry="8"/><ellipse cx="12" cy="12" rx="6" ry="4"/>'],['circle-frame','<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/>']];
@@ -315,8 +318,8 @@ $('sl-shapes').addEventListener('click',e=>openFly(e.currentTarget,'Shapes',
  }));
 const borderTab=$('tab-borders');
 if(borderTab)borderTab.addEventListener('click',()=>{setInspector(true);});
-const borderShortcut=document.createElement('button');borderShortcut.type='button';borderShortcut.className='sl-btn';borderShortcut.textContent='Border';borderShortcut.title='Adjust selected part border and texture';
-$('sl-shapes').after(borderShortcut);borderShortcut.onclick=()=>{setInspector(true);W.goToStage('digitize');click('tab-borders');};
+const borderShortcut=document.createElement('button');borderShortcut.type='button';borderShortcut.id='sl-border';borderShortcut.className='sl-tool';borderShortcut.innerHTML=icon('<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/>')+'<span>Border</span>';borderShortcut.setAttribute('aria-label','Border');borderShortcut.title='Adjust selected part border and texture';
+$('sl-shapes').after(borderShortcut);borderShortcut.onclick=()=>{closeFly();setInspector(true);W.goToStage('digitize');click('tab-borders');const section=$('panel-borders');section?.scrollIntoView({block:'nearest'});};
 const ALIGN=[['hoop-both','Center in hoop'],['hoop-x','Hoop center X'],['hoop-y','Hoop center Y'],['left','Left'],['hcenter','Center X'],['right','Right'],['top','Top'],['vcenter','Center Y'],['bottom','Bottom'],['distribute-x','Distribute X'],['distribute-y','Distribute Y']];
 $('sl-align').addEventListener('click',e=>openFly(e.currentTarget,'Align',
  `<p class="sl-hint">Select two or more parts to align them to each other; the first stays put.</p><div class="sl-align-grid">${ALIGN.map(([k,l])=>`<button type="button" class="sl-btn" data-align="${k}">${l}</button>`).join('')}</div>
