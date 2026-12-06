@@ -16,8 +16,31 @@ const studioPreviewImages={"Sphere":"data:image/webp;base64,UklGRsYFAABXRUJQVlA4
 const baseGroups=()=>MoldForms.groups().map(({category,entries})=>({category,entries:entries.map(name=>({name,category}))}));
 const svgPath=points=>points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+','+y.toFixed(2)).join(' ')+'Z';
 // Lightweight, offline previews derived from the exact preset profiles and outlines.
+function shapePreviewPalette(finish){
+ const raw=finish?.color;
+ const rgb=/^#[0-9a-f]{6}$/i.test(raw||'')?[1,3,5].map(i=>parseInt(raw.slice(i,i+2),16)):[189,121,86];
+ const metal=Math.max(0,Math.min(1,Number(finish?.metalness)||0)),rough=Math.max(0,Math.min(1,Number(finish?.roughness??.65))),gloss=1-rough;
+ const tone=(scale,white=0)=>'#'+rgb.map(c=>Math.round(Math.max(0,Math.min(255,c*scale*(1-white)+255*white))).toString(16).padStart(2,'0')).join('');
+ return {'#8d8981':tone(.56),'#a4a098':tone(.70),'#d5d0c5':tone(1,.12+gloss*.23),'#aaa69c':tone(.72-metal*.23),'#8e8b82':tone(.56),'#ddd8ce':tone(1,.20+gloss*.56),'#c3beb3':tone(.93,.05),'#89857c':tone(.58-metal*.25),'#78746c':tone(.42),'#b5b0a5':tone(.78)};
+}
+function utensilMaterialPreview(name,finish){
+ const spec=FervorUtensils.presets[name],p={startingPreset:name,profile:spec.profile,profileZ:spec.knots},scale=Math.min(132/(2*Math.max(...spec.profile)),126/spec.height),y=t=>143-t*spec.height*scale;
+ const r=t=>FervorUtensils.profileRadius(p,t)*scale;
+ const pts=(a,b,f)=>Array.from({length:49},(_,i)=>{const t=a+(b-a)*i/48;return [120+f(t)*r(t),y(t)];});
+ const outline=(a,b,left,right)=>svgPath(pts(a,b,right).concat(pts(a,b,left).reverse()));
+ let art='';
+ if(spec.kind==='fork'){
+  art='<path d="'+outline(0,spec.split,()=>-1,()=>1)+'" fill="url(#body)"/>';
+  const spans=spec.tines===3?[[0,8],[12,20],[24,32]]:[[0,6],[9,15],[17,23],[26,32]];
+  for(const [a,b] of spans){const mid=(a+b)/32-1,edge=j=>t=>{const u=j/16-1,q=Math.max(0,Math.min(1,(t-.83)/.17));return mid+(u-mid)*(1-.82*q*q*(3-2*q));};art+='<path d="'+outline(spec.split,1,edge(a),edge(b))+'" fill="url(#body)"/>';}
+ }else{art='<path d="'+outline(0,1,()=>-1,()=>1)+'" fill="url(#body)" stroke="#8d8981" stroke-width=".5"/>';if(spec.kind==='bowl'){const t=spec.neck+(1-spec.neck)*.65;art+='<ellipse cx="120" cy="'+y(t)+'" rx="'+r(t)*.66+'" ry="'+(1-spec.neck)*spec.height*scale*.30+'" fill="url(#bowl)" opacity=".65"/>';}}
+ const palette=shapePreviewPalette(finish),svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160"><defs><linearGradient id="body"><stop stop-color="#89857c"/><stop offset=".28" stop-color="#ddd8ce"/><stop offset=".65" stop-color="#c3beb3"/><stop offset="1" stop-color="#8d8981"/></linearGradient><radialGradient id="bowl"><stop stop-color="#78746c"/><stop offset="1" stop-color="#ddd8ce"/></radialGradient></defs><rect width="240" height="160" fill="#e9e6df"/><g opacity="'+Math.max(.15,Math.min(1,Number(finish.opacity??1)))+'">'+art+'</g></svg>';
+ return {src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace(/#[0-9a-f]{6}/gi,c=>palette[c]||c)),dimensions:(2*Math.max(...spec.profile))+' mm wide · '+spec.height+' mm long'};
+}
 function basePreview(name,finish){
+ const active=finish&&typeof finish==='object';
  if(Object.hasOwn(FervorUtensils.presets,name)){
+   if(active)return utensilMaterialPreview(name,finish);
    const {height,profile}=FervorUtensils.presets[name];
    return {src:studioPreviewImages[name],dimensions:(2*Math.max(...profile))+' mm wide · '+height+' mm long'};
  }
@@ -32,17 +55,19 @@ function basePreview(name,finish){
  }
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160"><defs><linearGradient id="clay"><stop stop-color="#aaa69c"/><stop offset=".29" stop-color="#ddd8ce"/><stop offset=".7" stop-color="#c3beb3"/><stop offset="1" stop-color="#89857c"/></linearGradient><linearGradient id="inside" x2="0" y2="1"><stop stop-color="#78746c"/><stop offset="1" stop-color="#b5b0a5"/></linearGradient><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#c9c5bb" stroke-width=".5"/></pattern></defs><rect width="240" height="160" fill="#e9e6df"/><rect width="240" height="160" fill="url(#grid)"/>'+art+'</svg>';
  const clayPalette={'#8d8981':'#925d49','#a4a098':'#a36b53','#d5d0c5':'#e3b39a','#aaa69c':'#b27d63','#8e8b82':'#95634f','#ddd8ce':'#e9bca5','#c3beb3':'#c99a81','#89857c':'#8f5d49','#78746c':'#714735','#b5b0a5':'#c39175','#c9c5bb':'#c99a81','#e9e6df':'#c99a81'};
- const image=finish==='clay'?svg.replace(/#[0-9a-f]{6}/gi,c=>clayPalette[c]||c):svg;
- return {src:studioPreviewImages[name]||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(image),dimensions:[width,depth,h].map(x=>Math.round(x*10)/10).join(' × ')+' mm'};
+ const palette=active?shapePreviewPalette(finish):finish==='clay'?clayPalette:{};
+ const image=svg.replace(/#[0-9a-f]{6}/gi,c=>palette[c]||c);
+ return {src:(!active&&studioPreviewImages[name])||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(image),dimensions:[width,depth,h].map(x=>Math.round(x*10)/10).join(' × ')+' mm'};
 }
 function filterBaseGroups(category='',query=''){const q=query.trim().toLowerCase();return baseGroups().filter(g=>!category||g.category===category).map(g=>({...g,entries:g.entries.filter(e=>e.name.toLowerCase().includes(q))})).filter(g=>g.entries.length);}
 function categoryControl(){const select=el('select');select.setAttribute('aria-label','Object category');const all=el('option','All categories');all.value='';select.append(all);for(const g of baseGroups()){const option=el('option',g.category);option.value=g.category;select.append(option);}select.value='';return select;}
-function mountShapePicker(host,choose,initial=''){
+function mountShapePicker(host,choose,initial='',finish=null){
  const filters=el('div'),category=categoryControl(),search=el('input'),count=el('output'),status=el('p'),list=el('div');let selected=initial,tiles=[];
  filters.className='md-shape-filters';search.type='search';search.placeholder='Search shapes…';search.setAttribute('aria-label','Search shapes');count.setAttribute('aria-live','polite');status.setAttribute('role','status');status.className='md-shape-picker-status';list.className='md-shape-picker-list';filters.append(category,search,count);host.replaceChildren(filters,status,list);
  function setSelected(name){selected=name;for(const tile of tiles)tile.setAttribute('aria-pressed',String(tile.dataset.shape===name));}
- function render(){const groups=filterBaseGroups(category.value,search.value);tiles=[];list.replaceChildren();let n=0;for(const group of groups){const section=el('section'),head=el('h4',group.category+' · '+group.entries.length),grid=el('div');grid.className='md-samples md-shape-tiles';section.append(head,grid);list.append(section);for(const {name} of group.entries){n++;const tile=el('button'),img=new Image(),label=el('span',name);tile.type='button';tile.dataset.shape=name;tile.title=name;img.src=studioPreviewImages[name]||basePreview(name,'clay').src;img.alt='';img.loading='lazy';img.decoding='async';tile.append(img,label);tiles.push(tile);tile.onclick=()=>{try{choose(name);setSelected(name);status.textContent='';}catch(error){status.textContent=error.message;}};grid.append(tile);}}setSelected(selected);count.textContent=n+' / '+baseGroups().reduce((sum,g)=>sum+g.entries.length,0)+' shapes';if(!n)list.append(el('p','No matching shapes.'));}
- category.onchange=render;search.oninput=render;render();return {setSelected,category,search};
+ function render(){const groups=filterBaseGroups(category.value,search.value);tiles=[];list.replaceChildren();let n=0;for(const group of groups){const section=el('section'),head=el('h4',group.category+' · '+group.entries.length),grid=el('div');grid.className='md-samples md-shape-tiles';section.append(head,grid);list.append(section);for(const {name} of group.entries){n++;const tile=el('button'),img=new Image(),label=el('span',name);tile.type='button';tile.dataset.shape=name;tile.title=name;img.src=basePreview(name,finish||'clay').src;img.alt='';img.loading='lazy';img.decoding='async';tile.append(img,label);tiles.push(tile);tile.onclick=()=>{try{choose(name);setSelected(name);status.textContent='';}catch(error){status.textContent=error.message;}};grid.append(tile);}}setSelected(selected);count.textContent=n+' / '+baseGroups().reduce((sum,g)=>sum+g.entries.length,0)+' shapes';if(!n)list.append(el('p','No matching shapes.'));}
+ function setMaterial(next){if(JSON.stringify(next)===JSON.stringify(finish))return;finish=next;for(const tile of tiles){const img=tile.querySelector('img');if(img)img.src=basePreview(tile.dataset.shape,finish||'clay').src;}}
+ category.onchange=render;search.oninput=render;render();return {setSelected,setMaterial,category,search};
 }
 async function openBase(name){if(busy)throw Error('Another shape is opening.');if(!baseGroups().some(g=>g.entries.some(e=>e.name===name)))throw Error('Unknown base shape.');busy=true;try{if(!(window.FervorMold?.isStarting&&window.FervorApp.active?.()==='mold')){await window.FervorSuite.open('mold');await window.FervorMoldStudio.selectBuilder();}const id=await window.FervorMold.openBaseShape(name);last={name,workspace:'mold',id};if(modal.open)modal.close();return last;}finally{busy=false;}}
 function mount(host){host.replaceChildren();const groups=baseGroups(),total=groups.reduce((n,g)=>n+g.entries.length,0),intro=el('p',total+' base shapes from Mold’s Shape Builder. Start with a clean, editable preset. Save your current shape before choosing another.'),controls=el('div'),category=categoryControl(),search=el('input'),count=el('output'),status=el('p'),list=el('div');controls.className='fv905-example-tools';search.type='search';search.placeholder='Find a base shape…';search.setAttribute('aria-label','Search base shapes');count.setAttribute('aria-live','polite');status.setAttribute('role','status');controls.append(category,search,count);host.append(intro,controls,status,list);
