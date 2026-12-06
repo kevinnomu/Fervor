@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const v=fs.readFileSync(path.join(__dirname,'../studio/stitch/engine/vector-import.js'),'utf8'),moduleSource=fs.readFileSync(path.join(__dirname,'../studio/stitch/engine/compiler-lab.js'),'utf8');
+const extract=(name,next)=>v.slice(v.indexOf("function "+name+"("),v.indexOf("function "+next+"(",v.indexOf("function "+name+"(")+1));
+const geo=v.slice(v.indexOf("function fvInside("),v.indexOf("function fvArea("))+extract("fvBounds","fvRotateRing");
+const needed=extract("fvResample","fvOffsetRailPairs").split("// Independently")[0];
+const D=new Function(needed+geo+"\\nconst sequenceStats={joined:0,routeLength:0};\\nfunction fvSatinTravel(paths){return paths;}\\n".replaceAll("\\n","\n")+moduleSource.slice(0,moduleSource.indexOf("const fvLabStorage"))+";return {fvClipSegment,fvFlowFill,fvRouteGraph,fvTravelClear};")();
+const rect=(x,y,w,h)=>[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h},{x,y}];
+const rings=[rect(0,0,30,20),rect(10,6,10,8)];
+assert.equal(D.fvClipSegment({x:-1,y:10},{x:31,y:10},rings).length,2);
+const flow=D.fvFlowFill(rings,0,.5,3,1,18,null,false);assert.ok(flow.length);
+for(const run of flow)for(let i=1;i<run.length;i++)assert.ok(D.fvTravelClear(rings,[run[i-1],run[i]],.02));
+assert.equal(D.fvRouteGraph([[{x:1,y:1},{x:1,y:5}],[{x:1.5,y:5},{x:1.5,y:1}],[{x:2,y:1},{x:2,y:5}]], [rect(0,0,10,10)],null,3,2,true,0).length,1);

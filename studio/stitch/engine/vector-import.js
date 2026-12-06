@@ -157,7 +157,7 @@ function fvTatami(contours,angle,spacing,stitch,inset=0,stagger=true,pull=0,opts
   return ordered;}
  // Top runs can connect only along a rail or boundary. The underlay can also
  // cross the interior because the next solid top layer covers the route.
- return fvSatinTravel(paths,rings,first,stitch,true,opts.maxLink||14,opts.covered===true,pull);
+ return fvRouteGraph(paths,rings,first,stitch,opts.maxLink||14,opts.covered===true,pull);
 }
 function fvInside(rings,p){let c=false;for(const r of rings)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/((b.y-a.y)||1e-12)+a.x)c=!c;}return c;}
 function fvNearestOnRings(rings,p){let best=null;rings.forEach((r,ri)=>{for(let i=0;i<r.length-1;i++){const a=r[i],b=r[i+1],dx=b.x-a.x,dy=b.y-a.y,den=dx*dx+dy*dy||1e-12,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/den)),q={x:a.x+dx*t,y:a.y+dy*t},d=Math.hypot(p.x-q.x,p.y-q.y);if(!best||d<best.d)best={ri,i,t,q,d};}});return best;}
@@ -350,11 +350,11 @@ function fvBuildPaths(src,recipe){
    // Top fill starts where the underlay finished, so the two join with a short travel.
    const fillPattern=recipe.type==='fill'?pattern:null;
    const directional=stitchPatterns.directionalPatterns.has(fillPattern);
-   let top=directional?window.FervorPatterns.decorative(closed,'directional-tatami',{pattern:fillPattern,spacing,angle,run:stitch,size:repeat}):
+   let top=recipe.flow?fvFlowFill(closed,angle,spacing,stitch,recipe.flow.amplitude,recipe.flow.wavelength,u.at(-1)?.at(-1)||start,chain,maxLink):directional?window.FervorPatterns.decorative(closed,'directional-tatami',{pattern:fillPattern,spacing,angle,run:stitch,size:repeat}):
     fvTatami(closed,angle+(fillPattern==='diagonal'?35:0),spacing,stitch,0,true,pull,{...tat,start:u.at(-1)?.at(-1)||start,pattern:fillPattern,patternSize:repeat});
    if(directional&&chain&&(recipe.solidCoverage??st.solidCoverage))top=top.length<=900?fvSatinTravel(top,closed,u.at(-1)?.at(-1)||start,2.2,true,Math.min(2.2,maxLink),false,pull):fvChain(top,closed,1.2,2.2);
    const cross=recipe.cross?fvTatami(closed,angle+(+recipe.cross.angle||90),Math.max(.3,+recipe.cross.spacing||1),stitch,0,true,Math.min(.2,pull),{...tat,start:top.at(-1)?.at(-1)||start}):[];
-   paths=directional||recipe.startPoint?[...u,...top,...cross]:link([...u,...top,...cross]);
+   paths=directional||recipe.flow||recipe.startPoint?[...u,...top,...cross]:link([...u,...top,...cross]);
    entryRuns=u.length||top.length;
    if(recipe.type==='embossed'){
     // Sew two neighboring motif lines over the base fill to build visible texture.

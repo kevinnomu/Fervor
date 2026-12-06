@@ -48,15 +48,15 @@
   let best=Infinity,answer=prefer;
   for(const angle of new Set([prefer,0,15,30,45,60,75,90,105,120,135,150,165])){
    const samples=rowSamples(frame(rings,angle),.75);
-   let area=0,lengthPenalty=0,splitPenalty=0;
-   for(const spans of samples)for(const r of spans){
+   let area=0,lengthPenalty=0,splitPenalty=0,branches=0,turnPenalty=0,last=null;
+   for(const spans of samples){branches+=Math.max(0,spans.length-1);if(last&&last.length===spans.length)for(let i=0;i<spans.length;i++)turnPenalty+=Math.abs((spans[i].lo+spans[i].hi)-(last[i].lo+last[i].hi))*.5;last=spans;for(const r of spans){
     const width=r.hi-r.lo;
     area+=width;
     lengthPenalty+=width*Math.sqrt(width);
     splitPenalty+=width*Math.max(0,Math.ceil(width/target)-1);
-   }
+   }}
    if(!area)continue;
-   const score=(lengthPenalty+splitPenalty*.9)/area;
+   const score=(lengthPenalty+splitPenalty*.9)/area+branches/Math.max(1,samples.length)*.35+turnPenalty/Math.max(1,area)*.18;
    if(score<best){best=score;answer=angle;}
   }
   return answer;
@@ -141,6 +141,11 @@
   return {under,top};
  }
  function plan(rings,options={}){
+  // Independent components may each choose their own local satin axis.
+  const inside=(r,p)=>{let yes=false;for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i];if((a.y>p.y)!==(b.y>p.y)&&p.x<a.x+(b.x-a.x)*(p.y-a.y)/(b.y-a.y))yes=!yes;}return yes;};
+  if(!options.component&&options.direction!=='angle'&&rings.length>1){const depths=rings.map((r,i)=>rings.reduce((n,q,j)=>n+(i!==j&&inside(q,r[0])?1:0),0));const groups=rings.flatMap((r,i)=>depths[i]%2===0?[[r,...rings.filter((q,j)=>depths[j]===depths[i]+1&&inside(r,q[0]))]]:[]);
+   if(groups.length>1){const plans=groups.map(g=>plan(g,{...options,component:true}));return {angle:plans[0].angle,columns:plans.reduce((n,p)=>n+p.columns,0),splitSections:plans.reduce((n,p)=>n+p.splitSections,0),underlay:plans.flatMap(p=>p.underlay),top:plans.flatMap(p=>p.top)};}}
+
   const max=clamp(options.max||6.5,2,8),cap=max-.16;
   const spacing=clamp(options.spacing||.45,.25,1.7)/2,pull=clamp(options.pull||0,0,.3);
   const seam=Math.min(.28,spacing*.93);

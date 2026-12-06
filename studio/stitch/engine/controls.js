@@ -1,4 +1,5 @@
 function bindControls(){
+ fvMountCompilerLab();
  let previewFrame=0;
  $('panel-stitches').addEventListener('input',()=>{
   if(previewFrame)return;
