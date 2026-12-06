@@ -57,13 +57,55 @@ function fvResample(points,step,keepCorners=true){
  if(gap>Math.min(step*.35,.3)||out.length<2)out.push({...end});else out[out.length-1]={...end};
  return out;
 }
+// Independently constructed physical rail stations for satin columns.
+function fvOffsetRailPairs(points,offsetA,offsetB,closed){
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ let p=points.filter(q=>Number.isFinite(q.x)&&Number.isFinite(q.y)).filter((q,i,all)=>!i||dist(q,all[i-1])>1e-7);
+ if(closed&&p.length>1&&dist(p[0],p.at(-1))<1e-6)p=p.slice(0,-1);
+ if(p.length<(closed?3:2))return [];
+ const n=p.length,norm=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;return{x:-dy/l,y:dx/l};};
+ const pairs=[];
+ for(let i=0;i<n;i++){
+  const q=p[i],prev=norm(p[(i+n-1)%n],q),next=norm(q,p[(i+1)%n]);let normal;
+  if(!closed&&i===0)normal=next;else if(!closed&&i===n-1)normal=prev;
+  else{const x=prev.x+next.x,y=prev.y+next.y,len=Math.hypot(x,y);
+   if(len<1e-6)normal=next;else{const ux=x/len,uy=y/len,gain=Math.min(1.5,1/Math.max(.05,ux*next.x+uy*next.y));normal={x:ux*gain,y:uy*gain};}}
+  const move=d=>({x:q.x+normal.x*d,y:q.y+normal.y*d});
+  pairs.push({a:move(offsetA),b:move(offsetB)});
+ }
+ if(closed)pairs.push({a:{...pairs[0].a},b:{...pairs[0].b}});return pairs;
+}
+function fvRailStations(pairs,pitch,closed=false){
+ if(pairs.length<2)return [];
+ const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+ const c=[0];for(let i=1;i<pairs.length;i++)c.push(c.at(-1)+Math.max(d(pairs[i].a,pairs[i-1].a),d(pairs[i].b,pairs[i-1].b)));
+ const total=c.at(-1);if(total<1e-6)return [];
+ let count=Math.max(closed?4:1,Math.ceil(total/Math.max(.125,pitch)));
+ if(closed&&count%2)count++;
+ if(count>120000)throw Error('Satin contour is too long for this density.');
+ const stations=[];let i=1;
+ for(let j=0;j<=count;j++){
+  const at=j*total/count;while(i<c.length-1&&c[i]<at)i++;
+  const u=Math.max(0,Math.min(1,(at-c[i-1])/Math.max(1e-9,c[i]-c[i-1])));
+  stations.push({a:mix(pairs[i-1].a,pairs[i].a,u),b:mix(pairs[i-1].b,pairs[i].b,u)});
+ }
+ return stations;
+}
+function fvRailZigzag(stations,max=Infinity,closed=false,startInner=false){
+ if(stations.length<2)return [];
+ const out=[];const add=p=>{const last=out.at(-1),len=last?Math.hypot(p.x-last.x,p.y-last.y):0;
+  if(last&&len<1e-8)return;
+  const n=last?Math.max(1,Math.ceil(len/max)):1;
+  for(let j=1;j<n;j++)out.push({x:last.x+(p.x-last.x)*j/n,y:last.y+(p.y-last.y)*j/n});out.push({...p});
+ };
+ for(let i=0;i<stations.length;i++){const q=stations[i];add((i+(startInner?1:0))%2?q.b:q.a);}
+ if(!closed){const q=stations.at(-1);add((stations.length-1+(startInner?1:0))%2?q.a:q.b);}
+ return out;
+}
 function fvSatinColumn(points,width,density=.42){
  const closed=points.length>3&&Math.hypot(points[0].x-points.at(-1).x,points[0].y-points.at(-1).y)<1e-6;
- // Density is same-rail pitch; alternate penetrations advance half that distance.
- const pts=fvResample(points,Math.max(.125,density/2),false),n=pts.length,out=[];if(n<2)return out;
- for(let i=0;i<n;i++){const a=pts[i>0?i-1:closed?n-2:0],c=pts[i<n-1?i+1:closed?1:n-1],tx=c.x-a.x,ty=c.y-a.y,l=Math.hypot(tx,ty)||1,side=i%2?1:-1;
-  out.push({x:pts[i].x-ty/l*side*width/2,y:pts[i].y+tx/l*side*width/2});}
- return out;
+ const pairs=fvOffsetRailPairs(points,-width/2,width/2,closed),stations=fvRailStations(pairs,density/2,closed);
+ return fvRailZigzag(stations,8,closed);
 }
 // Tatami fill. Rows run at `angle`; overlapping row segments are chained into continuous
 // serpentine runs, so a ring or letter outline needs a few jumps instead of one per row.
@@ -93,18 +135,18 @@ function fvTatami(contours,angle,spacing,stitch,inset=0,stagger=true,pull=0,opts
    path.push({x:from,y:seg.y,...(prev?{travel:'edge'}:{})});
    // Brick offset: needle points shift a third of a stitch on each row so they do not line up.
    const phase=opts.pattern?window.FervorPatterns.phase(opts.pattern,seg.k,from,seg.y,opts.patternSize):(seg.k%3)/3;
-   const offset=stagger?phase*stitch:0;
-   let d=offset>=.28&&offset<len?offset:stitch;
    const programmed=['moire','brocade','dimples'].includes(opts.pattern);
-   while(d<len-stitch*.35){
-    const x=from+dir*d;
-    path.push({x,y:seg.y});
+   // A common physical lattice prevents stagger reversal on serpentine rows.
+   const anchor=stagger?phase*stitch:0;
+   let d=opts.pattern?(anchor>=.28&&anchor<len?anchor:stitch):
+    (dir>0?((anchor-from)%stitch+stitch)%stitch:((from-anchor)%stitch+stitch)%stitch);
+   if(d<.28)d+=stitch;
+   const append=x=>{const prior=path.at(-1).x,gap=Math.abs(x-prior),n=Math.max(1,Math.ceil(gap/stitch-1e-9));for(let j=1;j<=n;j++)path.push({x:prior+(x-prior)*j/n,y:seg.y});};
+   while(d<len-.28){const x=from+dir*d;append(x);
     const advance=programmed?.67+window.FervorPatterns.phase(opts.pattern,seg.k,x,seg.y,opts.patternSize)*.33:1;
     d+=stitch*advance;
    }
-   // Never leave a final stitch longer than the stitch length.
-   const lastX=path.at(-1).x,gap=Math.abs(to-lastX);if(gap>stitch*1.02)path.push({x:(lastX+to)/2,y:seg.y});
-   path.push({x:to,y:seg.y});});
+   append(to);});
   if(path.length>1){paths.push(path.map(p=>({...back(p),travel:p.travel})));}}
  const first=opts.start||(paths.length?paths[0][0]:null);
  if(opts.chain===false){
@@ -207,8 +249,10 @@ function fvTurningSatin(rails,density=.4,pull=0,entry=null){const {outer,inner}=
  let bestK=0,bd=Infinity;for(let k=0;k<inn.length;k++){const d=Math.hypot(inn[k].x-o[0].x,inn[k].y-o[0].y);if(d<bd){bd=d;bestK=k;}}inn=inn.slice(bestK).concat(inn.slice(0,bestK));
  const fwd=Math.hypot(inn[Math.min(3,inn.length-1)].x-o[Math.min(3,o.length-1)].x,inn[Math.min(3,inn.length-1)].y-o[Math.min(3,o.length-1)].y),rev=Math.hypot(inn[(inn.length-3+inn.length)%inn.length].x-o[Math.min(3,o.length-1)].x,inn[(inn.length-3+inn.length)%inn.length].y-o[Math.min(3,o.length-1)].y);
  if(rev<fwd)inn=[inn[0],...inn.slice(1).reverse()];
- const m=Math.min(o.length,inn.length),out=[],flip=rails.startInner?1:0;for(let i=0;i<=m;i++){const a=o[i%m],b=inn[i%m],dx=a.x-b.x,dy=a.y-b.y,l=Math.hypot(dx,dy)||1,ext=pull/2;out.push((i+flip)%2?{x:b.x-dx/l*ext,y:b.y-dy/l*ext}:{x:a.x+dx/l*ext,y:a.y+dy/l*ext});}
- return {satin:out,entryPoint:rails.startInner?inn[0]:o[0],center:Array.from({length:m+1},(_,i)=>({x:(o[i%m].x+inn[i%m].x)/2,y:(o[i%m].y+inn[i%m].y)/2}))};}
+ const m=Math.min(o.length,inn.length),pairs=[];
+ for(let i=0;i<=m;i++){const a=o[i%m],b=inn[i%m],dx=a.x-b.x,dy=a.y-b.y,l=Math.hypot(dx,dy)||1,ext=pull/2;pairs.push({a:{x:a.x+dx/l*ext,y:a.y+dy/l*ext},b:{x:b.x-dx/l*ext,y:b.y-dy/l*ext}});}
+ const stations=fvRailStations(pairs,density,true);
+ return {satin:fvRailZigzag(stations,Infinity,true,!!rails.startInner),entryPoint:rails.startInner?inn[0]:o[0],center:stations.map(q=>({x:(q.a.x+q.b.x)/2,y:(q.a.y+q.b.y)/2}))};}
 // Length of every scan row across the region at a given row direction.
 function fvRowLengths(rings,angle,spacing=.5){const a=angle*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),R=rings.map(r=>r.map(p=>({x:p.x*ca+p.y*sa,y:-p.x*sa+p.y*ca}))),b=fvBounds(R.flat()),out=[];
  for(let y=b.miny+spacing/2;y<b.maxy;y+=spacing){const xs=[];for(const poly of R)for(let j=0;j<poly.length-1;j++){const p=poly[j],q=poly[j+1];if((p.y<=y&&q.y>y)||(q.y<=y&&p.y>y))xs.push(p.x+(y-p.y)*(q.x-p.x)/(q.y-p.y));}

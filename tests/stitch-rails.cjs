@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../studio/stitch/engine/vector-import.js'),'utf8');
+const a=src.indexOf('function fvOffsetRailPairs('),b=src.indexOf('// Tatami fill.',a);
+const {fvOffsetRailPairs,fvRailStations,fvRailZigzag}=new Function(src.slice(a,b)+';return {fvOffsetRailPairs,fvRailStations,fvRailZigzag};')();
+const circle=Array.from({length:257},(_,i)=>({x:10*Math.cos(i*Math.PI/128),y:10*Math.sin(i*Math.PI/128)}));
+const stations=fvRailStations(fvOffsetRailPairs(circle,-2,2,true),.2,true),top=fvRailZigzag(stations,8,true);
+const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+for(let i=2;i<stations.length;i++)for(const k of ['a','b'])assert.ok(d(stations[i][k],stations[i-2][k])<=.401);
+for(let i=1;i<top.length;i++)assert.ok(d(top[i],top[i-1])<=8.0001);
+assert.ok(d(top[0],top.at(-1))<1e-6);
+const straight=fvRailStations(fvOffsetRailPairs([{x:0,y:0},{x:20,y:0}],-2,2,false),.2,false);
+assert.equal(straight.length,101);
+const wide=fvRailZigzag(fvRailStations(fvOffsetRailPairs([{x:0,y:0},{x:20,y:0}],-7,7,false),.2,false),6,false);
+for(let i=1;i<wide.length;i++)assert.ok(d(wide[i],wide[i-1])<=6.0001);

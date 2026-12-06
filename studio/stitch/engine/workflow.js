@@ -96,27 +96,18 @@ function satinContourBorder(o,w,h,width,advance,placement,addUnderlay){
  return satinBorderOnRings(outlineObject(o,w,h,1.4),width,advance,placement,addUnderlay);
 }
 function satinBorderOnRings(contours,width,advance,placement,addUnderlay){
- const paths=[];
- let skipped=0;
- const cWidth=Math.max(.6,Math.min(width,6)),step=Math.max(.30,advance);
+ const paths=[];let skipped=0;
+ const cWidth=Math.max(.6,Math.min(width,6)),step=Math.max(.25,advance);
  const inner=placement==='inside'?cWidth:placement==='outside'?0:cWidth/2;
  const outer=placement==='inside'?0:placement==='outside'?-cWidth:-cWidth/2;
  for(const boundary of contours){
-  const points=sampleClosedContour(boundary,step),n=points.length;
-  if(n<4){skipped++;continue;}
-  // Centerline underlay is sewn before the cover stitches.
-  const normalAt=(i)=>{const p=points[(i-1+n)%n],q=points[(i+1)%n],dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy)||1;return {x:-dy/l,y:dx/l};};
-  const move=(p,normal,d)=>({x:p.x+normal.x*d,y:p.y+normal.y*d});
+  const pairs=fvOffsetRailPairs(boundary,inner,outer,true),stations=fvRailStations(pairs,step/2,true);
+  if(stations.length<5){skipped++;continue;}
   if(addUnderlay){
-   const track=[],underlayStep=Math.max(1,Math.round(2.2/step));
-   for(let i=0;i<n;i+=underlayStep)track.push(move(points[i],normalAt(i),(inner+outer)/2));
-   if(track.length>=3){track.push({...track[0]});paths.push(track);}
+   const center=pairs.map(q=>({x:(q.a.x+q.b.x)/2,y:(q.a.y+q.b.y)/2}));
+   const run=fvResample(center,2.2,true);if(run.length>=3)paths.push(run);
   }
-  const stitches=[];
-  for(let i=0;i<n;i++){const p=points[i],normal=normalAt(i);
-   stitches.push(move(p,normal,inner),move(p,normal,outer));
-  }
-  if(stitches.length>=8){stitches.push({...stitches[0]});stitches.borderTop=true;paths.push(stitches);}else skipped++;
+  const top=fvRailZigzag(stations,8,true);if(top.length>=8){top.borderTop=true;paths.push(top);}else skipped++;
  }
  return {paths,skipped};
 }
