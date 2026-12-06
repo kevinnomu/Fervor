@@ -29,6 +29,12 @@ class MoldFinishes(unittest.TestCase):
                  finish('fp_stoneware_body_natural_clearGloss').layers[1]);
           assert(finish('fp_stoneware_body_charcoal_none').layers[1] < .015);
           assert.equal(finish('fp_porcelain_body_natural_clearGloss').layers[0], 0);
+          assert(MoldMaterialGuide.bodyKeys('porcelain').includes('highWhite'));
+          assert(MoldMaterialGuide.bodyKeys('porcelain').includes('strengthened'));
+          assert(!MoldMaterialGuide.bodyKeys('stoneware').includes('highWhite'));
+          assert.equal(MoldLook.presets.fp_porcelain_body_highWhite_clearGloss.color,'#f7f6f2');
+          assert.equal(finish('fp_stoneware_body_speckledStoneware_clearGloss').optics[0],1);
+          assert.equal(finish('fp_stoneware_body_speckledStoneware_black').optics[0],0);
           for(const metal of ['fp_steel', 'steel', 'fp_steel_polished'])
             assert.deepEqual(finish(metal).layers.slice(0,2), [0,0]);
           for(const {id,finish:base} of Object.values(MoldMaterialGuide.profiles)){

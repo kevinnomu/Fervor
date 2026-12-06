@@ -18,3 +18,9 @@ Surface grain, roughness and pigment variation affect appearance. The existing m
 Each fabrication profile has a representative default roughness. Pigment selections inherit the polymer finish. Grain profiles distinguish clay pores, sintered powder, frit, broken brushing marks, short fibres and mineral inclusions. Glass opacity varies with viewing angle. These are visual approximations of finished surfaces.
 
 Gold and aluminium use published sRGB reflectance values. The bronze preview represents a warm, finished copper alloy. The panel lights broaden with roughness and follow the lighting control. [Filament metal reflectance reference, Table 5](https://google.github.io/filament/main/filament.html#materialsystem/standardmodel/basecolor)
+
+## TON ceramic supplier reference (not a verified production partner)
+
+TON describes high-white porcelain, strengthened porcelain and stoneware, including speckled bodies and reactive glazes. The new body swatches approximate these visually; the hex values are illustrative, not measured supplier color values. The supplier advertises custom glaze matching and project-based direct ceramic printing, but does not confirm every body/finish combination for one-off printing. Existing porcelain fabrication remains a slip-cast/master route. Direct printing needs its own verified process settings and quotation. Existing aesthetic options remain concept requests. Approve physical fired samples before offering them commercially.
+
+Sources: [ceramic printing](https://tonfoceramic.com/guides/3d-printing-ceramics/), [ceramic bodies](https://tonfoceramic.com/guides/porcelain-vs-ceramic/), [glaze matching](https://tonfoceramic.com/guides/glaze-colour-matching/).

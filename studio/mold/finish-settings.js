@@ -149,6 +149,9 @@ module.exports = function createFinishSettings(getMaterialGuide) {
       }
       if (/_clearMatte$|_clearSatin$|_satin$/.test(key)) base = sample(0, 0, 0.33, 0.009);
       if (key.endsWith('_speckled')) base = sample(0, 0, 0.67, 0.009, 1, 0.55);
+      if (key.includes('_body_speckledStoneware_') && /_(none|clearGloss|clearSatin|clearMatte)$/.test(key)) {
+        base = sample(0, 0, 0.56, unglazed ? 0.017 : 0.004, 1, 0.46);
+      }
       if (key.endsWith('_reactive') || key.endsWith('_ash'))
         base = sample(0, 0, 2.4, 0.013, 1.4, 0.22);
       // A clay extrusion profile specifies deposited coils. A standalone terracotta
@@ -167,7 +170,7 @@ module.exports = function createFinishSettings(getMaterialGuide) {
     }
     const detail = Object.hasOwn(textures, texture) ? textures[texture] : [1, 0, 1];
     const optics = [
-      key.endsWith('_speckled') ? 1 : 0,
+      (key.endsWith('_speckled') || (key.includes('_body_speckledStoneware_') && /_(none|clearGloss|clearSatin|clearMatte)$/.test(key))) ? 1 : 0,
       /_(reactive|ash)$/.test(key) ? 1 : 0,
       key.endsWith('_celadon') ? 1 : 0
     ];

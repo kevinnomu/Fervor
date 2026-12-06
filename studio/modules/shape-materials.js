@@ -220,6 +220,7 @@ function materialCompatibility(s,id,g,config,M,device){
   selectionNote.textContent=blocked?'Changes required before this process can be selected. Hover over the material for exact settings.':allowed?'Changes below update the preview without changing geometry.':'The model keeps its assigned appearance until you switch the making material.';
   bodyBox.parentElement.hidden=!ceramic;glazeRow.hidden=!ceramic;glassBox.parentElement.hidden=!glass;
   if(ceramic){
+   if(!blocked&&(selectedId==='porcelain'||selectedId==='stoneware'))selectionNote.textContent+=(selectedId==='porcelain'?' TON reference: high-white and strengthened bodies; direct ceramic printing is quoted separately.':' TON reference: speckled bodies and reactive glazes; direct stoneware printing is not confirmed.')+' All colors are illustrative; approve a fired sample. Other finishes are concept requests, not supplier stock.';
    swatches(bodyBox,selectedId,M.bodyKeys(selectedId),M.bodyPalette,surface.body,'body');
    updateOptions(by('md-mat-glaze'),M.glazeKeys(selectedId),key=>M.glazePalette[key].name,surface.glaze);
   }
