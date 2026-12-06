@@ -301,6 +301,59 @@ function materialTurn(text, state, connected) {
   return null;
 }
 
+function vesselManufacturingReport(p, mesh) {
+  const unavailable='This check requires a circular vessel in Shape Builder. Imported meshes, outline shapes, utensils and noncircular cross-sections need a separate geometry assessment.';
+  if(!p || p.mode!=='vessel' || p.hollow===false || (p.crossSection && p.crossSection!=='circle') || !Array.isArray(p.profile) || p.profile.length!==9 || !p.profile.every(Number.isFinite) || ![p.height,p.wall,p.base].every(Number.isFinite) || p.height<=0 || p.wall<=0 || p.base<=0 || p.base>=p.height || !mesh?.radiusAt || !mesh?.outerRadius)return unavailable;
+  const fmt=n=>Number(n.toFixed(2)).toString(), tol=.05;
+  const z0=p.base,h=p.height;
+  const levels=(a,b)=>[...new Set([...Array.from({length:513},(_,i)=>a+(b-a)*i/512),...(mesh.profileKnots?.(p.profile,p.profileZ)||[]).map(t=>t*h).filter(z=>z>a&&z<b)])].sort((a,b)=>a-b);
+  const inner=z=>mesh.radiusAt(p.profile,z/h,p.profileZ)-p.wall;
+  const outer=z=>mesh.outerRadius(p,z);
+  function measure(fn,a,b){
+    const zs=levels(a,b),rs=zs.map(fn);
+    if(rs.some(v=>!Number.isFinite(v)))return null;
+    let peak=rs[0],reverse=0,minAngle=Infinity,maxAngle=-Infinity,curve=Infinity;
+    for(let i=1;i<rs.length;i++){
+      const dz=zs[i]-zs[i-1];if(dz<1e-6)continue;
+      const slope=(rs[i]-rs[i-1])/dz,angle=Math.atan(slope)*180/Math.PI;
+      minAngle=Math.min(minAngle,angle);maxAngle=Math.max(maxAngle,angle);
+      reverse=Math.max(reverse,peak-rs[i]);peak=Math.max(peak,rs[i]);
+      if(i>1&&zs[i-1]-zs[i-2]>1e-6){
+        const x=rs[i-1]-rs[i-2],y=zs[i-1]-zs[i-2],u=rs[i]-rs[i-1],v=dz,cross=Math.abs(x*v-y*u);
+        if(cross>1e-10)curve=Math.min(curve,Math.hypot(x,y)*Math.hypot(u,v)*Math.hypot(x+u,y+v)/(2*cross));
+      }
+    }
+    return {min:Math.min(...rs),max:Math.max(...rs),reverse,minAngle,maxAngle,curve};
+  }
+  const i=measure(inner,z0,h),o=measure(outer,0,h);
+  if(!i||!o)return unavailable;
+  const mouth=inner(h),obstructed=i.reverse>tol,outerUp=o.reverse>tol;
+  const decorated=!!(p.handleStyle&&p.handleStyle!=='none'||p.marks?.length||p.bands?.length||p.clay?.length||p.parts?.length||p.texture&&p.texture!=='smooth'||p.pattern&&p.pattern!=='none');
+  const lines=[
+    'Manufacturability — sampled circular side profile (not supplier approval).',
+    'Height '+fmt(h)+' mm; maximum outer diameter '+fmt(2*o.max)+' mm; rim opening '+fmt(2*mouth)+' mm; nominal radial wall '+fmt(p.wall)+' mm; base '+fmt(p.base)+' mm.',
+    'Internal upward-release draft: '+fmt(i.minAngle)+'° to '+fmt(i.maxAngle)+'° (positive widens toward the opening). External draft: '+fmt(o.minAngle)+'° to '+fmt(o.maxAngle)+'°.',
+    'Internal axial undercut: '+(obstructed?fmt(i.reverse)+' mm radial obstruction; a rigid one-piece core cannot withdraw through the top.':'none detected within '+tol+' mm radial sampling tolerance.'),
+    'External upward-release undercut: '+(outerUp?fmt(o.reverse)+' mm radial obstruction; review tooling split and release direction.':'none detected in the sampled profile.')
+  ];
+  if(i.min<=0 || mouth<=0){lines.push('BLOCKER: the nominal cavity closes or has a nonpositive radius. Increase the affected radius or reduce wall thickness before selecting a process.');return lines.join('\n');}
+  if(i.minAngle<1&&!obstructed)lines.push('Low draft: the minimum internal draft is below 1° (screening threshold only, not a supplier requirement). Confirm release clearance.');
+  if(Number.isFinite(o.curve))lines.push('Tightest sampled external meridian curvature radius: '+fmt(o.curve)+' mm. Compare with the actual tooling and material limits; rim/base edges are not covered by this estimate.');
+  lines.push('Process candidates:');
+  lines.push('• Ceramic slip casting: consider a split plaster mold; confirm drainage, demolding, shrinkage and fired thickness.');
+  lines.push('• Metal investment casting: '+(obstructed?'requires a removable or sacrificial internal core; confirm core removal and metal flow.':'a candidate; confirm alloy, core design and minimum casting thickness.'));
+  lines.push('• Metal spinning / axial CNC turning: '+(obstructed||outerUp?'not a simple one-piece axial setup; specialist tooling or a different route may be needed.':'potential candidates for this tapered profile; confirm forming limits, tool access and stock.'));
+  lines.push('• Direct 3D printing: no rigid mold release needed; confirm supports, trapped resin/powder removal, minimum wall and build orientation.');
+  if(decorated)lines.push('Additional features are present. Handles, relief, sculpted surfaces and attached parts are not assessed by this side-profile check.');
+  lines.push('Next: verify the exported mesh, actual normal wall thickness, material-specific process limits and supplier quotation. No design changes were made.');
+  return lines.join('\n');
+}
+function isVesselManufacturingQuestion(text){
+  const t=text.trim().toLowerCase();
+  if(/^(?:please\s+)?(?:check|assess|analy[sz]e|evaluate|show|calculate|inspect|review)\b/.test(t))return /\b(manufacturability|manufactur(?:ing|e)|draft angles?|undercuts?|curvature|mold release|mould release|fabrication feasibility)\b/.test(t)&&!/\b(?:and then|and (?:make|change|set|remove|add|fix|resize))\b/.test(t);
+  return /^(?:can|could|would|is|are|how|what|which|does|will|explain|recommend|tell me)\b/.test(t)&&/\b(?:manufactur(?:e|ed|able|ability|ing)|fabricat(?:e|ed|able|ion)|made|cast(?:ing)?|slip casting|metal spinning|draft angles?|undercuts?|curvature|mold release|mould release|demold|demould)\b/.test(t)&&!/\b(?:make it|change it|set it|add a|remove the|fix it)\b/.test(t);
+}
+
 function localAnswer(name, text, context, candidate) {
  if(/(?:api key|offline|without (?:a )?key|on device)/.test(text))return {reply:'Design chat works here without a key. Try “'+examples[name]+'”. A running local language model can also discuss open-ended questions.',proposal:null};
  if(name==='stitch'&&/satin|tatami|sheen|stiff|coverage|spacing/.test(text))return {reply:tips.stitch,proposal:candidate||null};
@@ -458,7 +511,7 @@ function register(name,a){
  });
  function item(text,kind){const msg=node('div',text);msg.className='dc-message '+kind;log.append(msg);return msg;}
  function draw(){if(!thread)return;q('[data-pin]').setAttribute('aria-pressed',String(placing||!!thread.anchor));icon(q('[data-pin]'),thread.anchor?'unpin':'pin',thread.anchor?'Remove canvas note pin':'Pin a note on canvas');q('[data-threads]').setAttribute('aria-expanded',String(!history.hidden));scope.querySelector('[value=part]').disabled=!thread.target;scope.querySelector('[value=selection]').disabled=!a.selection?.();scope.value=thread.scope;scope.querySelector('[value=part]').textContent=thread.target?.name||'Pinned part';q('.dc-context').textContent=placing?'Click a point on the canvas. Escape cancels.':a.context(thread.scope==='part'?thread.target:thread.scope==='selection'?a.selection?.():null);
-  a.clearTiles?.(log);log.replaceChildren();if(!thread.messages.length){const chips=node('div');chips.className='dc-chips';for(const label of (domain()==='screen'?['Make it 20% smaller','Set ink colour to navy','Explain the warnings']:domain()==='stitch'?['Make it 20% smaller','Add a satin border','Use linen fabric']:['mold','builder'].includes(name)?['Lower profile','Make it 20% smaller','Explain the warnings']:name==='fabrication'?['Make it 20% smaller','Move it right 10 mm','Explain the warnings']:name==='vector'?['Make it 20% smaller','Set colour to navy','Simplify paths']:[examples[name],'What would you suggest?'])){const ex=node('button',domain()==='screen'&&/satin|motif|fill/i.test(label)?'Set ink colour to navy':label);ex.type='button';ex.className='dc-example';ex.onclick=()=>send(ex.textContent);chips.append(ex);}const guide=node('button','Find a setting');
+  a.clearTiles?.(log);log.replaceChildren();if(!thread.messages.length){const chips=node('div');chips.className='dc-chips';for(const label of (domain()==='screen'?['Make it 20% smaller','Set ink colour to navy','Explain the warnings']:domain()==='stitch'?['Make it 20% smaller','Add a satin border','Use linen fabric']:name==='builder'?['Check manufacturability','Lower profile','Make it 20% smaller','Explain the warnings']:name==='mold'?['Lower profile','Make it 20% smaller','Explain the warnings']:name==='fabrication'?['Make it 20% smaller','Move it right 10 mm','Explain the warnings']:name==='vector'?['Make it 20% smaller','Set colour to navy','Simplify paths']:[examples[name],'What would you suggest?'])){const ex=node('button',domain()==='screen'&&/satin|motif|fill/i.test(label)?'Set ink colour to navy':label);ex.type='button';ex.className='dc-example';ex.onclick=()=>send(ex.textContent);chips.append(ex);}const guide=node('button','Find a setting');
     guide.type='button';guide.className='dc-example';guide.onclick=()=>send('Find a setting');chips.prepend(guide);
     const imageStart=node('button','Create image');imageStart.type='button';imageStart.className='dc-example';imageStart.dataset.imageStart='';imageStart.onclick=()=>{imageMode(true);input.focus();};chips.append(imageStart);log.append(chips);}
   for(const m of thread.messages){const msg=item(m.text,m.role);if(m.viewIncluded){const caption=node('small','Workspace view included');caption.className='dc-view-caption';msg.append(caption);}if(Array.isArray(m.choices)&&m===thread.messages.at(-1)){const chips=node('div');chips.className='dc-chips';for(const choice of m.choices){const button=node('button',choice);button.type='button';button.className='dc-example';button.onclick=()=>send(choice);chips.append(button);}msg.append(chips);}if(m.navTopic && window.FervorNavigation.target(m.navTopic)){
@@ -570,6 +623,12 @@ function register(name,a){
   const images=thread.draftImages||[],text=raw.trim()||(images.length?(thread.garmentMode?'Create a custom 3D clothing blank.':'Discuss these reference images.'):'');if(!text)return;
   if(!chosen&&/^\s*(?:please\s+)?(?:check fabrication|fabrication check|check (?:this|my) (?:job|design) for fabrication)[.! ]*$/i.test(text)){input.value='';thread.draft='';persist();await window.FervorIntelligence.open(window.FervorApp.active());return;}
   const t=thread,b=get(),token=++epoch,sourceWorkspace=window.FervorApp?.active(),sourceId=a.documentId?.()||b?.id,selectionId=t.scope==='selection'?a.selection?.()?.id:null,commandDomain=domain();
+  if(commandDomain==='builder'&&!chosen&&!images.length&&!t.imageMode&&isVesselManufacturingQuestion(text)){
+    const reply=t.scope==='all'?vesselManufacturingReport(window.FervorMold?.builderDefinition?.(),window.MoldMesh):'Choose Whole design to check the complete vessel profile.';
+    t.messages.push({role:'user',text},{role:'assistant',text:reply});
+    t.draft='';input.value='';fileStatus('');t.proposal=null;t.pendingProfile=null;t.materialDialogue=null;
+    persist();draw();position();return;
+  }
   if(!chosen&&!images.length){
     const shown=await window.FervorInspectorGuide?.(commandDomain,text);
     if(shown){t.messages.push({role:'user',text},{role:'assistant',text:shown});t.draft='';input.value='';persist();draw();return;}
