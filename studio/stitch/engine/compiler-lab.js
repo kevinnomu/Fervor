@@ -1,3 +1,49 @@
+function fvLabMeshRings(L){const k=L.fvSource.physical?nomuLayerScale():1,c=L.center||{x:0,y:0};const map=p=>({x:(c.x+(p.x-c.x)*(L.scaleX||1))*k,y:(c.y+(p.y-c.y)*(L.scaleY||1))*k});return L.fvSource.curves?L.fvSource.curves.map(q=>fvFlattenVectorContour(q,map)):L.fvSource.rings.map(r=>r.map(map));}
+function fvMedialSatin(rings,{spacing,max,pull=0,underlay='none'}){
+ let mesh;try{mesh=fvMath.triangulate(rings);}catch{return null;}if(!mesh.converged)return null;
+ const sk=fvMath.skeleton(mesh),top=[],lower=[];
+ // Cross sections normal to each sampled interior branch. Split at graph
+ // junctions; only accept columns which remain inside the original region.
+ for(const branch of sk.branches){const poly=branch.map(i=>sk.nodes[i]);if(fvRingLen(poly)<1.1)continue;
+  const line=fvResample(poly,Math.max(.18,spacing/2),false),pairs=[];
+  function flush(){if(pairs.length>=3){const station=fvRailStations(pairs,spacing/2,false),path=fvRailZigzag(station,max-.16,false);if(path.length>3&&fvTravelClear(rings,path,.04)){top.push(path);if(underlay!=='none')lower.push(fvResample(pairs.map(q=>({x:(q.a.x+q.b.x)/2,y:(q.a.y+q.b.y)/2})),1.8,true));}}pairs.length=0;}
+  for(let i=0;i<line.length;i++){const p=line[i],a=line[Math.max(0,i-1)],b=line[Math.min(line.length-1,i+1)],l=fvDist(a,b);if(l<.01){flush();continue;}const nx=-(b.y-a.y)/l,ny=(b.x-a.x)/l,extent=max*2;
+   const clips=fvClipSegment({x:p.x-nx*extent,y:p.y-ny*extent},{x:p.x+nx*extent,y:p.y+ny*extent},rings);
+   const hit=clips.find(([u,v])=>Math.abs(fvDist(u,p)+fvDist(v,p)-fvDist(u,v))<.001);
+   if(!hit||fvDist(hit[0],hit[1])>max-.3||fvDist(hit[0],hit[1])<.35){flush();continue;}
+   const q={a:hit[0],b:hit[1]};if(pairs.length){const old=pairs.at(-1);if(fvDist(q.a,old.a)+fvDist(q.b,old.b)>fvDist(q.a,old.b)+fvDist(q.b,old.a))[q.a,q.b]=[q.b,q.a];}
+   pairs.push(q);
+  }flush();
+ }
+ if(!top.length)return null;
+ // Reject sparse skeleton-derived candidates before exposing them to the
+ // higher-level optimizer. Junction regions often need the scanline engine.
+ const m=fvLabMeasure(top,rings,{spacing,pull},fvFabricProfiles.woven);
+ return m.coverage>=.96&&m.invalid===0?{top,underlay:lower,columns:top.length,splitSections:0}:null;
+}
+function fvAdvancedCompiler(panel,el,report){
+ const advanced=document.createElement('details');advanced.innerHTML='<summary>Advanced geometry & fabric</summary><p style="font-size:11px">Inspect a selected editable shape. Exact route search is bounded; fabric model is a small-strain estimate.</p><button type="button" data-advanced="mesh">Analyze constrained mesh</button><button type="button" data-advanced="route">Analyze exact skeleton route</button><label>Warp stiffness (N/mm) <input data-advanced="warp" type="number" min=".1" step=".1" value="8"></label><label>Weft stiffness (N/mm) <input data-advanced="weft" type="number" min=".1" step=".1" value="5"></label><label>Shear stiffness (N/mm) <input data-advanced="shear" type="number" min=".05" step=".1" value="2"></label><label>Effective thread force (N) <input data-advanced="tension" type="number" min="0" max=".3" step=".005" value=".015"></label><button type="button" data-advanced="simulate">Simulate fabric</button><canvas data-advanced="view" width="330" height="210" style="width:100%;display:block;margin:8px 0;background:#f6f5f2"></canvas><output data-advanced="status" style="display:block;white-space:pre-line;font-size:11px"></output>';
+ panel.append(advanced);const e=k=>advanced.querySelector('[data-advanced="'+k+'"]'),status=s=>e('status').textContent=s,canvas=e('view'),ctx=canvas.getContext('2d');
+ function pick(){const layers=fvLabLayers();if(layers.length!==1)throw Error('Select exactly one editable filled object.');return layers[0];}
+ function draw(vertices,triangles,edges=[],route=[],displacements=[],strains=[]){
+  const bb=fvBounds(vertices),scale=Math.min((canvas.width-20)/Math.max(.001,bb.maxx-bb.minx),(canvas.height-20)/Math.max(.001,bb.maxy-bb.miny)),pt=p=>({x:(p.x-bb.minx)*scale+10,y:(p.y-bb.miny)*scale+10});ctx.clearRect(0,0,canvas.width,canvas.height);
+  const line=(a,b)=>{a=pt(a);b=pt(b);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();};
+  const max=Math.max(.001,...strains);for(let i=0;i<triangles.length;i++){const t=triangles[i],p=t.map(j=>{const a=vertices[j],u=displacements[j]||{x:0,y:0};return pt({x:a.x+u.x*5,y:a.y+u.y*5});});ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.lineTo(p[2].x,p[2].y);ctx.closePath();if(strains.length){ctx.fillStyle='rgba(199,75,36,'+(.08+.65*strains[i]/max)+')';ctx.fill();}ctx.strokeStyle='#b9b7b1';ctx.lineWidth=.6;ctx.stroke();}
+  ctx.strokeStyle='#252525';ctx.lineWidth=1;for(const [a,b] of edges)line(a,b);
+  ctx.strokeStyle='#356b9b';ctx.lineWidth=1.8;for(let i=1;i<route.length;i++)line(route[i-1],route[i]);
+ }
+ function analyze(route){const rings=fvLabMeshRings(pick()),mesh=fvMath.triangulate(rings),sk=fvMath.skeleton(mesh);if(!mesh.converged)throw Error('Delaunay edge flips did not converge within limit.');
+  const lines=sk.edges.map(q=>[sk.nodes[q.a],sk.nodes[q.b]]);let result=null;if(route)result=fvMath.postman(sk.nodes,sk.edges);
+  draw(mesh.vertices,mesh.triangles,lines,result?result.route.map(i=>sk.nodes[i]):[]);
+  status(mesh.vertices.length+' vertices · '+mesh.triangles.length+' triangles · '+mesh.constraints.length+' boundary constraints\n'+sk.branches.length+' approximate skeleton branches'+(result?'\nExact closed route: '+result.cost.toFixed(2)+' mm; repeated distance '+result.extra.toFixed(2)+' mm · '+result.odd+' odd nodes':''));
+ }
+ function guarded(fn){return()=>{try{fn();}catch(error){status(error.message);}};}
+ e('mesh').onclick=guarded(()=>analyze(false));e('route').onclick=guarded(()=>analyze(true));
+ e('simulate').onclick=guarded(()=>{const L=pick(),k=L.fvSource.physical?nomuLayerScale():1,paths=L.paths.map(r=>r.map(p=>({...p,x:p.x*k,y:p.y*k}))),num=id=>e(id).valueAsNumber;
+  const model=fvMath.membrane(paths,{warp:num('warp'),weft:num('weft'),shear:num('shear'),tension:num('tension')});
+  draw(model.vertices,model.triangles,[],[],model.displacements,model.strains);status('Linear elastic membrane · display 5× displacement\nPeak displacement '+model.maxDisplacement.toFixed(4)+' mm · peak strain '+(model.maxStrain*100).toFixed(2)+'%\n'+(model.converged?'Solver converged':'Solver not converged')+' · assumed stiffness, fixed rectangular clamp; not a calibrated puckering prediction.');
+ });
+}
 /* FERVOR compiler lab — independent bounded geometric optimization.
    No external embroidery engine code. All physical metrics are estimates. */
 const fvFabricProfiles={
@@ -91,22 +137,22 @@ function fvLabMeasure(paths,rings,recipe,profile){
 const fvLabStorage='fervor-stitch-calibration-v1';
 function fvLabRecords(){try{const x=JSON.parse(localStorage.getItem(fvLabStorage)||'[]');return Array.isArray(x)?x:[];}catch{return [];}}
 function fvLabProfile(fabric){const p={...(fvFabricProfiles[fabric]||fvFabricProfiles.woven)},records=fvLabRecords().filter(r=>r.fabric===fabric&&r.breaks===0&&r.rating>=3&&r.expected>0);
- if(records.length){const error=fvMedian(records.map(r=>Math.max(-.15,Math.min(.15,(r.expected-r.actual)/2))));p.pull=Math.max(.05,Math.min(.6,p.pull+error));}
+ p.posterior=fvMath.posterior(p.pull,records);p.pull=p.posterior.mean;
  return p;
 }
 function fvLabLayers(){const selected=selectedPartRecords().filter(p=>p.kind==='jef'&&p.L.fvSource?.kind==='fill'&&p.L.fvRecipe).map(p=>p.L);return selectedPartRecords().length?selected:jefLayers.filter(L=>!L.hidden&&L.fvSource?.kind==='fill'&&L.fvRecipe);}
 function fvLabCandidates(L,objective,fabric,flow=null){
- const profile=fvLabProfile(fabric),scale=nomuLayerScale(),sx=L.scaleX||1,sy=L.scaleY||1,center=L.center||{x:0,y:0};
+ const profile=fvLabProfile(fabric),scale=L.fvSource.physical?nomuLayerScale():1,sx=L.scaleX||1,sy=L.scaleY||1,center=L.center||{x:0,y:0};
  const map=p=>({x:(center.x+(p.x-center.x)*sx)*scale,y:(center.y+(p.y-center.y)*sy)*scale});
  const source={...L.fvSource,rings:L.fvSource.curves?L.fvSource.curves.map(q=>fvFlattenVectorContour(q,map)):L.fvSource.rings.map(r=>r.map(map))};
  if(source.oval||source.frame||source.nomuProfile||L.fvRecipe.nomuReference||L.borderOnly)return null;
  const base={...L.fvRecipe,onSatin:undefined,startPoint:L.fvRecipe.startPoint&&map(L.fvRecipe.startPoint),entry:undefined};
- if(!['fill','satin','raised-satin'].includes(base.type)||base.cross||base.outline||base.patterns?.satin||base.patterns?.fill&&base.patterns.fill!=='solid')return null;
+ if(L.authoredStitches||!['fill','satin','raised-satin'].includes(base.type)||base.cross||base.outline||base.patterns?.satin||base.patterns?.fill&&base.patterns.fill!=='solid')return null;
  const candidates=[base],angles=[base.angle||0,(base.angle||0)+30,(base.angle||0)+60,(base.angle||0)+90];
  for(const angle of angles){const p={...base,angle:angle%180,chain:true,maxLink:Math.min(24,base.maxLink||14),pull:profile.pull,underlay:profile.underlay,stitch:profile.length};
   if(flow)candidates.push({...p,type:'fill',flow,spacing:profile.spacing});
   else if(base.type==='fill')for(const spacing of [profile.spacing,Math.max(.25,profile.spacing-.04)])candidates.push({...p,spacing});
-  else candidates.push({...p,satinSpacing:profile.satin,direction:'auto'});
+  else {candidates.push({...p,satinSpacing:profile.satin,direction:'auto'});if(base.type==='satin')candidates.push({...p,satinSpacing:profile.satin,direction:'medial'});}
  }
  const measurements=[],stats={...sequenceStats};
  try{for(let i=0;i<candidates.length;i++){try{const recipe=candidates[i],paths=fvBuildPaths(source,recipe),m=fvLabMeasure(paths,source.rings,recipe,profile);if(paths.length&&m.count<400000)measurements.push({recipe,m,baseline:i===0});}catch{}}}
@@ -125,12 +171,13 @@ function fvMountCompilerLab(){
  const panel=document.createElement('details');panel.id='fv-compiler-lab';panel.open=true;panel.style.cssText='border:1px solid currentColor;border-radius:8px;margin:8px 0;padding:10px;display:block';
  panel.innerHTML='<summary style="font-weight:700;cursor:pointer">Stitch Lab · Compiler</summary><p style="font-size:12px;opacity:.8">Compare feasible stitch plans before committing. Select editable fill objects, or leave selection empty to evaluate eligible objects.</p><label>Priority <select data-lab="objective"><option value="balanced">Balanced</option><option value="quality">Visual quality</option><option value="speed">Production speed</option></select></label><div style="display:flex;flex-wrap:wrap;gap:5px;margin:8px 0"><button type="button" data-lab="optimize">Optimize selected</button><button type="button" data-lab="fabric">Apply fabric profile</button></div><details><summary>Directional flow</summary><p style="font-size:11px">Waved direction field; editable recipe.</p><label>Amplitude (mm) <input data-lab="amplitude" type="number" min="0" max="8" step=".5" value="2"></label><label>Wavelength (mm) <input data-lab="wavelength" type="number" min="6" max="80" value="18"></label><button type="button" data-lab="flow">Generate flow fill</button></details><output data-lab="report" style="display:block;white-space:pre-line;font-size:12px;margin:8px 0" aria-live="polite"></output><details><summary>Physical sew-out calibration</summary><p style="font-size:11px">Record a measured test on the current fabric. Only successful tests adjust the proposed pull compensation. Saved on this device.</p><label>Expected width (mm) <input data-lab="expected" type="number" min=".1" step=".1"></label><label>Actual width (mm) <input data-lab="actual" type="number" min=".1" step=".1"></label><label>Thread / weight <input data-lab="thread" type="text" placeholder="e.g. polyester 40 wt"></label><label>Backing <input data-lab="backing" type="text" placeholder="e.g. 2 layers tear-away"></label><label>Thread breaks <input data-lab="breaks" type="number" min="0" step="1" value="0"></label><label>Coverage rating <select data-lab="rating"><option value="5">5 · Excellent</option><option value="4">4 · Good</option><option value="3">3 · Acceptable</option><option value="2">2 · Poor</option><option value="1">1 · Failed</option></select></label><button type="button" data-lab="record">Record test</button><button type="button" data-lab="clear">Clear calibration</button><output data-lab="cal" style="display:block;font-size:11px"></output></details>';
  host.prepend(panel);const el=k=>panel.querySelector('[data-lab="'+k+'"]'),report=msg=>el('report').textContent=msg;
+ fvAdvancedCompiler(panel,el,report);
  const fabric=()=>$('fabric-type').value;
- const refresh=()=>{const p=fvLabProfile(fabric());el('cal').textContent=fvLabRecords().filter(r=>r.fabric===fabric()).length+' recorded tests · proposed pull '+p.pull.toFixed(2)+' mm · '+p.backing;};refresh();
+ const refresh=()=>{const p=fvLabProfile(fabric());el('cal').textContent=fvLabRecords().filter(r=>r.fabric===fabric()).length+' recorded tests · proposed pull '+p.pull.toFixed(2)+' mm · 95% model interval '+p.posterior.low.toFixed(2)+'–'+p.posterior.high.toFixed(2)+' mm · '+p.backing;};refresh();
  $('fabric-type').addEventListener('change',refresh);
  el('record').onclick=()=>{const expected=el('expected').valueAsNumber,actual=el('actual').valueAsNumber,breaks=el('breaks').valueAsNumber,rating=+el('rating').value;
   if(!(expected>0&&actual>0&&Number.isInteger(breaks)&&breaks>=0)){report('Enter valid measured widths and thread breaks.');return;}
-  const records=fvLabRecords();records.push({fabric:fabric(),expected,actual,breaks,rating,thread:el('thread').value.trim().slice(0,120),backing:el('backing').value.trim().slice(0,120),speed:Number($('sim-machine-speed')?.value)||600,date:new Date().toISOString(),settings:getSettings()});try{localStorage.setItem(fvLabStorage,JSON.stringify(records.slice(-300)));refresh();report('Sew-out recorded.');}catch{report('Calibration storage unavailable.');}
+  const records=fvLabRecords();records.push({fabric:fabric(),expected,actual,breaks,rating,thread:el('thread').value.trim().slice(0,120),backing:el('backing').value.trim().slice(0,120),appliedPull:Number($('pull-comp').value),speed:Number($('sim-machine-speed')?.value)||600,date:new Date().toISOString(),settings:getSettings()});try{localStorage.setItem(fvLabStorage,JSON.stringify(records.slice(-300)));refresh();report('Sew-out recorded.');}catch{report('Calibration storage unavailable.');}
  };
  el('clear').onclick=()=>{if(!confirm('Clear all locally recorded sew-out calibration?'))return;localStorage.removeItem(fvLabStorage);refresh();};
  el('fabric').onclick=()=>{const p=fvLabProfile(fabric());captureLayerUndo();UI.spacing.value=p.spacing;UI.length.value=p.length;$('satin-step').value=p.satin;$('pull-comp').value=p.pull;$('underlay-type').value=p.underlay;

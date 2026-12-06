@@ -21,6 +21,7 @@
 
 {{FV:file:studio/stitch/engine/shapes.js}}
 {{FV:file:studio/stitch/engine/vector-import.js}}
+{{FV:file:studio/stitch/engine/compiler-math.js}}
 {{FV:file:studio/stitch/engine/compiler-lab.js}}
 
 {{FV:file:studio/stitch/engine/notes-and-editing.js}}

@@ -387,7 +387,7 @@ function fvBuildPaths(src,recipe){
    }
   }
   if(src.kind==='fill'&&closed.length&&!paths.length){
-   const plan=window.FervorSatin.plan(closed,{angle,direction:recipe.direction||(recipe.auto==='rows'?'angle':'auto'),spacing:satinSpacing,max,pull,underlay:under,overlap:recipe.satinOverlap??st.satinOverlap});
+   const plan=(recipe.direction==='medial'&&!raised?fvMedialSatin(closed,{spacing:satinSpacing,max,pull,underlay:under}):null)||window.FervorSatin.plan(closed,{angle,direction:recipe.direction==='medial'?'auto':recipe.direction||(recipe.auto==='rows'?'angle':'auto'),spacing:satinSpacing,max,pull,underlay:under,overlap:recipe.satinOverlap??st.satinOverlap});
    const lower=fvSatinTravel(plan.underlay,closed,start,max-.16,chain,maxLink,true,pull);
    const buildup=raised?window.FervorSatin.plan(closed,{angle,direction:recipe.direction||'auto',spacing:satinSpacing*2.7,max,pull:0,underlay:'none',overlap:0}).top:[];
    const upper=fvSatinTravel(texture(plan.top),closed,lower.at(-1)?.at(-1)||start,max-.16,chain,maxLink,false,pull);
