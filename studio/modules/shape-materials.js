@@ -3,7 +3,7 @@
 (()=>{'use strict';
  const M=window.MoldMaterialGuide,L=window.MoldLook;
  const families=Object.freeze([
-  {id:'ceramic',name:'Ceramic',sample:'#c6bba7',ids:['earthenware','stoneware','porcelain','ceramicResin']},
+  {id:'ceramic',name:'Ceramic',sample:'#c6bba7',ids:['stoneware','porcelain','earthenware','ceramicResin']},
   {id:'glass',name:'Glass',sample:'#78b6a2',ids:['glassKiln','glassLostWax','glassBlown','glassSlump','glassPate','glassPrint']},
   {id:'metal',name:'Metal',sample:'#a9aeb1',ids:['steel','titanium','silver','bronze','aluminum','gold','copper','sinterSteel','lpbfTi','lpbfSteel']},
   {id:'polymer',name:'Plastic & resin',sample:'#94a9a3',ids:['pla','petg','asa','abs','tpu','nylon','pc','pp','resin','tough','flexResin','castResin','sls']},
@@ -173,7 +173,7 @@ function materialCompatibility(s,id,g,config,M,device){
    const checkLabel=node('small','','');checkLabel.dataset.compatibilityLabel='';
    const info=node('span','md-mat-info','i');info.dataset.materialInfo='';info.hidden=true;info.setAttribute('aria-hidden','true');
    Object.assign(info.style,{display:'none',alignItems:'center',justifyContent:'center',flex:'0 0 16px',width:'16px',height:'16px',border:'1px solid currentColor',borderRadius:'50%',fontSize:'11px',fontWeight:'600',fontStyle:'normal',lineHeight:'1',marginInlineStart:'auto',alignSelf:'center',cursor:'help'});
-   textBox.append(node('small','',detail),checkLabel);b.append(sample,textBox,info);profileGrid.append(b);count++;
+   if(id==='stoneware'){const recommendation=node('small','','Recommended starting material');recommendation.style.fontWeight='600';textBox.append(recommendation);}textBox.append(node('small','',detail),checkLabel);b.append(sample,textBox,info);profileGrid.append(b);count++;
   }
   if(!count)profileGrid.append(node('p','md-mat-note','No matching material. Try a material name or process.'));
   by('md-mat-results').textContent=count+' '+(count===1?'choice':'choices');
@@ -220,9 +220,10 @@ function materialCompatibility(s,id,g,config,M,device){
   selectionNote.textContent=blocked?'Changes required before this process can be selected. Hover over the material for exact settings.':allowed?'Changes below update the preview without changing geometry.':'The model keeps its assigned appearance until you switch the making material.';
   bodyBox.parentElement.hidden=!ceramic;glazeRow.hidden=!ceramic;glassBox.parentElement.hidden=!glass;
   if(ceramic){
+   if(selectedId==='stoneware')selectionNote.textContent+=' Recommended for ceramic homeware: start with natural stoneware and clear gloss; choose satin for a softer finish. Manufacturing review is still required.';
    if(!blocked&&(selectedId==='porcelain'||selectedId==='stoneware'))selectionNote.textContent+=(selectedId==='porcelain'?' TON reference: high-white and strengthened bodies; direct ceramic printing is quoted separately.':' TON reference: speckled bodies and reactive glazes; direct stoneware printing is not confirmed.')+' All colors are illustrative; approve a fired sample. Other finishes are concept requests, not supplier stock.';
    swatches(bodyBox,selectedId,M.bodyKeys(selectedId),M.bodyPalette,surface.body,'body');
-   updateOptions(by('md-mat-glaze'),M.glazeKeys(selectedId),key=>M.glazePalette[key].name,surface.glaze);
+   updateOptions(by('md-mat-glaze'),M.glazeKeys(selectedId),key=>M.glazePalette[key].name+(selectedId==='stoneware'&&key==='clearGloss'?' · Recommended':''),surface.glaze);
   }
   if(glass)swatches(glassBox,selectedId,M.glassKeys(selectedId),M.glassPalette,surface.glass,'glass');
   const pigments=L.pigments[selectedId];
@@ -284,7 +285,7 @@ function materialCompatibility(s,id,g,config,M,device){
   panel=node('section','md-material-picker');panel.id='md-material-picker';panel.setAttribute('aria-label','Shape Builder materials');
   const current=node('div','md-mat-current');summarySample=node('span','md-mat-sample');
   const currentText=node('div');mode=node('span','md-mat-mode');mode.id='md-mat-mode';currentName=node('strong','md-mat-current-name');currentName.id='md-mat-current-name';currentText.append(mode,currentName);current.append(summarySample,currentText);panel.append(current);
-  panel.append(node('p','md-mat-note','Materials are screened against the current shape and process settings. Grey choices require changes; hover or select for details. Appearance-only finishes are not fabrication processes.'));
+  panel.append(node('p','md-mat-note','For ceramic homeware, start with natural stoneware and clear gloss. Materials are screened against the current shape and process settings. Grey choices require changes; hover for details. Appearance-only finishes are not fabrication processes.'));
   familyGrid=node('div','md-mat-families');familyGrid.setAttribute('role','group');familyGrid.setAttribute('aria-label','Material families');panel.append(familyGrid);
   const searchRow=node('div','md-mat-search-row'),search=node('input');search.type='search';search.id='md-mat-search';search.placeholder='Find material or process';search.setAttribute('aria-label','Find a material or process');search.oninput=()=>{searchValue=search.value;drawProfiles();};
   const count=node('span','md-mat-result-count');count.id='md-mat-results';searchRow.append(search,count);panel.append(searchRow);

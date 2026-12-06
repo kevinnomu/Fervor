@@ -29,6 +29,10 @@ class MoldFinishes(unittest.TestCase):
                  finish('fp_stoneware_body_natural_clearGloss').layers[1]);
           assert(finish('fp_stoneware_body_charcoal_none').layers[1] < .015);
           assert.equal(finish('fp_porcelain_body_natural_clearGloss').layers[0], 0);
+          assert.equal(MoldMaterialGuide.defaultSurface('stoneware').glaze,'clearGloss');
+          assert.equal(MoldLook.finishKey(MoldMaterialGuide.select('stoneware')),'fp_stoneware_body_natural_clearGloss');
+          assert.deepEqual(MoldMaterialGuide.glazeKeys('stoneware').slice(0,4),['clearGloss','clearSatin','clearMatte','none']);
+          assert.equal(MoldLook.finishKey(MoldMaterialGuide.select('stoneware',{id:'stoneware',surface:{body:'natural',glaze:'none'}})),'fp_stoneware_body_natural_none');
           assert(MoldMaterialGuide.bodyKeys('porcelain').includes('highWhite'));
           assert(MoldMaterialGuide.bodyKeys('porcelain').includes('strengthened'));
           assert(!MoldMaterialGuide.bodyKeys('stoneware').includes('highWhite'));
