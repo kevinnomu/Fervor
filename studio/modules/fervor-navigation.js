@@ -20,7 +20,7 @@ window.FervorNavigation = (() => {
   topic('builder','Add a handle','handle loop mug grip',
     'For a hollow profile vessel, open Shape → Handles in the right sidebar, then choose a handle style. The Handles tool on the left takes you to these controls.', '#md-handles-tab');
   topic('builder','Change a material','materials wood grain walnut maple oak color colour appearance finish metal ceramic glass',
-    'Open Shape → Materials. Choose a material family, then a finish such as Solid wood → Walnut. Use the preview to judge its appearance. Use for making also assigns the material and process to the project.');
+    'Open Shape → Materials. Choose a material family, then a finish such as Solid wood → Walnut. Use the preview to judge its appearance. Use for making also assigns the material and process to the project.', '#md-material-picker');
   topic('builder','Add a surface pattern','surface texture pattern decorative relief surface',
     'Open Shape → Surface to adjust the surface treatment. For raised or inset lettering, use Text / relief in the left toolbar.', '#md-surface-tab');
   topic('builder','Set up guides','guides grid snap reference horizontal vertical',
@@ -34,15 +34,15 @@ window.FervorNavigation = (() => {
   topic('mold','Transform the model','transform move position rotate angle scale resize coordinates xyz plate',
     'Choose Transform on the left, or Model → Transform in the inspector. Move, Rotate and Scale each have a diagram and X, Y and Z fields. Use Set on plate to place the model on the build surface.', '[data-ms-tool="transform"]');
   topic('mold','Measure a distance','measure ruler distance between points dimensions',
-    'Choose Measure in the left toolbar. Select two points on the model to read the distance between them. Model → View lists its overall dimensions.');
+    'Choose Measure in the left toolbar. Select two points on the model to read the distance between them. Model → View lists its overall dimensions.', '[data-ms-tool="measure"]');
   topic('mold','Inspect a section','section inside slice clipping cross section',
-    'Choose Section on the left, select an axis and move the depth control to look inside. Flip changes which side you see. Leave Section to see the whole model again.');
+    'Choose Section on the left, select an axis and move the depth control to look inside. Flip changes which side you see. Leave Section to see the whole model again.', '[data-ms-tool="section"]');
   topic('mold','Change model material','materials wood grain walnut finish color colour appearance',
     'Open Model → Material in the right inspector, or use Material on the left. Choose a family and finish to preview it on the model.', '#ms-material-tool');
   topic('mold','Adjust lighting','light lighting shadows brightness illumination',
     'Open Model → Light in the right inspector, or choose Light in the left toolbar.', '#ms-light-tool');
   topic('mold','Inspect model dimensions','dimensions width height depth triangle vertices mesh size',
-    'Open Model → View. Model specifications lists width, height, depth, mesh parts, triangles and vertices.');
+    'Open Model → View. Model specifications lists width, height, depth, mesh parts, triangles and vertices.', '#ms-spec-x');
   topic('mold','Preview model guides','grid guides guide display',
     'Choose Guides in the left toolbar, or open Model → View to change the grid display.', '#ms-tool-guides');
   topic('stitch','Import and digitize artwork','digitize artwork import image logo colors colours picture png palette',
@@ -97,6 +97,20 @@ window.FervorNavigation = (() => {
       if (['stitch','mold'].includes(area)) topic(area,title,terms,steps,selector);
     }
   }
+  topic('builder','Set base thickness','base bottom thickness floor','Open Shape → Mold and adjust Base thickness in millimeters.','#md-base');
+  topic('builder','Open material making settings','making settings process envelope shrinkage calibration fabrication envelope machine limits','Open Materials → Making settings. Select a fabrication material to expose process limits and calibration.','#md-mat-production');
+  topic('builder','Edit material thickness target','material thickness target screening target','Open Materials → Making settings to review the assigned process targets.','#md-mat-production');
+  topic('builder','Adjust the rim or profile','undercut inward return cavity depth rim radius narrowest node profile','Open Shape → Mold → Side profile. Drag the corresponding nodes to change the profile.','#md-profile-wrap');
+  const specific=[
+    ['builder',/\b(?:base|bottom|floor) thickness\b/,'Set base thickness'],
+    ['builder',/\bwall thickness\b/,'Set wall thickness'],
+    ['builder',/\b(?:fabrication|process|machine) envelope\b|\b(?:shrinkage|calibration|making settings)\b/,'Open material making settings'],
+    ['builder',/\b(?:undercut|inward return|cavity depth|rim radius|narrowest profile|profile nodes)\b/,'Adjust the rim or profile'],
+    ['builder',/\b(?:starting shape|starting preset)\b/,'Choose a starting shape'],
+    ['builder',/\b(?:material|finish|colour|color)s?\b/,'Change a material'],
+    ['builder',/\bheight\b/,'Adjust vessel height'],
+    ['builder',/\b(?:body width|diameter|width)\b/,'Set body width'],
+  ];
   const clean = text => text.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   const stop = new Set('i it is my the in to a on how do of what can you me we for find where which does change make am an at this that with from and or settings setting tool button show use please want get would could should go tell like need as so its are your do i without by'.split(' '));
   const words = text => [...new Set(clean(text).split(' ').filter(w => w && !stop.has(w)).map(w => w.length>4?w.replace(/s$/,''):w))];
@@ -111,7 +125,7 @@ window.FervorNavigation = (() => {
     const matches=[];
     for(const root of document.querySelectorAll(roots[area])){
       for(const el of root.querySelectorAll('button[id],input[id],select[id],summary[id]')){
-        if(!el.getClientRects().length || el.closest('[hidden],[inert],.dc-card'))continue;
+        if(el.closest('.dc-card') || el.type==='hidden')continue;
         const raw=el.labels?.[0]?.textContent || el.getAttribute('aria-label') || el.textContent || el.title;
         const label=(raw||'').trim().replace(/\s+/g,' '),term=clean(label).replace(/ (mm|degrees|percent)$/, '');
         if(term.length<3 || term.length>55 || !(' '+q+' ').includes(' '+term+' '))continue;
@@ -121,17 +135,84 @@ window.FervorNavigation = (() => {
     const hit=matches.sort((a,b)=>b.term.length-a.term.length)[0];
     if(!hit)return null;
     const place=hit.el.closest('aside')?'the right inspector':area==='bay'?'the Bay library':'the left toolbar';
-    return {text:'Look for “'+hit.label+'” in '+place+'. Choose Show control to locate it.',navTopic:'control/'+hit.el.id};
+    return {text:'Look for “'+hit.label+'” in '+place+'.',navTopic:'control/'+hit.el.id};
   }
-  function target(id) {
-    if(id.startsWith('control/'))return visible('#'+CSS.escape(id.slice(8)));
-    return visible(topics.find(t=>t.area+'/'+t.title===id)?.selector);}
-  function highlight(id) {
-    const el=target(id);if(!el)return;
-    el.scrollIntoView({block:'nearest',inline:'nearest'});el.focus?.({preventScroll:true});
-    el.classList.remove('fv-help-found');requestAnimationFrame(()=>el.classList.add('fv-help-found'));
-    setTimeout(()=>el.classList.remove('fv-help-found'),3000);
+  function selectorFor(id) {
+    if(!id)return '';
+    if(id.startsWith('control/'))return '#'+CSS.escape(id.slice(8));
+    return topics.find(t=>t.area+'/'+t.title===id)?.selector||'';
   }
+  function target(id){return visible(selectorFor(id));}
+  function canGuide(id){return !!selectorFor(id);}
+  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const delay=ms=>new Promise(resolve=>setTimeout(resolve,reduced()?Math.min(ms,45):ms));
+  let generation=0, activeBox=null, activeNode=null;
+  function cancel(){generation++;activeBox?.remove();activeBox=null;activeNode?.classList.remove('fv-guide-focus');activeNode=null;}
+  function styles(){
+    if(document.getElementById('fv-offline-guide-style'))return;
+    const css=document.createElement('style');css.id='fv-offline-guide-style';
+    css.textContent='.fv-show-me{appearance:none!important;background:transparent!important;border:0!important;padding:0 .15em!important;margin:0 .1em!important;font:inherit!important;font-weight:600!important;color:var(--fx-text,#ba985f)!important;text-decoration:underline!important;text-underline-offset:3px;cursor:pointer;text-shadow:0 0 9px #d4ac6488;display:inline!important}.fv-show-me:hover,.fv-show-me:focus-visible{text-shadow:0 0 10px #e2b46a,0 0 20px #e2b46a77;outline:1px solid #c69c62;outline-offset:3px}.fv-guide-box{position:fixed;pointer-events:none;z-index:2147483646;border:2px solid #e0ad63;border-radius:8px;box-shadow:0 0 0 3px #e0ad6326,0 0 16px #e0ad6380;transition:left .28s ease,top .28s ease,width .28s ease,height .28s ease;box-sizing:border-box}.fv-guide-focus{outline:2px solid #e0ad63!important;outline-offset:3px!important;box-shadow:0 0 12px #e0ad6370!important;animation:fv-guide-breathe 1.7s ease-in-out 2}@keyframes fv-guide-breathe{50%{outline-color:#f7dba9;box-shadow:0 0 18px #e0ad6390}}@media(prefers-reduced-motion:reduce){.fv-guide-box{transition:none}.fv-guide-focus{animation:none}}';
+    document.head.append(css);
+  }
+  function action(id,label='Show me'){
+    styles();const b=document.createElement('button');b.type='button';b.className='fv-show-me';b.textContent=label;
+    b.setAttribute('aria-label',label+' — navigate to the setting');
+    b.onclick=async()=>{const ok=await highlight(id);if(!ok){b.title='This setting is not available in the current view or shape.';b.setAttribute('aria-label',b.title);}};return b;
+  }
+  async function highlight(id){
+    if(!canGuide(id))return false;
+    cancel();styles();const token=generation,selector=selectorFor(id),alive=()=>token===generation;
+    const dialog=()=>[...document.querySelectorAll('dialog[open]')].filter(d=>d.getClientRects().length).at(-1)||document.body;
+    const box=document.createElement('div');box.className='fv-guide-box';box.setAttribute('aria-hidden','true');box.style.opacity='0';dialog().append(box);activeBox=box;
+    function mark(el){const r=el.getBoundingClientRect();Object.assign(box.style,{left:(r.left-4)+'px',top:(r.top-4)+'px',width:(r.width+8)+'px',height:(r.height+8)+'px',opacity:'1'});}
+    async function visit(el,click=false){
+      if(!el||!alive()||!el.getClientRects().length)return false;
+      el.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduced()?'instant':'smooth'});await delay(230);if(!alive())return false;mark(el);await delay(390);if(!alive())return false;
+      if(click&&!el.disabled){el.click();await delay(240);}return alive();
+    }
+    const step=async sel=>visit(visible(sel),true);
+    const dest=()=>document.querySelector(selector);
+    try{
+      let el=dest();
+      const builder=id.startsWith('builder/')||selector.startsWith('#md-')||el?.closest('#md-inspector');
+      const model=id.startsWith('mold/')||selector.startsWith('#ms-')||el?.closest('#ms-panel');
+      const stitch=id.startsWith('stitch/')||el?.closest('#sl-inspector');
+      if(builder&&!target(id)){
+        if(!visible('#md-inspector'))await step('#md-inspector-toggle');
+        if(/md-(?:mat-|material|look)/.test(selector)||el?.closest('#md-look-pane')){if(!visible('#md-look-pane'))await step('#md-appearance');}
+        else if(el?.closest('#md-print-pane')||/md-output/.test(selector))await step('#md-output-tab');
+        else if(el?.closest('#md-handles-pane'))await step('#md-handles-tab');
+        else if(el?.closest('#md-surface-pane'))await step('#md-surface-tab');
+        else if(el?.closest('#md-lip-pane'))await step('#md-lip-tab');
+        else if(!visible('#md-shape-pane'))await step('#md-mold-tab');
+      }
+      if(model&&!target(id)){
+        if(!visible('#ms-panel'))await step('#ms-panel-toggle');
+        el=dest();const pane=el?.closest('[data-ms-pane]')?.dataset.msPane;
+        if(pane){const group=['sculpt','emboss','typography','cut'].includes(pane)?'sculpt':'model';await step('[data-ms-page="'+group+'"]');await step('[data-ms-select="'+CSS.escape(pane)+'"]');}
+        else if(/material/.test(selector)){await step('[data-ms-page="model"]');await step('[data-ms-select="material"]');}
+        else if(/export|output/.test(selector))await step('[data-ms-page="output"]');
+      }
+      if(stitch&&!target(id)){
+        if(!visible('#sl-inspector'))await step('#sl-inspector-toggle');
+        const pane=dest()?.closest('[role="tabpanel"]'),tab=pane?.getAttribute('aria-labelledby');
+        if(tab)await step('#'+CSS.escape(tab));
+      }
+      if(!alive())return false;
+      el=dest();
+      if(el){const ancestors=[];for(let d=el.parentElement;d;d=d.parentElement)if(d.tagName==='DETAILS'&&!d.open)ancestors.unshift(d);
+        for(const d of ancestors){if(!alive())return false;await visit(d.querySelector(':scope > summary'),false);if(!alive())return false;d.open=true;await delay(180);}
+      }
+      if(!alive())return false;
+      el=target(id);if(!el)return false;
+      if(el.tagName==='DETAILS'&&!el.open){await visit(el.querySelector(':scope > summary'),false);if(!alive())return false;el.open=true;await delay(180);}
+      const focus=el.matches('input,select,button,summary')?el:el.querySelector(':scope > summary')||el;
+      if(!await visit(focus,false))return false;
+      activeNode=focus;focus.classList.add('fv-guide-focus');focus.focus?.({preventScroll:true});
+      await delay(600);if(alive()){box.remove();activeBox=null;setTimeout(()=>{if(alive())cancel();},4000);}return true;
+    }finally{if(alive()&&activeBox===box){box.remove();activeBox=null;}}
+  }
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(activeBox||activeNode))cancel();},true);
   function answer(area, raw, previous) {
     const text=clean(raw);
     const intro=starts[area] || ['Switch workspaces','Find a saved project'];
@@ -141,7 +222,9 @@ window.FervorNavigation = (() => {
     if(!hit && previous && /^(?:where (?:is|was) (?:that|it)(?: again)?|show me(?: where)?|how do i find it)$/.test(text))hit=topics.find(t=>t.area+'/'+t.title===previous);
     const isHelp=/^(?:(?:please |hey )?(?:how (?:do|can|would|should|to)|where|which (?:menu|button|tool|tab)|show me (?:how|where)|help me (?:find|navigate|locate)|find (?:the |a )?(?:setting|tool)|what (?:does|is the .* (?:button|tool))|can you (?:show|tell) me (?:how|where)))\b/.test(text);
     const shortTopic=(area==='bay'||previous) && text.split(' ').length<=3 && topics.some(t=>clean(t.title)===text || t.terms.split(' ').includes(text));
-    if (!hit && !isHelp && !shortTopic)return null;
+    const adjustment=/\b(?:need to|have to|should i|how to|what to)\b.*\b(?:adjust|change|increase|decrease|set|widen|reduce)\b/.test(text);
+    if (!hit && !isHelp && !shortTopic && !adjustment)return null;
+    if(!hit&&(isHelp||adjustment)){const exact=specific.find(([a,re])=>a===area&&re.test(text));if(exact)hit=topics.find(t=>t.area===area&&t.title===exact[2]);}
     if (!hit && shortTopic && /^(?:undo|redo|simplify|simulate|outline|export|orbit|zoom|pan|help)$/.test(text))return null;
     // Leave design feedback, dimensions and generic questions to the existing chat.
     const ask=words(text);
@@ -176,6 +259,7 @@ window.FervorNavigation = (() => {
       const message=answer('bay',raw,previous)||answer('bay','Find a setting');
       previous=message.navTopic;
       const line=document.createElement('p');line.textContent=message.text;log.replaceChildren(line);
+      if(canGuide(message.navTopic))line.append(' ',action(message.navTopic));
       for(const choice of message.choices||[]){
         const chip=document.createElement('button');chip.type='button';chip.textContent=choice;
         chip.onclick=()=>reply(choice);log.append(chip);
@@ -185,5 +269,5 @@ window.FervorNavigation = (() => {
     dlg.querySelector('header button').onclick=()=>dlg.close();
     dlg.querySelector('form').onsubmit=e=>{e.preventDefault();if(input.value.trim())reply(input.value);input.value='';input.focus();};
   }
-  return {index,answer,target,highlight,mountLibrary};
+  return {index,answer,target,canGuide,highlight,action,cancel,mountLibrary};
 })();
