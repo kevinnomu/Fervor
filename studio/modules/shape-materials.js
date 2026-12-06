@@ -115,8 +115,12 @@ function materialCompatibility(s,id,g,config,M,device){
   for(const b of profileGrid.querySelectorAll('[data-material-choice]')){
    const result=compatibility(s,b.dataset.materialChoice,g),blocked=result.level==='blocked';
    b.dataset.compatibility=result.level;b.setAttribute('aria-disabled',String(blocked));
-   b.style.opacity=blocked?'.45':'';b.style.cursor=blocked?'not-allowed':'';
-   b.title=(blocked?'Changes required — ':result.level==='review'?'Review required — ':'')+result.message;
+   b.style.cursor=blocked?'not-allowed':'';
+   for(const part of b.querySelectorAll('.md-mat-sample,.md-mat-choice-text'))part.style.opacity=blocked?'.45':'';
+   const info=b.querySelector('[data-material-info]');
+   const explanation=(blocked?'Unavailable for the current specifications.\nWhat to change:\n':result.level==='review'?'Review required — ':'')+result.message;
+   b.title=explanation;
+   if(info){info.hidden=!blocked;info.style.display=blocked?'inline-flex':'none';info.title=blocked?explanation:'';}
    const detail=b.querySelector('[data-compatibility-label]');if(detail)detail.textContent=blocked?'Changes required':result.level==='review'?'Review required':result.level==='concept'?'Appearance only':'Passes screen';
    b.setAttribute('aria-label',shortName(b.dataset.materialChoice)+'. '+b.title);
   }
@@ -130,10 +134,10 @@ function materialCompatibility(s,id,g,config,M,device){
   tell('Preview updated. Geometry and making settings are unchanged.');
  }
  function choose(id){
-  selectedId=id;
   const s=state();
   const fit=compatibility(s,id);
-  if(fit.level==='blocked'){tell(fit.message);sync();return;}
+  if(fit.level==='blocked'){tell(fit.message);status.style.whiteSpace='pre-line';return;}
+  selectedId=id;
   if(canPreview(s,id))act(()=>applyPreview(previewKey(s,id)));
   else {tell('Choose Use for making to switch the assigned material, or remove the assignment to preview freely.');sync();}
  }
@@ -167,7 +171,9 @@ function materialCompatibility(s,id,g,config,M,device){
    const textBox=node('span','md-mat-choice-text');textBox.append(node('strong','',shortName(id)));
    const detail=p?(p.name.includes(' · ')?p.name.split(' · ').slice(1).join(' · '):p.group.split(' · ')[0]):'Appearance only';
    const checkLabel=node('small','','');checkLabel.dataset.compatibilityLabel='';
-   textBox.append(node('small','',detail),checkLabel);b.append(sample,textBox);profileGrid.append(b);count++;
+   const info=node('span','md-mat-info','i');info.dataset.materialInfo='';info.hidden=true;info.setAttribute('aria-hidden','true');
+   Object.assign(info.style,{display:'none',alignItems:'center',justifyContent:'center',flex:'0 0 16px',width:'16px',height:'16px',border:'1px solid currentColor',borderRadius:'50%',fontSize:'11px',fontWeight:'600',fontStyle:'normal',lineHeight:'1',marginInlineStart:'auto',alignSelf:'center',cursor:'help'});
+   textBox.append(node('small','',detail),checkLabel);b.append(sample,textBox,info);profileGrid.append(b);count++;
   }
   if(!count)profileGrid.append(node('p','md-mat-note','No matching material. Try a material name or process.'));
   by('md-mat-results').textContent=count+' '+(count===1?'choice':'choices');
