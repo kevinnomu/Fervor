@@ -720,10 +720,10 @@
   function hexColor(){return '#'+modelColor().map(v=>Math.round(255*v).toString(16).padStart(2,'0')).join('');}
   $('show-grid').onchange=()=>{p.grid=$('show-grid').checked;displayLayer();save();};
   $('x-wall').onchange=()=>{p.xWall=$('x-wall').checked;displayLayer();save();};
-  function syncMaterialAppearance(){const pol=MoldLook.syncInspector($('material'),$('color'),null,null,p.fabrication,p.material);MoldLook.fillSelect($('quick-material'),p.fabrication,p.material);$('color').value=hexColor();$('material-policy').textContent=pol.note;$('quick-material-label').textContent=pol.assigned?'Material finish':'Material preview';window.FervorMaterialPicker?.sync();}
+  function syncMaterialAppearance(){const pol=MoldLook.syncInspector($('material'),$('color'),null,null,p.fabrication,p.material);MoldLook.fillSelect($('quick-material'),p.fabrication,p.material);$('color').value=hexColor();$('material-policy').textContent=pol.note;$('quick-material-label').textContent=pol.assigned?'Material finish':'Material preview';window.FervorMaterialPicker?.sync();syncShapeLibraryAppearance();}
   $('quick-material').onchange=()=>{$('material').value=$('quick-material').value;$('material').onchange();};$('quick-project').onclick=()=>$('new-project').click();
   $('material').onchange=()=>{const key=$('material').value;if(mvp()&&key!=='custom'){try{setPreviewFinish(key);}catch(e){say(e.message);syncMaterialAppearance();}return;}const pol=MoldLook.policy(p.fabrication),id=MoldMaterialGuide.profileForFinish(key);if(key==='custom'){if(!pol.tint){syncMaterialAppearance();return;}record();p.customColor=hexColor();p.material='custom';syncMaterialAppearance();displayLayer();save();return;}if(!pol.keys.includes(key)){syncMaterialAppearance();return;}record();p.material=key;if(id){const same=p.fabrication?.id===id;p.fabrication=MoldLook.selectFinish(key,p.fabrication);if(p.fabrication?.surface)p.material=MoldLook.finishKey(p.fabrication);if(same){syncMaterialAppearance();displayLayer();save();MoldMaterialGuide.refresh('md');}else{Object.assign(p,MoldMaterialGuide.adaptBuilder(p,p.fabrication,MoldFabrication.current()));rebuild();MoldMaterialGuide.inspect('md');}}else{syncMaterialAppearance();displayLayer();save();}};
-  let tintEditing=false;function applyTintInput(final=false){if(startingProject||!MoldLook.policy(p.fabrication).tint){syncMaterialAppearance();return;}if(!tintEditing){record();tintEditing=true;}p.customColor=$('color').value;p.material='custom';displayLayer();save();if(final){tintEditing=false;syncMaterialAppearance();}$('undo').disabled=!snapshots.length;$('redo').disabled=!future.length;window.FervorMVPMold?.sync();}$('color').oninput=()=>applyTintInput();$('color').onchange=()=>applyTintInput(true);
+  let tintEditing=false;function applyTintInput(final=false){if(startingProject||!MoldLook.policy(p.fabrication).tint){syncMaterialAppearance();return;}if(!tintEditing){record();tintEditing=true;}p.customColor=$('color').value;p.material='custom';displayLayer();syncShapeLibraryAppearance();save();if(final){tintEditing=false;syncMaterialAppearance();}$('undo').disabled=!snapshots.length;$('redo').disabled=!future.length;window.FervorMVPMold?.sync();}$('color').oninput=()=>applyTintInput();$('color').onchange=()=>applyTintInput(true);
   // Appearance never silently assigns a fabrication process or changes dimensions.
   // An assigned process permits only its compatible finishes; calibration survives.
   function setPreviewFinish(key,appearanceOnly=false){
@@ -806,15 +806,17 @@
   $('cross-section').onchange=()=>{record();p.crossSection=$('cross-section').value;if(p.crossSection==='oval'||p.crossSection==='rounded-rectangle'){if(p.crossAspect>=1)p.crossAspect=.7;}else p.crossAspect=1;rebuild();viewport.fit();};
   $('cross-aspect').onchange=()=>{const v=$('cross-aspect').valueAsNumber;if(!Number.isFinite(v))return;record();p.crossAspect=mesh.clamp(v,.35,1);rebuild();viewport.fit();};
   $('hollow').onchange=()=>{record();p.hollow=$('hollow').checked;if(p.hollow)p.profile=p.profile.map(r=>Math.max(r,1));rebuild();};
-  let shapeLibrary=null;
+  let shapeLibrary=null,startPicker=null;
   function currentBaseShape(){const name=p.source?'':(p.startingPreset||p.name);return forms.groups().some(g=>g.entries.includes(name))?name:'';}
-  function syncShapeLibrary(){const name=currentBaseShape();$('shape-library-name').textContent=name||'Choose a shape…';shapeLibrary?.setSelected(name);}
-  function initShapeLibrary(){if(!shapeLibrary&&window.FervorExamples?.mountShapePicker)shapeLibrary=window.FervorExamples.mountShapePicker($('shape-library-picker'),name=>applyPreset(name),currentBaseShape());syncShapeLibrary();}
+  function shapePreviewFinish(){const finish=MoldLook.builderFinish(p.material,p.fabrication);return {color:hexColor(),metalness:finish?.metalness??0,roughness:finish?.roughness??.64,opacity:finish?.opacity??1};}
+  function syncShapeLibraryAppearance(){if(!shapeLibrary&&!startPicker)return;const finish=shapePreviewFinish();shapeLibrary?.setMaterial(finish);startPicker?.setMaterial(finish);}
+  function syncShapeLibrary(){const name=currentBaseShape();$('shape-library-name').textContent=name||'Choose a shape…';shapeLibrary?.setSelected(name);syncShapeLibraryAppearance();}
+  function initShapeLibrary(){if(!shapeLibrary&&window.FervorExamples?.mountShapePicker)shapeLibrary=window.FervorExamples.mountShapePicker($('shape-library-picker'),name=>applyPreset(name),currentBaseShape(),shapePreviewFinish());syncShapeLibrary();}
   $('shape-library').addEventListener('toggle',()=>{if($('shape-library').open)initShapeLibrary();});
   function applyPreset(name,size,dims={},fresh=false,projectName=''){
     if(!name)return;
     if(![forms.blocks,forms.vessels,forms.solids].some(c=>Object.prototype.hasOwnProperty.call(c,name)))throw Error('Unknown base shape.');
-    record();if(fresh){p={...structuredClone(defaults),foeDocumentId:crypto.randomUUID()};external=null;externalId++;if(player.active)setView(false);layers=false;pressed($('solid'),true);pressed($('layers'),false);tab('shape');}
+    record();if(fresh){const appearance={material:p.material,customColor:p.customColor,woodSeed:p.woodSeed};p={...structuredClone(defaults),...appearance,foeDocumentId:crypto.randomUUID()};external=null;externalId++;if(player.active)setView(false);layers=false;pressed($('solid'),true);pressed($('layers'),false);tab('shape');}
     partIds=[];p.anchor=null;p.marks=[];p.bands=[];p.clay=[];p.lipStyle='none';p.handleStyle='none';markIndex=-1;p.source=null;p.name=projectName||name;p.startingPreset=name;p.parts=null;selected=null;
     const block=forms.blocks[name],spec=forms.vessels[name]?.[2]||block||{};p.hollow=!block;p.axis='z';p.crossSection=spec.crossSection||'circle';p.crossAspect=spec.aspect||1;
     if(forms.vessels[name]||block?.profile){
@@ -1042,7 +1044,7 @@
 
   /* New-project entry is a pending choice, not a hidden reset of the only
      Builder draft. Replacement follows a verified portable save to Bay. */
-  let startingProject=null,startPicker=null,starterInert=[];
+  let startingProject=null,starterInert=[];
   const startRegion=$('starter');
   function announceStart(){window.dispatchEvent(new CustomEvent('fervor:project-start',{detail:{workspace:'mold',pending:!!startingProject,busy:!!startingProject?.busy}}));}
   function assertProjectReady(){if(startingProject&&!startingProject.protecting)throw Error('Choose a starting point before saving or exporting this new project.');}
@@ -1058,7 +1060,7 @@
   }
   function starterChoicePage(on){
     $('start-intro').hidden=on;$('start-choices').hidden=!on;$('start-card').classList.toggle('md-start-picking',on);$('start-heading').textContent=on?'CHOOSE A SHAPE':'START A DESIGN';
-    if(on){if(!startPicker)startPicker=window.FervorExamples.mountShapePicker($('start-picker'),name=>chooseStartingShape(name).catch(()=>{}));startPicker.search.focus();}
+    if(on){if(!startPicker)startPicker=window.FervorExamples.mountShapePicker($('start-picker'),name=>chooseStartingShape(name).catch(()=>{}),'',shapePreviewFinish());startPicker.setMaterial(shapePreviewFinish());startPicker.search.focus();}
     else $('start-shape').focus({preventScroll:true});
   }
   async function startNewProject(name='Untitled'){
