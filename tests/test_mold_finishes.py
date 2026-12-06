@@ -113,3 +113,25 @@ class MoldFinishes(unittest.TestCase):
           assert(finish('fp_pla', .2, 'linen').detail[1] > 0);
         """], cwd=ROOT, check=True, text=True,
             input=Sources(ROOT).render('studio/mold/material-surface.js'))
+
+    def test_material_repair(self):
+        subprocess.run(['node', '-e', """
+          const assert=require('node:assert/strict');
+          global.window=global;global.addEventListener=()=>{};
+          global.MoldBuilderDetails={finishes:{}};
+          require('./studio/modules/mold-material-guide.js');
+          require('./studio/modules/mold-look.js');
+          require('node:vm').runInThisContext(require('node:fs').readFileSync(0,'utf8'));
+          const M=MoldMaterialGuide,P=FervorMaterialPicker;
+          const s={mode:'vessel',hollow:true,profile:Array(9).fill(25),height:80,wall:2,base:3};
+          const mesh={radiusAt:()=>25};
+          const g=P.materialGeometry(s,[50,50,80],mesh),c=M.select('stoneware');
+          assert.equal(P.materialCompatibility(s,'stoneware',g,c,M,null).level,'blocked');
+          const repair=P.planMaterialRepair(s,'stoneware',g,c,M,null,mesh);
+          assert.deepEqual(repair.changes,{wall:4,base:4});
+          assert.equal(repair.after.level,'review');assert.equal(s.wall,2);
+          assert.equal(P.planMaterialRepair(s,'stoneware',g,{...c,envelope:[20,20,20]},M,null,mesh),null);
+          assert.equal(P.planMaterialRepair(s,'stoneware',{...g,decorated:true},c,M,null,mesh),null);
+          assert.equal(P.planMaterialRepair(s,'stoneware',{...g,vessel:false},c,M,null,mesh),null);
+        """], cwd=ROOT, check=True, text=True,
+            input=Sources(ROOT).render('studio/modules/shape-materials.js'))

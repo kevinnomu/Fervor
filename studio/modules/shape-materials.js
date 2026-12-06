@@ -77,6 +77,19 @@ function materialCompatibility(s,id,g,config,M,device){
  if(!config.confirmed)review.push('Material limits and shrinkage are uncalibrated screening defaults; verify with supplier.');
  return {level:block.length?'blocked':review.length?'review':'fit',message:[...block,...review].join('\n')||'Passes the current dimensional screening checks. Supplier approval is still required.',block,review};
 }
+ // Only offer a one-click repair when the existing undoable builder adaptation
+ // resolves every current blocker without changing the outer profile or process limits.
+ function planMaterialRepair(s,id,g,config,M,device,mesh){
+  if(!config||!g.vessel||!g.hollow||g.decorated)return null;
+  const before=materialCompatibility(s,id,g,config,M,device);
+  if(before.level!=='blocked')return null;
+  const nextConfig=M.normalize({...config,auto:true});
+  const changes=M.adaptBuilder(s,nextConfig,device);
+  if(!Object.keys(changes).length)return null;
+  const next={...s,...changes};
+  const after=materialCompatibility(next,id,materialGeometry(next,g.size,mesh),nextConfig,M,device);
+  return after.level==='blocked'?null:{config:nextConfig,changes,after};
+ }
  function planForMaking(s,id){
   const config=configFor(s,id);
   if(!config)throw Error('Choose a fabrication material to use for making.');
@@ -97,6 +110,7 @@ function materialCompatibility(s,id,g,config,M,device){
  const state=()=>studio?adapter().materialDefinition():adapter().builderDefinition();
  const starting=()=>!!window.FervorMold.isStarting;
  let mounted=false,panel,selectedId='',family='ceramic',lastIdentity='',lastActual='',searchValue='',updating=false;
+ let repairDialog,repairTitle,repairReasons,repairSummary,repairAction,repairId=null,repairFocus=null;
  let pigmentBox,profileGrid,familyGrid,status,mode,currentName,selectedName,selectedMethod,selectionNote,bodyBox,glazeRow,glassBox,finishRow,finishSelect,colorRow,makeButton,removeButton,changeNote,production,summarySample;
  const swatchColor=(id,key,lib)=>lib[key]?.color||M.profiles[id]?.color||'#888888';
  function node(tag,className,text){const value=document.createElement(tag);if(className)value.className=className;if(text!==undefined)value.textContent=text;return value;}
@@ -111,16 +125,28 @@ function materialCompatibility(s,id,g,config,M,device){
   return materialGeometry(s,size,window.MoldMesh);
  }
  function compatibility(s,id,g=geometry(s)){return materialCompatibility(s,id,g,configFor(s,id),M,window.MoldFabrication?.current());}
+ function repairPlan(s,id){return studio?null:planMaterialRepair(s,id,geometry(s),configFor(s,id),M,window.MoldFabrication?.current(),window.MoldMesh);}
+ function closeRepair(){if(repairDialog?.open)repairDialog.close();}
+ function renderRepair(){
+  const s=state();if(!s||!repairId)return;
+  const fit=compatibility(s,repairId),plan=repairPlan(s,repairId);
+  repairTitle.textContent=shortName(repairId)+' · '+(fit.level==='blocked'?'Changes required':'Material review');
+  repairReasons.replaceChildren();for(const reason of fit.block?.length?fit.block:[fit.message])repairReasons.append(node('li','',reason));
+  repairSummary.textContent=plan?'FERVOR will '+Object.entries(plan.changes).map(([key,value])=>(key==='wall'?'increase wall thickness':'increase base thickness')+' from '+s[key]+' to '+value+' mm').join(' and ')+', then assign '+shortName(repairId)+'. Outer dimensions stay unchanged. Undo is available. Supplier review is still required.':fit.level==='blocked'?'This design needs manual adjustments. FERVOR cannot safely resolve every blocker automatically.': 'This material is no longer blocked by the current screening checks. Supplier review is still required.';
+  repairAction.hidden=!plan;repairAction.disabled=!plan||starting();
+ }
+ function openRepair(id,trigger){repairId=id;repairFocus=trigger||document.activeElement;renderRepair();if(!repairDialog.open)repairDialog.showModal();}
+ function applyRepair(){return act(()=>{const id=repairId,s=state(),plan=repairPlan(s,id);if(!plan){renderRepair();return;}adapter().setFabrication(plan.config,true);const result=compatibility(state(),id);if(result.level==='blocked'){renderRepair();tell(result.message);return;}selectedId=id;family=familyOf(id).id;closeRepair();sync();tell('Changes applied. '+shortName(id)+' selected for making. Undo is available; supplier review remains required.');});}
  function updateCompatibility(s,g=geometry(s)){
   for(const b of profileGrid.querySelectorAll('[data-material-choice]')){
    const result=compatibility(s,b.dataset.materialChoice,g),blocked=result.level==='blocked';
-   b.dataset.compatibility=result.level;b.setAttribute('aria-disabled',String(blocked));
+   b.dataset.compatibility=result.level;b.setAttribute('aria-disabled','false');b.dataset.blocked=String(blocked);
    b.style.cursor=blocked?'not-allowed':'';
    for(const part of b.querySelectorAll('.md-mat-sample,.md-mat-choice-text'))part.style.opacity=blocked?'.45':'';
-   const info=b.querySelector('[data-material-info]');
+   const info=b.parentElement.querySelector('[data-material-info]');
    const explanation=(blocked?'Unavailable for the current specifications.\nWhat to change:\n':result.level==='review'?'Review required — ':'')+result.message;
    b.title=explanation;
-   if(info){info.hidden=!blocked;info.style.display=blocked?'inline-flex':'none';info.title=blocked?explanation:'';}
+   if(info){info.hidden=!blocked;info.style.display=blocked?'inline-flex':'none';info.title=blocked?explanation:'';info.disabled=starting();}
    const detail=b.querySelector('[data-compatibility-label]');if(detail)detail.textContent=blocked?'Changes required':result.level==='review'?'Review required':result.level==='concept'?'Appearance only':'Passes screen';
    b.setAttribute('aria-label',shortName(b.dataset.materialChoice)+'. '+b.title);
   }
@@ -133,10 +159,10 @@ function materialCompatibility(s,id,g,config,M,device){
   }else adapter().setPreviewFinish(key,!!s.fabrication&&s.fabrication.id!==selectedId);
   tell('Preview updated. Geometry and making settings are unchanged.');
  }
- function choose(id){
+ function choose(id,trigger){
   const s=state();
   const fit=compatibility(s,id);
-  if(fit.level==='blocked'){tell(fit.message);status.style.whiteSpace='pre-line';return;}
+  if(fit.level==='blocked'){openRepair(id,trigger);return;}
   selectedId=id;
   if(canPreview(s,id))act(()=>applyPreview(previewKey(s,id)));
   else {tell('Choose Use for making to switch the assigned material, or remove the assignment to preview freely.');sync();}
@@ -149,7 +175,7 @@ function materialCompatibility(s,id,g,config,M,device){
     const current=profileId(s);
     const representative={ceramic:'stoneware',glass:'glassKiln',metal:'steel',polymer:'pla',solidWood:'concept:walnut',composite:'wood',concept:'concept:enamelNavy'};
     family=item.id;searchValue='';by('md-mat-search').value='';
-    drawFamilies();choose(item.id==='solidWood'?representative.solidWood:item.ids.includes(current)?current:representative[item.id]);drawProfiles();
+    drawFamilies();const next=item.id==='solidWood'?representative.solidWood:item.ids.includes(current)?current:representative[item.id];if(compatibility(s,next).level!=='blocked')choose(next);drawProfiles();
    },'md-mat-family');
    b.dataset.materialFamily=item.id;b.setAttribute('aria-pressed',String(item.id===family));
    const sample=node('span','md-mat-sample');sample.style.setProperty('--material-color',item.sample);sample.dataset.kind=item.id;
@@ -164,16 +190,15 @@ function materialCompatibility(s,id,g,config,M,device){
   for(const id of ids){
    const p=M.profiles[id],text=[nameOf(id),p?.group,familyOf(id).name].filter(Boolean).join(' ').toLowerCase();
    if(query&&!text.includes(query))continue;
-   const key=previewKey(s,id),look=L.presets[key],b=button('',()=>choose(id),'md-mat-choice');
+   const key=previewKey(s,id),look=L.presets[key],b=button('',()=>choose(id,b),'md-mat-choice'),tile=node('div','md-mat-choice-wrap');
    b.dataset.materialChoice=id;b.setAttribute('aria-pressed',String(id===selectedId));
    const sample=node('span','md-mat-sample');sample.dataset.kind=familyOf(id).id;
    sample.style.setProperty('--material-color',look?.color||p?.color||s.customColor||'#888888');
    const textBox=node('span','md-mat-choice-text');textBox.append(node('strong','',shortName(id)));
    const detail=p?(p.name.includes(' · ')?p.name.split(' · ').slice(1).join(' · '):p.group.split(' · ')[0]):'Appearance only';
    const checkLabel=node('small','','');checkLabel.dataset.compatibilityLabel='';
-   const info=node('span','md-mat-info','i');info.dataset.materialInfo='';info.hidden=true;info.setAttribute('aria-hidden','true');
-   Object.assign(info.style,{display:'none',alignItems:'center',justifyContent:'center',flex:'0 0 16px',width:'16px',height:'16px',border:'1px solid currentColor',borderRadius:'50%',fontSize:'11px',fontWeight:'600',fontStyle:'normal',lineHeight:'1',marginInlineStart:'auto',alignSelf:'center',cursor:'help'});
-   if(id==='stoneware'){const recommendation=node('small','','Recommended starting material');recommendation.style.fontWeight='600';textBox.append(recommendation);}textBox.append(node('small','',detail),checkLabel);b.append(sample,textBox,info);profileGrid.append(b);count++;
+   const info=button('i',()=>openRepair(id,info),'md-mat-info');info.dataset.materialInfo='';info.hidden=true;info.setAttribute('aria-label','Why '+shortName(id)+' is unavailable');info.setAttribute('aria-haspopup','dialog');
+   if(id==='stoneware'){const recommendation=node('small','','Recommended starting material');recommendation.style.fontWeight='600';textBox.append(recommendation);}textBox.append(node('small','',detail),checkLabel);b.append(sample,textBox);tile.append(b,info);profileGrid.append(tile);count++;
   }
   if(!count)profileGrid.append(node('p','md-mat-note','No matching material. Try a material name or process.'));
   by('md-mat-results').textContent=count+' '+(count===1?'choice':'choices');
@@ -291,7 +316,7 @@ function materialCompatibility(s,id,g,config,M,device){
   panel=node('section','md-material-picker');panel.id='md-material-picker';panel.setAttribute('aria-label','Shape Builder materials');
   const current=node('div','md-mat-current');summarySample=node('span','md-mat-sample');
   const currentText=node('div');mode=node('span','md-mat-mode');mode.id='md-mat-mode';currentName=node('strong','md-mat-current-name');currentName.id='md-mat-current-name';currentText.append(mode,currentName);current.append(summarySample,currentText);panel.append(current);
-  panel.append(node('p','md-mat-note','For ceramic homeware, start with natural stoneware and clear gloss. Materials are screened against the current shape and process settings. Grey choices require changes; hover for details. Appearance-only finishes are not fabrication processes.'));
+  panel.append(node('p','md-mat-note','For ceramic homeware, start with natural stoneware and clear gloss. Materials are screened against the current shape and process settings. Grey choices require changes; click the information icon for details. Appearance-only finishes are not fabrication processes.'));
   familyGrid=node('div','md-mat-families');familyGrid.setAttribute('role','group');familyGrid.setAttribute('aria-label','Material families');panel.append(familyGrid);
   const searchRow=node('div','md-mat-search-row'),search=node('input');search.type='search';search.id='md-mat-search';search.placeholder='Find material or process';search.setAttribute('aria-label','Find a material or process');search.oninput=()=>{searchValue=search.value;drawProfiles();};
   const count=node('span','md-mat-result-count');count.id='md-mat-results';searchRow.append(search,count);panel.append(searchRow);
@@ -323,6 +348,9 @@ function materialCompatibility(s,id,g,config,M,device){
   // Keep one canonical material UI. Its existing production fields and handlers
   // stay live; Output links back to it instead of duplicating the same selector.
   const output=by('md-material-guide-output');if(output){for(const old of output.children)old.hidden=true;const link=button('Materials & making settings',open);link.id=prefix+'-mat-output-link';output.append(link);}
+  repairDialog=node('dialog','md-mat-repair-dialog');repairDialog.setAttribute('aria-labelledby',prefix+'-repair-title');repairTitle=node('h3');repairTitle.id=prefix+'-repair-title';repairReasons=node('ul','md-mat-repair-reasons');repairSummary=node('p','md-mat-note');repairAction=button('Make changes',applyRepair,'md-pill md-primary md-mat-repair-action');repairAction.hidden=true;
+  const close=button('Close',closeRepair);const actions=node('div','md-mat-repair-actions');actions.append(repairAction,close);repairDialog.append(repairTitle,repairReasons,repairSummary,actions);panel.append(repairDialog);
+  repairDialog.addEventListener('close',()=>{repairId=null;if(repairFocus?.isConnected)repairFocus.focus();repairFocus=null;});repairDialog.addEventListener('keydown',event=>event.stopPropagation());
   panel.addEventListener('keydown',event=>event.stopPropagation());
   mounted=true;drawFamilies();if(state())sync();return true;
  }
@@ -334,5 +362,5 @@ function materialCompatibility(s,id,g,config,M,device){
  function sync(prefix){if(prefix)instance(prefix).sync();else for(const value of instances.values())value.sync();}
  function open(prefix='md'){return instance(prefix).open();}
  window.addEventListener('fervor:machine',()=>sync());
- window.FervorMaterialPicker=Object.freeze({mount,sync,open,families,planForMaking,previewKey,materialGeometry,materialCompatibility});
+ window.FervorMaterialPicker=Object.freeze({mount,sync,open,families,planForMaking,planMaterialRepair,previewKey,materialGeometry,materialCompatibility});
 })();
