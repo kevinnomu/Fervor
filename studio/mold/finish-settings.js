@@ -152,13 +152,13 @@ module.exports = function createFinishSettings(getMaterialGuide) {
       if (key.includes('_body_speckledStoneware_') && /_(none|clearGloss|clearSatin|clearMatte)$/.test(key)) {
         base = sample(0, 0, 0.56, unglazed ? 0.017 : 0.004, 1, 0.46);
       }
-      if (key.endsWith('_reactive') || key.endsWith('_ash'))
+      if (key.endsWith('_reactive') || key.endsWith('_ash') || key.endsWith('_rustCream'))
         base = sample(0, 0, 2.4, 0.013, 1.4, 0.22);
       // A clay extrusion profile specifies deposited coils. A standalone terracotta
       // or stoneware swatch specifies the body only and need not imply an extrusion.
       if (key.startsWith('fp_') && ['earthenware', 'stoneware'].includes(id))
         // The finished vessel retains a shallow trace of the deposited coil.
-        base = [1.0, unglazed ? 0.009 : 0.0025, ...base.slice(2)];
+        base = [1.0, unglazed ? 0.009 : 0.0016, ...base.slice(2)];
       if (id === 'ceramicResin') base = [0.05, 0.0014, ...base.slice(2)];
     }
     if (guide.glassIds.has(id) && key.includes('frosted') && id !== 'glassPate')
@@ -171,10 +171,10 @@ module.exports = function createFinishSettings(getMaterialGuide) {
     const detail = Object.hasOwn(textures, texture) ? textures[texture] : [1, 0, 1];
     const optics = [
       (key.endsWith('_speckled') || (key.includes('_body_speckledStoneware_') && /_(none|clearGloss|clearSatin|clearMatte)$/.test(key))) ? 1 : 0,
-      /_(reactive|ash)$/.test(key) ? 1 : 0,
+      key.endsWith('_rustCream') ? 2 : /_(reactive|ash)$/.test(key) ? 1 : 0,
       key.endsWith('_celadon') ? 1 : 0
     ];
-    const pool = /_(celadon|honey|ash|reactive)$/.test(key) || key === 'earthenwareGlaze';
+    const pool = /_(celadon|honey|ash|reactive|rustCream)$/.test(key) || key === 'earthenwareGlaze';
     return {
       layers: values.slice(0, 4),
       finish: values.slice(4),

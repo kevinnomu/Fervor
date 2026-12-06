@@ -424,10 +424,13 @@ window.MoldLook = (() => {
           Math.abs((a.opacity ?? 1) - (first.opacity ?? 1)) < 0.015
         );
       };
-    const selected = finishKey(cfg);
-    v.preset = match(selected)
-      ? selected
-      : policy(cfg).keys.find(match) || Object.keys(presets).find(match) || 'custom';
+    const selected = finishKey(cfg), authored = first.userData?.moldSurface?.finishName;
+    // Preserve explicit finish identity even when two clay/glaze recipes have identical RGB.
+    v.preset = match(authored)
+      ? authored
+      : match(selected)
+        ? selected
+        : policy(cfg).keys.find(match) || Object.keys(presets).find(match) || 'custom';
     return v;
   }
   function changes(root, get, patch) {

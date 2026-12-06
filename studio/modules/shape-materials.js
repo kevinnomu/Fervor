@@ -221,18 +221,24 @@ function materialCompatibility(s,id,g,config,M,device){
   bodyBox.parentElement.hidden=!ceramic;glazeRow.hidden=!ceramic;glassBox.parentElement.hidden=!glass;
   if(ceramic){
    if(selectedId==='stoneware')selectionNote.textContent+=' Recommended for ceramic homeware: start with natural stoneware and clear gloss; choose satin for a softer finish. Manufacturing review is still required.';
-   if(!blocked&&(selectedId==='porcelain'||selectedId==='stoneware'))selectionNote.textContent+=(selectedId==='porcelain'?' TON reference: high-white and strengthened bodies; direct ceramic printing is quoted separately.':' TON reference: speckled bodies and reactive glazes; direct stoneware printing is not confirmed.')+' All colors are illustrative; approve a fired sample. Other finishes are concept requests, not supplier stock.';
+   if(!blocked&&(selectedId==='porcelain'||selectedId==='stoneware'))selectionNote.textContent+=(selectedId==='porcelain'?' TON reference: high-white and strengthened bodies; direct ceramic printing is quoted separately.':' TON reference: speckled bodies and reactive glazes; direct stoneware printing is not confirmed.')+' Clear glazes reveal the clay body; colored glazes cover or tint it. Glaze and finish are linked. Body pigments and custom colors need a fired sample; TON references are not confirmed for one-off printing.';
    swatches(bodyBox,selectedId,M.bodyKeys(selectedId),M.bodyPalette,surface.body,'body');
-   updateOptions(by('md-mat-glaze'),M.glazeKeys(selectedId),key=>M.glazePalette[key].name+(selectedId==='stoneware'&&key==='clearGloss'?' · Recommended':''),surface.glaze);
+   updateOptions(by('md-mat-glaze'),M.glazeKeys(selectedId),key=>M.glazeLabel(selectedId,key)+(selectedId==='stoneware'&&key==='clearGloss'?' · Recommended':''),surface.glaze);
   }
   if(glass)swatches(glassBox,selectedId,M.glassKeys(selectedId),M.glassPalette,surface.glass,'glass');
   const pigments=L.pigments[selectedId];
   pigmentBox.parentElement.hidden=!pigments;
   if(pigments)swatches(pigmentBox,selectedId,Object.keys(pigments),pigments,s.material,'pigment');
   const keys=c?L.policy(c).keys.filter(key=>!pigments?.[key]&&!key.includes('_body_')&&!key.includes('_glass_')):selectedId==='concept:custom'?[]:[selectedId.replace('concept:','')];
-  finishRow.hidden=glass||!keys.length;
-  if(keys.length)updateOptions(finishSelect,keys,key=>key===M.profiles[selectedId]?.finish?'Default finish':L.names[key]||key,s.material,ceramic?'Body and glaze settings':'Choose a finish');
-  finishRow.querySelector('span').textContent=ceramic?'Preset finishes':'Finish';
+  finishRow.hidden=glass||(!ceramic&&!keys.length);
+  if(ceramic){
+   const glazeKeys=M.glazeKeys(selectedId),current=surface.glaze;
+   updateOptions(finishSelect,glazeKeys,key=>M.glazeSheen(key)+' · '+M.glazeLabel(selectedId,key),current);
+   finishRow.querySelector('span').textContent='Finish (linked to glaze)';
+  }else{
+   if(keys.length)updateOptions(finishSelect,keys,key=>key===M.profiles[selectedId]?.finish?'Default finish':L.names[key]||key,s.material,'Choose a finish');
+   finishRow.querySelector('span').textContent='Finish';
+  }
   const colorAllowed=allowed&&L.policy(s.fabrication).tint&&(!c||L.policy(c).tint);
   colorRow.hidden=!colorAllowed;
   by('md-color').disabled=!colorAllowed||starting();
@@ -301,7 +307,7 @@ function materialCompatibility(s,id,g,config,M,device){
   const bodySection=node('div','md-mat-palette');bodySection.append(node('h4','','Body color'));bodyBox=node('div','md-mat-swatches');bodyBox.setAttribute('role','group');bodyBox.setAttribute('aria-label','Ceramic body color');bodySection.append(bodyBox);context.append(bodySection);
   glazeRow=label('Glaze','md-mat-glaze');const glaze=node('select');glaze.id='md-mat-glaze';glaze.setAttribute('aria-label','Ceramic glaze');glaze.onchange=()=>act(()=>{const s=state(),c=configFor(s,selectedId);if(!c)return;const surface=M.surfaceFor(selectedId,c.surface)||M.defaultSurface(selectedId);applyPreview(L.finishKey({...c,surface:{...surface,glaze:glaze.value}}));});glazeRow.append(glaze);context.append(glazeRow);
   const glassSection=node('div','md-mat-palette');glassSection.append(node('h4','','Glass color & finish'));glassBox=node('div','md-mat-swatches');glassBox.setAttribute('role','group');glassBox.setAttribute('aria-label','Glass color and finish');glassSection.append(glassBox);familyGrid.after(glassSection);
-  finishRow=label('Finish','md-mat-finish');finishSelect=node('select');finishSelect.id='md-mat-finish';finishSelect.setAttribute('aria-label','Material finish');finishSelect.onchange=()=>act(()=>applyPreview(finishSelect.value));finishRow.append(finishSelect);context.append(finishRow);
+  finishRow=label('Finish','md-mat-finish');finishSelect=node('select');finishSelect.id='md-mat-finish';finishSelect.setAttribute('aria-label','Material finish');finishSelect.onchange=()=>act(()=>{if(!M.ceramicIds.has(selectedId))return applyPreview(finishSelect.value);const c=configFor(state(),selectedId);if(!c)return;const surface=M.surfaceFor(selectedId,c.surface)||M.defaultSurface(selectedId);applyPreview(L.finishKey({...c,surface:{...surface,glaze:finishSelect.value}}));});finishRow.append(finishSelect);context.append(finishRow);
   colorRow=by('md-color').closest('label');colorRow.id='md-mat-color-row';colorRow.className='md-mat-field md-mat-color-field';const color=by('md-color');colorRow.replaceChildren(node('span','','Custom preview color'),color);context.append(colorRow);
   if(studio){const advanced=node('details','md-mat-advanced');advanced.append(node('summary','','Surface settings'));for(const id of ['ms-material-rough','ms-material-metal']){const input=by(id);if(input)advanced.append(input.previousElementSibling,input);}context.append(advanced);}
   panel.append(context);

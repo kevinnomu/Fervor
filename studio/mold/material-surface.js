@@ -92,14 +92,20 @@ vec3 fvSurface(vec3 p,vec3 footprint) {
   float flecks=0.;
   if(fvOptics.x>.5){
     float inclusions=fvGrain(p,.31,1.,footprint);
-    flecks=smoothstep(.22,.34,inclusions)*smoothstep(-.19,.04,fvGrain(p,1.37,1.,footprint));
+    float fine=smoothstep(.16,.30,inclusions)*smoothstep(-.21,.01,fvGrain(p,1.37,1.,footprint));
+    float coarse=smoothstep(.20,.35,fvGrain(p+vec3(4.3,8.2,1.4),.72,1.,footprint));
+    flecks=max(fine,.8*coarse);
   }
   float pooling=0.;
   if(fvOptics.y+fvOptics.z>.5)pooling=fvGrain(p,2.8,1.,footprint)+.45*fvGrain(p,.83,1.,footprint);
   return vec3(relief.x, relief.y-.57*flecks, pooling);
 }
 vec3 fvColor(vec3 s){
-  return vec3(1.+s.y)+s.z*(fvOptics.y*vec3(.27,.13,-.14)+fvOptics.z*vec3(.08,.15,.12));
+  if(fvOptics.y>1.5){
+    float transition=smoothstep(-.19,.18,s.z);
+    return (1.+s.y)*mix(vec3(.65,.43,.29),vec3(1.22,1.28,1.38),transition);
+  }
+  return vec3(1.+s.y)+s.z*(fvOptics.y*vec3(.34,.19,-.19)+fvOptics.z*vec3(.08,.15,.12));
 }`;
   const bound = new WeakMap();
   function clear(material) {

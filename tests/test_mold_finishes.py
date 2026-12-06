@@ -31,7 +31,16 @@ class MoldFinishes(unittest.TestCase):
           assert.equal(finish('fp_porcelain_body_natural_clearGloss').layers[0], 0);
           assert.equal(MoldMaterialGuide.defaultSurface('stoneware').glaze,'clearGloss');
           assert.equal(MoldLook.finishKey(MoldMaterialGuide.select('stoneware')),'fp_stoneware_body_natural_clearGloss');
-          assert.deepEqual(MoldMaterialGuide.glazeKeys('stoneware').slice(0,4),['clearGloss','clearSatin','clearMatte','none']);
+          assert.deepEqual(MoldMaterialGuide.glazeKeys('stoneware').slice(0,4),['clearGloss','clearSatin','clearMatte','rustCream']);
+          assert(MoldMaterialGuide.tonGlazes('porcelain').includes('matteWhite'));
+          assert.equal(MoldMaterialGuide.glazeSheen('matteWhite'),'Matte');
+          for(const id of MoldMaterialGuide.ceramicIds){for(const body of MoldMaterialGuide.bodyKeys(id)){for(const glaze of MoldMaterialGuide.glazeKeys(id)){const c=MoldMaterialGuide.normalize({id,surface:{body,glaze}});const key=MoldLook.finishKey(c);assert(MoldLook.presets[key],key);assert.deepEqual(MoldLook.selectFinish(key,c).surface,{body,glaze});}}}
+          assert.equal(finish('fp_stoneware_body_natural_rustCream').optics[1],2);
+          const authored='fp_stoneware_body_speckledStoneware_white';
+          const a=MoldLook.presets[authored];
+          const mock={traverse(fn){fn({isMesh:true});}};
+          const mat={color:{getHexString:()=>a.color.slice(1)},roughness:a.roughness,metalness:a.metalness,userData:{moldSurface:{finishName:authored}}};
+          assert.equal(MoldLook.material(mock,()=>mat).preset,authored);
           assert.equal(MoldLook.finishKey(MoldMaterialGuide.select('stoneware',{id:'stoneware',surface:{body:'natural',glaze:'none'}})),'fp_stoneware_body_natural_none');
           assert(MoldMaterialGuide.bodyKeys('porcelain').includes('highWhite'));
           assert(MoldMaterialGuide.bodyKeys('porcelain').includes('strengthened'));
