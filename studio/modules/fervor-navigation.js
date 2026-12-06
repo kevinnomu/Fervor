@@ -101,6 +101,12 @@ window.FervorNavigation = (() => {
   topic('builder','Open material making settings','making settings process envelope shrinkage calibration fabrication envelope machine limits','Open Materials → Making settings. Select a fabrication material to expose process limits and calibration.','#md-mat-production');
   topic('builder','Edit material thickness target','material thickness target screening target','Open Materials → Making settings to review the assigned process targets.','#md-mat-production');
   topic('builder','Adjust the rim or profile','undercut inward return cavity depth rim radius narrowest node profile','Open Shape → Mold → Side profile. Drag the corresponding nodes to change the profile.','#md-profile-wrap');
+  topic('mold','Adjust symmetry','symmetry mirror mirroring','Open Sculpt → Brushes and locate symmetry settings.','#ms-symmetry-settings');
+  topic('mold','Edit wraparound pattern','wraparound wrap around dashed dotted ring pattern','Open Sculpt → Emboss and locate the wraparound pattern controls.','#ms-wrap-patterns');
+  topic('mold','Sculpt a model','sculpt brush brushes','Open Sculpt → Brushes.','[data-ms-pane="sculpt"]');
+  topic('mold','Open cutting tools','cut slice plane','Open Sculpt → Cut.','[data-ms-pane="cut"]');
+  topic('mold','Open making and export settings','fabrication export output making settings','Open Output and review export settings.','#ms-export-settings');
+  topic('builder','Adjust the lip','lip rim rolled bevel chamfer','Open Shape → Lip to adjust the lip treatment.','#md-lip-pane');
   const specific=[
     ['builder',/\b(?:base|bottom|floor) thickness\b/,'Set base thickness'],
     ['builder',/\bwall thickness\b/,'Set wall thickness'],
@@ -178,12 +184,12 @@ window.FervorNavigation = (() => {
       const model=id.startsWith('mold/')||selector.startsWith('#ms-')||el?.closest('#ms-panel');
       const stitch=id.startsWith('stitch/')||el?.closest('#sl-inspector');
       if(builder&&!target(id)){
-        if(!visible('#md-inspector'))await step('#md-inspector-toggle');
+        if(!visible('#md-inspector')||document.querySelector('#md-inspector-toggle')?.getAttribute('aria-expanded')==='false')await step('#md-inspector-toggle');
         if(/md-(?:mat-|material|look)/.test(selector)||el?.closest('#md-look-pane')){if(!visible('#md-look-pane'))await step('#md-appearance');}
         else if(el?.closest('#md-print-pane')||/md-output/.test(selector))await step('#md-output-tab');
-        else if(el?.closest('#md-handles-pane'))await step('#md-handles-tab');
+        else if(el?.closest('#md-handles-pane')||selector==='#md-handles-tab')await step('#md-handles-tab');
         else if(el?.closest('#md-surface-pane'))await step('#md-surface-tab');
-        else if(el?.closest('#md-lip-pane'))await step('#md-lip-tab');
+        else if(el?.closest('#md-lip-pane')||selector==='#md-lip-pane')await step('#md-lip-tab');
         else if(!visible('#md-shape-pane'))await step('#md-mold-tab');
       }
       if(model&&!target(id)){
@@ -219,8 +225,11 @@ window.FervorNavigation = (() => {
     const menu=()=>({text:'What would you like to do in '+(names[area]||'this workspace')+'? Choose a topic or ask where to find a control.',choices:intro});
     if (/^(?:help|navigation help|find a setting|how do i (?:start|navigate)|where do i start|what can i do here|show me around|how (?:do i|to) (?:use|navigate) fervor)$/.test(text))return menu();
     let hit=topics.find(t=>clean(t.title)===text&&(t.area===area||t.area==='all'))||topics.find(t=>clean(t.title)===text);
-    if(!hit && previous && /^(?:where (?:is|was) (?:that|it)(?: again)?|show me(?: where)?|how do i find it)$/.test(text))hit=topics.find(t=>t.area+'/'+t.title===previous);
-    const isHelp=/^(?:(?:please |hey )?(?:how (?:do|can|would|should|to)|where|which (?:menu|button|tool|tab)|show me (?:how|where)|help me (?:find|navigate|locate)|find (?:the |a )?(?:setting|tool)|what (?:does|is the .* (?:button|tool))|can you (?:show|tell) me (?:how|where)))\b/.test(text);
+    if(!hit && previous && /^(?:where (?:is|was) (?:that|it)(?: again)?|show me(?: where)?|how do i find it)$/.test(text)){
+      if(previous.startsWith('control/'))return {text:'Here is the control from your last question.',navTopic:previous};
+      hit=topics.find(t=>t.area+'/'+t.title===previous);
+    }
+    const isHelp=/^(?:(?:please |hey )?(?:open |take me to |go to |bring up |locate |how (?:do|can|would|should|to)|where|which (?:menu|button|tool|tab)|show me (?:how|where)|help me (?:find|navigate|locate)|find (?:the |a )?(?:setting|tool)|what (?:does|is the .* (?:button|tool))|can you (?:show|tell) me (?:how|where)))\b/.test(text);
     const shortTopic=(area==='bay'||previous) && text.split(' ').length<=3 && topics.some(t=>clean(t.title)===text || t.terms.split(' ').includes(text));
     const adjustment=/\b(?:need to|have to|should i|how to|what to)\b.*\b(?:adjust|change|increase|decrease|set|widen|reduce)\b/.test(text);
     if (!hit && !isHelp && !shortTopic && !adjustment)return null;
